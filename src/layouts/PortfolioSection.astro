@@ -1,0 +1,129 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} | Omar Bahnasi`} description={description} />
+	</head>
+	<body>
+		<Header />
+		<main class="section-main">
+			<header class="section-heading">
+				<p class="eyebrow">PORTFOLIO SECTION</p>
+				<h1>{title}</h1>
+				<p class="section-intro">{description}</p>
+			</header>
+			<div class="section-content">
+				<slot />
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	:global(body) {
+		background: #f5f7f6;
+		color: #243b3d;
+		font-family: var(--font-atkinson), sans-serif;
+	}
+
+	.section-main {
+		box-sizing: border-box;
+		margin: 0 auto;
+		max-width: 1120px;
+		min-height: calc(100vh - 150px);
+		padding: 4rem 2rem;
+		width: 100%;
+	}
+
+	.section-heading {
+		border-bottom: 1px solid #dce5e1;
+		margin-bottom: 2rem;
+		padding-bottom: 2rem;
+	}
+
+	.eyebrow {
+		color: #71882e;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.13em;
+		margin: 0 0 0.8rem;
+	}
+
+	h1,
+	h2,
+	p {
+		margin-top: 0;
+	}
+
+	h1,
+	h2 {
+		color: #17383b;
+		letter-spacing: -0.045em;
+		line-height: 1.15;
+	}
+
+	h1 {
+		font-size: clamp(2.5rem, 6vw, 4rem);
+		margin-bottom: 1rem;
+	}
+
+	h2 {
+		font-size: 1.4rem;
+		margin-bottom: 0.6rem;
+	}
+
+	.section-intro {
+		color: #647777;
+		font-size: 1.1rem;
+		line-height: 1.7;
+		margin-bottom: 0;
+		max-width: 760px;
+	}
+
+	.section-content {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+	}
+
+	.section-content section {
+		border: 1px solid #dce5e1;
+		border-radius: 10px;
+		padding: 1.5rem;
+	}
+
+	.section-content p,
+	.section-content li {
+		color: #647777;
+		font-size: 0.98rem;
+		line-height: 1.7;
+	}
+
+	.section-content p:last-child,
+	.section-content ul:last-child {
+		margin-bottom: 0;
+	}
+
+	.section-content ul {
+		padding-left: 1.25rem;
+	}
+
+	@media (max-width: 700px) {
+		.section-main {
+			padding: 3rem 1.25rem;
+		}
+	}
+</style>
