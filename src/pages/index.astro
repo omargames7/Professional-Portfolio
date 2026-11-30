@@ -204,6 +204,11 @@ const sections = [
 	@supports (animation-timeline: view()) {
 		.section-card {
 			animation: slide-in 1s linear both;
+		}
+	}
+
+	@supports (animation-timeline: view(block)) {
+		.section-card {
 			animation-range: entry 0% entry 100%;
 			animation-timeline: view(block);
 		}
