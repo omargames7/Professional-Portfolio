@@ -1,3 +1,13 @@
+@import '@fontsource/libre-baskerville/latin-500.css';
+@import '@fontsource/libre-baskerville/latin-600.css';
+@import '@fontsource/libre-baskerville/latin-700.css';
+@import '@fontsource/aleo/latin-400.css';
+@import '@fontsource/aleo/latin-600.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+
 /*
   The CSS in this style tag is based off of Bear Blog's default CSS.
   https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
@@ -15,9 +25,23 @@
 	--box-shadow:
 		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
 		0 16px 32px rgba(var(--gray), 33%);
+	--font-title: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+	--font-heading: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+	--font-paragraph: 'Aleo', Georgia, 'Times New Roman', serif;
+	--font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+	--text-sm: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+	--text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+	--text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem);
+	--text-xl: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+	--text-2xl: clamp(1.65rem, 1.3rem + 1.4vw, 2.4rem);
+	--text-display: clamp(3rem, 2rem + 5vw, 5.5rem);
 }
 body {
-	font-family: var(--font-atkinson);
+	font-family: var(--font-body);
+	font-size: var(--text-base);
+	font-weight: 400;
+	line-height: 1.6;
 	margin: 0;
 	padding: 0;
 	text-align: left;
@@ -26,8 +50,6 @@ body {
 	word-wrap: break-word;
 	overflow-wrap: break-word;
 	color: rgb(var(--gray-dark));
-	font-size: 20px;
-	line-height: 1.7;
 }
 main {
 	width: 720px;
@@ -41,28 +63,75 @@ h3,
 h4,
 h5,
 h6 {
+	font-family: var(--font-heading);
+	font-weight: 600;
 	margin: 0 0 0.5rem 0;
 	color: rgb(var(--black));
-	line-height: 1.2;
+	line-height: 1.25;
 }
 h1 {
-	font-size: 3.052em;
+	font-family: var(--font-title);
+	font-size: var(--text-display);
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
 }
 h2 {
-	font-size: 2.441em;
+	font-size: var(--text-2xl);
+	font-weight: 700;
 }
 h3 {
-	font-size: 1.953em;
+	font-size: var(--text-xl);
 }
 h4 {
-	font-size: 1.563em;
+	font-size: var(--text-lg);
 }
 h5 {
-	font-size: 1.25em;
+	font-size: var(--text-base);
+}
+h6 {
+	font-size: var(--text-sm);
 }
 strong,
 b {
-	font-weight: 700;
+	font-weight: 600;
+}
+.wordmark {
+	font-family: var(--font-title);
+	font-size: var(--text-lg);
+	font-weight: 500;
+}
+nav a {
+	font-family: var(--font-body);
+	font-size: var(--text-sm);
+	font-weight: 500;
+	line-height: 1.4;
+}
+.date,
+.tag,
+small,
+time {
+	font-family: var(--font-mono);
+	font-size: var(--text-sm);
+	font-weight: 400;
+}
+.intro,
+.section-intro {
+	font-size: var(--text-lg);
+	line-height: 1.6;
+}
+.card-title {
+	font-family: var(--font-heading);
+	font-size: var(--text-lg);
+	font-weight: 600;
+	line-height: 1.25;
+}
+.card-description {
+	font-size: var(--text-sm);
+	line-height: 1.6;
+}
+.site-footer {
+	font-size: var(--text-sm);
 }
 a {
 	color: var(--accent);
@@ -71,17 +140,22 @@ a:hover {
 	color: var(--accent);
 }
 p {
+	font-family: var(--font-paragraph);
 	margin-bottom: 1em;
+	max-width: 65ch;
+}
+li {
+	max-width: 65ch;
 }
 .prose p {
 	margin-bottom: 2em;
 }
 textarea {
 	width: 100%;
-	font-size: 16px;
+	font: inherit;
 }
 input {
-	font-size: 16px;
+	font: inherit;
 }
 table {
 	width: 100%;
@@ -107,18 +181,47 @@ blockquote {
 	border-left: 4px solid var(--accent);
 	padding: 0 0 0 20px;
 	margin: 0;
-	font-size: 1.333em;
+	font-size: var(--text-lg);
 }
 hr {
 	border: none;
 	border-top: 1px solid rgb(var(--gray-light));
 }
 @media (max-width: 720px) {
-	body {
-		font-size: 18px;
-	}
 	main {
 		padding: 1em;
+	}
+}
+
+@media print {
+	body {
+		font-family: var(--font-body);
+		font-size: var(--text-base);
+		line-height: 1.6;
+	}
+
+	h1 {
+		font-family: var(--font-title);
+		font-size: var(--text-display);
+		font-weight: 700;
+		line-height: 1.15;
+	}
+
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-heading);
+		line-height: 1.25;
+	}
+
+	.date,
+	.tag,
+	small,
+	time {
+		font-family: var(--font-mono);
+		font-weight: 400;
 	}
 }
 

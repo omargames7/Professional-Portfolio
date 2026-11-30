@@ -20,7 +20,6 @@ const { title, description } = Astro.props;
 		<Header />
 		<main class="section-main">
 			<header class="section-heading">
-				<p class="eyebrow">PORTFOLIO SECTION</p>
 				<h1>{title}</h1>
 				<p class="section-intro">{description}</p>
 			</header>
@@ -36,7 +35,6 @@ const { title, description } = Astro.props;
 	:global(body) {
 		background: #f5f7f6;
 		color: #243b3d;
-		font-family: var(--font-atkinson), sans-serif;
 	}
 
 	.section-main {
@@ -54,14 +52,6 @@ const { title, description } = Astro.props;
 		padding-bottom: 2rem;
 	}
 
-	.eyebrow {
-		color: #71882e;
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.13em;
-		margin: 0 0 0.8rem;
-	}
-
 	h1,
 	h2,
 	p {
@@ -71,26 +61,19 @@ const { title, description } = Astro.props;
 	h1,
 	h2 {
 		color: #17383b;
-		letter-spacing: -0.045em;
-		line-height: 1.15;
 	}
 
 	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
 		margin-bottom: 1rem;
 	}
 
 	h2 {
-		font-size: 1.4rem;
 		margin-bottom: 0.6rem;
 	}
 
 	.section-intro {
 		color: #647777;
-		font-size: 1.1rem;
-		line-height: 1.7;
 		margin-bottom: 0;
-		max-width: 760px;
 	}
 
 	.section-content {
@@ -105,11 +88,8 @@ const { title, description } = Astro.props;
 		padding: 1.5rem;
 	}
 
-	.section-content p,
-	.section-content li {
+	.section-content p {
 		color: #647777;
-		font-size: 0.98rem;
-		line-height: 1.7;
 	}
 
 	.section-content p:last-child,
