@@ -15,8 +15,9 @@
  */
 
 :root {
-	--accent: #2337ff;
-	--accent-dark: #000d8a;
+	--secondary: #17383b;
+	--accent: var(--secondary);
+	--accent-dark: #102c30;
 	--black: 15, 18, 25;
 	--gray: 96, 115, 159;
 	--gray-light: 229, 233, 240;

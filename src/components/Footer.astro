@@ -1,28 +1,100 @@
 ---
+import DotMatrixName from './DotMatrixName.astro';
+
 const year = new Date().getFullYear();
+const links = [{ label: 'LinkedIn', href: 'https://www.linkedin.com' }];
 ---
 
 <footer class="site-footer">
-	<p>&copy; {year} Omar Bahnasi</p>
+	<DotMatrixName
+		text="OMAR BAHNASI"
+		cellSize={7.4}
+		radius={150}
+		highlightRadius={80}
+		pushStrength={60}
+		maxScale={1.4}
+		jiggle={0.01}
+		showHeading={false}
+	/>
+	<div class="footer-links">
+		<p>&copy; {year} Omar Bahnasi</p>
+		<nav aria-label="Footer links">
+			<ul>
+				{links.map(({ label, href }) => (
+					<li><a href={href} target="_blank" rel="noreferrer">{label}<span aria-hidden="true"> ↗</span></a></li>
+				))}
+			</ul>
+		</nav>
+	</div>
 </footer>
 
 <style>
 	.site-footer {
-		border-top: 1px solid #dce5e1;
-		color: #82908a;
+		box-sizing: border-box;
+		--bg: var(--secondary);
+		--cursor-color: #0cc380;
+		background: var(--secondary);
+		color: rgb(var(--gray-light));
+		left: 0;
+		padding: 0;
+		position: fixed;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		z-index: 0;
+	}
+
+	.footer-links {
+		align-items: center;
+		display: flex;
+		gap: 1rem;
+		justify-content: space-between;
 		margin: 0 auto;
-		max-width: 1120px;
-		padding: 1.2rem 2rem;
+		max-width: 1800px;
+		padding: 1.2rem clamp(1.25rem, 3vw, 3rem);
 	}
 
 	.site-footer p {
 		margin: 0;
 	}
 
+	.site-footer ul {
+		display: flex;
+		gap: 1rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.site-footer a {
+		color: inherit;
+		text-decoration: none;
+		transition: color 160ms ease;
+	}
+
+	.site-footer a:hover,
+	.site-footer a:focus-visible {
+		color: #fff;
+	}
+
 	@media (max-width: 900px) {
-		.site-footer {
+		.footer-links {
 			padding-left: 1.25rem;
 			padding-right: 1.25rem;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.footer-links {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 0.6rem;
+		}
+	}
+
+	@media print {
+		.site-footer {
+			position: static;
 		}
 	}
 </style>
