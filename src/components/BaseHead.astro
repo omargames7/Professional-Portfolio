@@ -22,6 +22,17 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const { title, description } = Astro.props;
 ---
 
+<script is:inline>
+	try {
+		const savedTheme = localStorage.getItem('theme');
+		if (savedTheme === 'light' || savedTheme === 'dark') {
+			document.documentElement.dataset.theme = savedTheme;
+		}
+	} catch (error) {
+		console.warn('Theme preference could not be read.', error);
+	}
+</script>
+
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />

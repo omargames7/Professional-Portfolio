@@ -1,0 +1,797 @@
+---
+interface Props {
+	headingLevel?: 'h1' | 'h2';
+}
+
+const { headingLevel = 'h2' } = Astro.props;
+
+const pages = [
+	{ number: '01', name: 'About Me', href: '/', labelTheme: 'blue' },
+	{ number: '02', name: 'Learn More', href: '/learn-more/', labelTheme: 'red' },
+	{ number: '03', name: 'What I Learned From Others', href: '/what-i-learned/', labelTheme: 'accent' },
+	{ number: '04', name: 'Industry & Career Connect', href: '/professional-industry/', labelTheme: 'neutral' },
+	{ number: '05', name: 'Beyond the Classroom', href: '/beyond-classroom/', labelTheme: 'blue' },
+	{ number: '06', name: 'How I Developed This Year', href: '/development/', labelTheme: 'red' },
+	{ number: '07', name: 'Where Am I Going Next', href: '/next-steps/', labelTheme: 'accent' },
+	{ number: '08', name: 'Declarations', href: '/declarations/', labelTheme: 'neutral' },
+];
+---
+
+<section class="scroll-carousel" id="page-select" aria-labelledby="page-select-heading" data-scroll-carousel>
+	{headingLevel === 'h1' ? (
+		<h1 class="sr-only" id="page-select-heading">Page Select</h1>
+	) : (
+		<h2 class="sr-only" id="page-select-heading">Page Select</h2>
+	)}
+	<div class="carousel-sticky" data-carousel-sticky>
+		<div class="carousel-viewport">
+			<nav class="cartridge-nav" aria-label="Site pages">
+				<ol class="cartridge-orbit" data-cartridge-orbit>
+					{pages.map((page, index) => (
+						<li>
+							<a
+								class:list={['page-cartridge', `cartridge--${page.labelTheme}`]}
+								href={page.href}
+								aria-label={`${page.number} ${page.name}`}
+								data-page-index={index}
+								data-page-name={page.name}
+							>
+								<svg class="cartridge-art" viewBox="0 0 300 280" aria-hidden="true">
+									<path class="cartridge-shell" d="M28 7h213l51 51v191a24 24 0 0 1-24 24H31a24 24 0 0 1-24-24V31A24 24 0 0 1 31 7Z" />
+									<path class="cartridge-top-lip" d="M13 53h273v15H13z" />
+									<path class="cartridge-top-highlight" d="M30 15h204l34 34H30a8 8 0 0 1-8-8V23a8 8 0 0 1 8-8Z" />
+									<rect class:list={['cartridge-label-inset', `label-inset--${page.labelTheme}`]} x="34" y="78" width="232" height="122" rx="10" />
+									<rect class="cartridge-label-edge" x="40" y="84" width="220" height="110" rx="6" />
+									<circle class="cartridge-screw" cx="25" cy="93" r="4" />
+									<circle class="cartridge-screw" cx="275" cy="93" r="4" />
+									<path class="cartridge-grip" d="M30 210h240M30 218h240M30 226h240M30 234h240M30 242h240" />
+									<path class="cartridge-rim" d="M18 253h264" />
+									<rect class="cartridge-pin" x="36" y="253" width="18" height="15" rx="3" />
+									<rect class="cartridge-pin" x="73" y="253" width="18" height="15" rx="3" />
+									<rect class="cartridge-pin" x="110" y="253" width="18" height="15" rx="3" />
+									<rect class="cartridge-pin" x="147" y="253" width="18" height="15" rx="3" />
+									<rect class="cartridge-pin" x="184" y="253" width="18" height="15" rx="3" />
+									<rect class="cartridge-pin" x="221" y="253" width="18" height="15" rx="3" />
+									<rect class="cartridge-pin" x="258" y="253" width="18" height="15" rx="3" />
+								</svg>
+								<span class="cartridge-label">
+									<span class="cartridge-number">{page.number}</span>
+									<span class="cartridge-name">{page.name}</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+
+			<div class="console-frame" aria-hidden="true">
+				<svg class="console-art" viewBox="0 0 1000 425.53">
+					<defs>
+						<linearGradient id="console-body-gradient" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stop-color="var(--console-charcoal-light)" />
+							<stop offset="1" stop-color="var(--console-charcoal-deep)" />
+						</linearGradient>
+						<linearGradient id="console-blue-gradient" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" stop-color="var(--console-blue)" />
+							<stop offset="1" stop-color="var(--console-blue-shade)" />
+						</linearGradient>
+						<linearGradient id="console-red-gradient" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" stop-color="var(--console-red)" />
+							<stop offset="1" stop-color="var(--console-red-shade)" />
+						</linearGradient>
+						<linearGradient id="console-glass-gradient" x1="0" y1="0" x2="0.9" y2="1">
+							<stop offset="0" stop-color="var(--console-glass-light)" />
+							<stop offset="1" stop-color="var(--console-glass)" />
+						</linearGradient>
+					</defs>
+
+					<path class="console-center-body" d="M147 28h706a28 28 0 0 1 28 28v315a28 28 0 0 1-28 28H147a28 28 0 0 1-28-28V56a28 28 0 0 1 28-28Z" />
+					<path class="console-left-controller" d="M144 31c-39-5-69 15-82 53L17 297c-10 38 9 75 47 91l44 19c36 15 68-7 68-45V66c0-20-12-32-32-35Z" />
+					<path class="console-right-controller" d="M856 31c39-5 69 15 82 53l45 213c10 38-9 75-47 91l-44 19c-36 15-68-7-68-45V66c0-20 12-32 32-35Z" />
+					<path class="console-center-rail" d="M164 39h13v350h-13zM823 39h13v350h-13z" />
+					<path class="console-seam" d="M174 51v326M826 51v326" />
+
+					<path class="console-slot-well" d="M711 19h112a7 7 0 0 1 7 7v15H704V26a7 7 0 0 1 7-7Z" />
+					<path class="console-slot" d="M716 24h101v10H716z" />
+					<path class="console-slot-lip" d="M722 24h88" />
+
+					<rect class="console-bezel" x="251" y="43" width="498" height="342" rx="31" />
+					<rect class="console-glass" x="268" y="60" width="464" height="308" rx="19" />
+					<path class="console-screen-sheen" d="M287 77h331L473 351H287a19 19 0 0 1-19-19V96a19 19 0 0 1 19-19Z" />
+					<circle class="console-camera-ring" cx="500" cy="50" r="5.5" />
+					<circle class="console-camera" cx="500" cy="50" r="2.3" />
+
+					<g class="console-speakers">
+						<path d="M215 66v26M222 66v26M229 66v26M236 66v26M243 66v26" />
+						<path d="M757 66v26M764 66v26M771 66v26M778 66v26M785 66v26" />
+					</g>
+
+					<g class="console-left-controls">
+						<circle class="control-shadow" cx="99" cy="119" r="27" />
+						<circle class="control-ring" cx="99" cy="116" r="25" />
+						<circle class="control-stick" cx="99" cy="116" r="17" />
+						<circle class="control-stick-center" cx="99" cy="116" r="5" />
+						<rect class="direction-button" x="90" y="177" width="18" height="18" rx="5" />
+						<rect class="direction-button" x="75" y="195" width="18" height="18" rx="5" />
+						<rect class="direction-button" x="105" y="195" width="18" height="18" rx="5" />
+						<rect class="direction-button" x="90" y="213" width="18" height="18" rx="5" />
+						<circle class="direction-center" cx="99" cy="204" r="3" />
+						<rect class="small-console-button" x="197" y="77" width="30" height="7" rx="3.5" />
+						<rect class="capture-button" x="199" y="331" width="24" height="20" rx="6" />
+						<circle class="capture-mark" cx="211" cy="341" r="5" />
+					</g>
+
+					<g class="console-right-controls">
+						<circle class="face-button" cx="900" cy="105" r="11" />
+						<circle class="face-button" cx="877" cy="128" r="11" />
+						<circle class="face-button" cx="923" cy="128" r="11" />
+						<circle class="face-button" cx="900" cy="151" r="11" />
+						<circle class="control-shadow" cx="901" cy="242" r="27" />
+						<circle class="control-ring" cx="901" cy="239" r="25" />
+						<circle class="control-stick" cx="901" cy="239" r="17" />
+						<circle class="control-stick-center" cx="901" cy="239" r="5" />
+						<circle class="plus-button" cx="788" cy="80" r="10" />
+						<path class="plus-mark" d="M788 75v10M783 80h10" />
+						<path class="home-button" d="m788 324 12 10v15h-9v-9h-7v9h-9v-15l13-10Z" />
+					</g>
+				</svg>
+				<div class="console-screen-text">
+					<span data-screen-label>Select a page</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<nav class="print-page-links" aria-label="Site pages">
+		<ul>
+			{pages.map((page) => <li><a href={page.href}>{page.name}</a></li>)}
+		</ul>
+	</nav>
+</section>
+
+<script>
+	let disposeCarousel: (() => void) | undefined;
+
+	const initializeCarousel = () => {
+		disposeCarousel?.();
+		disposeCarousel = undefined;
+
+		const section = document.querySelector<HTMLElement>('[data-scroll-carousel]');
+		const stage = section?.querySelector<HTMLElement>('[data-carousel-sticky]');
+		const viewport = section?.querySelector<HTMLElement>('.carousel-viewport');
+		const links = Array.from(section?.querySelectorAll<HTMLAnchorElement>('[data-page-index]') ?? []);
+		const screenLabel = section?.querySelector<HTMLElement>('[data-screen-label]');
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		if (!section || !stage || !viewport || !screenLabel || links.length < 2 || reducedMotion.matches) return;
+
+		section.classList.add('is-enhanced');
+		let stepSize = 0;
+		let scrollRange = 0;
+		let sectionTop = 0;
+		let activeIndex = -1;
+		let scheduledFrame = 0;
+
+		const update = () => {
+			if (scheduledFrame) return;
+			scheduledFrame = window.requestAnimationFrame(() => {
+				scheduledFrame = 0;
+				const progress = Math.max(
+					0,
+					Math.min(links.length - 1, (window.scrollY - sectionTop) / stepSize),
+				);
+				const width = viewport.clientWidth;
+				const mobile = width <= 600;
+				const angleStep = mobile ? 34 : 24;
+				const radiusX = width * (mobile ? 0.3 : 0.42);
+				const radiusY = Math.min(64, stage.clientHeight * 0.11);
+				const radiusZ = width * 0.55;
+				const selectedIndex = Math.round(progress);
+
+				links.forEach((link, index) => {
+					const distance = index - progress;
+					const angle = Math.max(-82, Math.min(82, distance * angleStep));
+					const radians = (angle * Math.PI) / 180;
+					const x = Math.sin(radians) * radiusX;
+					const y = (1 - Math.cos(radians)) * radiusY;
+					const z = (Math.cos(radians) - 1) * radiusZ;
+					const scale = Math.max(
+						0.42,
+						1 - Math.abs(distance) * (mobile ? 0.175 : 0.085),
+					);
+					const opacity = Math.max(0, 1 - Math.max(0, Math.abs(distance) - 0.75) * 0.33);
+					const isSelected = index === selectedIndex;
+
+					link.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), ${z}px) rotateY(${-angle}deg) scale(${scale})`;
+					link.style.opacity = String(opacity);
+					link.style.zIndex = String(100 - Math.round(Math.abs(distance) * 10));
+					link.style.pointerEvents = Math.abs(distance) > 3.2 ? 'none' : '';
+					link.classList.toggle('is-selected', isSelected);
+					if (isSelected) link.setAttribute('aria-current', 'true');
+					else link.removeAttribute('aria-current');
+
+					if (isSelected && activeIndex !== index) {
+						screenLabel.textContent = link.dataset.pageName ?? 'Select a page';
+						screenLabel.parentElement?.classList.add('is-active');
+						activeIndex = index;
+					}
+				});
+			});
+		};
+
+		const updateGeometry = () => {
+			const stageHeight = stage.clientHeight || window.innerHeight;
+			stepSize = Math.min(420, Math.max(260, stageHeight * 0.44));
+			scrollRange = stepSize * (links.length - 1);
+			section.style.height = `${stageHeight + scrollRange}px`;
+			section.style.setProperty('--scroll-range', `${scrollRange}px`);
+			sectionTop = section.getBoundingClientRect().top + window.scrollY;
+			update();
+		};
+
+		const focusPage = (event: FocusEvent) => {
+			const link = event.currentTarget;
+			if (!(link instanceof HTMLAnchorElement)) return;
+			const index = Number(link.dataset.pageIndex);
+			if (!Number.isInteger(index)) return;
+			const currentProgress = Math.max(
+				0,
+				Math.min(links.length - 1, (window.scrollY - sectionTop) / stepSize),
+			);
+			if (Math.abs(index - currentProgress) < 0.08) return;
+
+			window.scrollTo({
+				top: sectionTop + index * stepSize,
+				behavior: reducedMotion.matches ? 'auto' : 'smooth',
+			});
+		};
+
+		links.forEach((link) => link.addEventListener('focus', focusPage));
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', updateGeometry);
+		updateGeometry();
+
+		disposeCarousel = () => {
+			if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+			links.forEach((link) => {
+				link.removeEventListener('focus', focusPage);
+				link.style.removeProperty('transform');
+				link.style.removeProperty('opacity');
+				link.style.removeProperty('z-index');
+				link.style.removeProperty('pointer-events');
+				link.classList.remove('is-selected');
+				link.removeAttribute('aria-current');
+			});
+			window.removeEventListener('scroll', update);
+			window.removeEventListener('resize', updateGeometry);
+			section.classList.remove('is-enhanced');
+			section.style.removeProperty('height');
+			section.style.removeProperty('--scroll-range');
+		};
+	};
+
+	document.addEventListener('astro:page-load', initializeCarousel);
+	initializeCarousel();
+</script>
+
+<style>
+	.scroll-carousel {
+		--console-blue: #0AB9E6;
+		--console-blue-shade: #087A99;
+		--console-red: #FF3C28;
+		--console-red-shade: #A82318;
+		--console-charcoal: #2B2B30;
+		--console-charcoal-light: #37373D;
+		--console-charcoal-deep: #19191E;
+		--console-glass: #0B1114;
+		--console-glass-light: #1D2B2E;
+		--console-gloss: #FFFFFF;
+		--console-contact: #D7A94A;
+		--console-ink: #101A19;
+		--console-paper: #F7FAF9;
+		--console-metal: #65726F;
+
+		background: var(--bg);
+		color: var(--text);
+		position: relative;
+		width: 100vw;
+		margin-left: calc(50% - 50vw);
+	}
+
+	.carousel-sticky {
+		min-height: 100svh;
+	}
+
+	.carousel-viewport {
+		display: grid;
+		gap: 2rem;
+		justify-items: center;
+		min-height: 100svh;
+		padding: clamp(2rem, 5vw, 4rem) 1rem;
+	}
+
+	.cartridge-nav {
+		width: min(100%, 1120px);
+	}
+
+	.cartridge-orbit {
+		display: grid;
+		gap: 1.5rem 1rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.cartridge-orbit li {
+		display: grid;
+		max-width: none;
+		place-items: center;
+	}
+
+	.page-cartridge {
+		display: block;
+		position: relative;
+		width: clamp(200px, 24vw, 300px);
+		aspect-ratio: 300 / 280;
+		color: var(--text);
+		filter: drop-shadow(0 10px 12px color-mix(in srgb, var(--text) 20%, transparent));
+		transform-style: preserve-3d;
+		backface-visibility: hidden;
+		text-decoration: none;
+		transition: filter 220ms ease-out;
+	}
+
+	.page-cartridge:hover,
+	.page-cartridge:focus-visible,
+	.page-cartridge.is-selected {
+		filter:
+			drop-shadow(0 13px 15px color-mix(in srgb, var(--text) 24%, transparent))
+			drop-shadow(0 0 11px color-mix(in srgb, var(--accent) 62%, transparent));
+	}
+
+	.page-cartridge:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 6px;
+	}
+
+	.cartridge-art {
+		inset: 0;
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.cartridge-shell {
+		fill: var(--surface);
+		stroke: var(--border);
+		stroke-width: 3;
+	}
+
+	.cartridge-top-lip {
+		fill: var(--console-charcoal);
+	}
+
+	.cartridge-top-highlight {
+		fill: var(--surface);
+		opacity: 0.55;
+	}
+
+	.cartridge-label-inset {
+		stroke: var(--console-charcoal);
+		stroke-width: 3;
+	}
+
+	.label-inset--blue {
+		fill: var(--console-blue);
+	}
+
+	.label-inset--red {
+		fill: var(--console-red);
+	}
+
+	.label-inset--accent {
+		fill: var(--accent);
+	}
+
+	.label-inset--neutral {
+		fill: var(--console-charcoal);
+	}
+
+	.cartridge-label-edge {
+		fill: none;
+		stroke: color-mix(in srgb, var(--console-paper) 30%, transparent);
+		stroke-width: 1.5;
+	}
+
+	.cartridge-screw {
+		fill: var(--console-metal);
+		stroke: var(--console-charcoal-deep);
+		stroke-width: 2;
+	}
+
+	.cartridge-grip,
+	.cartridge-rim {
+		fill: none;
+		stroke: var(--border);
+		stroke-linecap: round;
+		stroke-width: 2;
+	}
+
+	.cartridge-pin {
+		fill: var(--console-contact);
+		stroke: var(--console-charcoal);
+		stroke-width: 1.5;
+	}
+
+	.cartridge-label {
+		align-items: flex-start;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		height: 42%;
+		left: 16%;
+		overflow: hidden;
+		padding: 0.7rem 0.65rem;
+		position: absolute;
+		top: 29%;
+		width: 68%;
+		border-radius: 6px;
+		font-family: var(--font-body);
+		line-height: 1.2;
+	}
+
+	.cartridge--blue .cartridge-label {
+		background: var(--console-blue);
+		color: var(--console-ink);
+	}
+
+	.cartridge--red .cartridge-label {
+		background: var(--console-red);
+		color: var(--console-ink);
+	}
+
+	.cartridge--accent .cartridge-label {
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+
+	.cartridge--neutral .cartridge-label {
+		background: var(--console-charcoal);
+		color: var(--console-paper);
+	}
+
+	.cartridge-number {
+		font-family: var(--font-mono);
+		font-size: 0.95rem;
+		font-weight: 600;
+	}
+
+	.cartridge-name {
+		font-size: clamp(0.82rem, 1.1vw, 1rem);
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.console-frame {
+		filter: drop-shadow(0 12px 18px color-mix(in srgb, var(--text) 24%, transparent));
+		position: relative;
+		width: min(92vw, calc(32svh * 2.35));
+		aspect-ratio: 2.35;
+	}
+
+	.console-art {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.console-center-body {
+		fill: url(#console-body-gradient);
+		stroke: var(--console-charcoal-deep);
+		stroke-width: 3;
+	}
+
+	.console-left-controller {
+		fill: url(#console-blue-gradient);
+		stroke: var(--console-blue-shade);
+		stroke-width: 3;
+	}
+
+	.console-right-controller {
+		fill: url(#console-red-gradient);
+		stroke: var(--console-red-shade);
+		stroke-width: 3;
+	}
+
+	.console-center-rail {
+		fill: var(--console-charcoal-deep);
+	}
+
+	.console-seam {
+		fill: none;
+		stroke: var(--console-charcoal-light);
+		stroke-width: 2;
+	}
+
+	.console-slot-well {
+		fill: var(--console-charcoal-deep);
+		stroke: var(--console-charcoal);
+		stroke-width: 2;
+	}
+
+	.console-slot {
+		fill: var(--console-glass);
+	}
+
+	.console-slot-lip {
+		fill: none;
+		stroke: var(--console-metal);
+		stroke-linecap: round;
+		stroke-width: 1.5;
+	}
+
+	.console-bezel {
+		fill: var(--console-charcoal-deep);
+		stroke: var(--console-metal);
+		stroke-width: 2;
+	}
+
+	.console-glass {
+		fill: url(#console-glass-gradient);
+		stroke: var(--console-glass-light);
+		stroke-width: 2;
+	}
+
+	.console-screen-sheen {
+		fill: var(--console-gloss);
+		opacity: 0.075;
+	}
+
+	.console-camera-ring {
+		fill: var(--console-charcoal-deep);
+		stroke: var(--console-metal);
+		stroke-width: 1.5;
+	}
+
+	.console-camera {
+		fill: var(--console-glass-light);
+	}
+
+	.console-speakers path {
+		fill: none;
+		stroke: var(--console-charcoal-deep);
+		stroke-linecap: round;
+		stroke-width: 3;
+	}
+
+	.control-shadow {
+		fill: var(--console-charcoal-deep);
+		opacity: 0.55;
+	}
+
+	.control-ring {
+		fill: var(--console-charcoal);
+		stroke: color-mix(in srgb, var(--console-paper) 35%, transparent);
+		stroke-width: 1.5;
+	}
+
+	.control-stick {
+		fill: var(--console-charcoal-deep);
+		stroke: var(--console-charcoal-light);
+		stroke-width: 2;
+	}
+
+	.control-stick-center {
+		fill: var(--console-metal);
+	}
+
+	.direction-button,
+	.face-button,
+	.capture-button,
+	.home-button {
+		fill: var(--console-charcoal);
+		stroke: var(--console-charcoal-deep);
+		stroke-width: 2;
+	}
+
+	.direction-center,
+	.capture-mark {
+		fill: var(--console-metal);
+	}
+
+	.small-console-button,
+	.plus-button {
+		fill: var(--console-charcoal-deep);
+		stroke: color-mix(in srgb, var(--console-paper) 30%, transparent);
+		stroke-width: 1;
+	}
+
+	.plus-mark {
+		fill: none;
+		stroke: var(--console-paper);
+		stroke-linecap: round;
+		stroke-width: 1.5;
+	}
+
+	.console-screen-text {
+		align-items: center;
+		box-sizing: border-box;
+		color: var(--console-paper);
+		display: flex;
+		font-family: var(--font-body);
+		font-size: clamp(0.9rem, 2vw, 1.65rem);
+		font-weight: 600;
+		height: 71.8%;
+		justify-content: center;
+		left: 27.2%;
+		line-height: 1.25;
+		padding: 1rem;
+		position: absolute;
+		text-align: center;
+		text-shadow: 0 1px 3px var(--console-glass);
+		text-wrap: balance;
+		top: 14.1%;
+		width: 45.6%;
+	}
+
+	.console-screen-text span {
+		opacity: 0.7;
+		transform: translateY(3px);
+		transition:
+			opacity 180ms ease-out,
+			transform 180ms ease-out;
+	}
+
+	.console-screen-text.is-active span {
+		opacity: 1;
+		transform: translateY(0);
+		text-shadow:
+			0 0 6px color-mix(in srgb, var(--accent) 88%, transparent),
+			0 0 17px color-mix(in srgb, var(--accent) 65%, transparent);
+	}
+
+	.print-page-links {
+		display: none;
+	}
+
+	.scroll-carousel.is-enhanced {
+		height: calc(100svh + var(--scroll-range));
+	}
+
+	.is-enhanced .carousel-sticky {
+		height: 100svh;
+		overflow: hidden;
+		position: sticky;
+		top: 0;
+	}
+
+	.is-enhanced .carousel-viewport {
+		display: block;
+		height: 100%;
+		min-height: 0;
+		overflow: hidden;
+		padding: 0;
+		perspective: clamp(520px, 110vw, 1250px);
+		position: relative;
+	}
+
+	.is-enhanced .cartridge-nav {
+		inset: 0;
+		max-width: none;
+		pointer-events: none;
+		position: absolute;
+		width: 100%;
+		z-index: 2;
+	}
+
+	.is-enhanced .cartridge-orbit {
+		display: block;
+		height: 100%;
+		perspective: inherit;
+		position: relative;
+		transform-style: preserve-3d;
+	}
+
+	.is-enhanced .cartridge-orbit li {
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	.is-enhanced .page-cartridge {
+		aspect-ratio: 300 / 280;
+		left: 50%;
+		position: absolute;
+		pointer-events: auto;
+		top: 33%;
+		width: clamp(200px, 24vw, 300px);
+		will-change: transform, opacity;
+		transition:
+			transform 100ms linear,
+			opacity 100ms linear,
+			filter 220ms ease-out;
+	}
+
+	.is-enhanced .console-frame {
+		bottom: clamp(4rem, 16svh, 9rem);
+		left: 50%;
+		position: absolute;
+		transform: translateX(-50%);
+		width: min(92vw, calc(32svh * 2.35));
+		z-index: 1;
+	}
+
+	@media (max-width: 600px) {
+		.carousel-viewport {
+			padding-inline: 0.75rem;
+		}
+
+		.cartridge-orbit {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+		}
+
+		.page-cartridge {
+			width: min(200px, 64vw);
+		}
+
+		.cartridge-label {
+			padding: 0.55rem 0.5rem;
+		}
+
+		.is-enhanced .page-cartridge {
+			top: 37%;
+			width: min(200px, 64vw);
+		}
+	}
+
+	@media (max-height: 520px) {
+		.is-enhanced .page-cartridge {
+			top: 34%;
+			width: min(190px, 54vw);
+		}
+
+		.is-enhanced .console-frame {
+			bottom: 4svh;
+			width: min(80vw, calc(26svh * 2.35));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.page-cartridge {
+			will-change: auto;
+			transition: none;
+		}
+
+		.console-screen-text span {
+			transition: none;
+		}
+	}
+
+	@media print {
+		.scroll-carousel,
+		.scroll-carousel.is-enhanced {
+			height: auto !important;
+			margin: 0;
+			width: auto;
+		}
+
+		.carousel-sticky {
+			display: none !important;
+		}
+
+		.print-page-links {
+			background: var(--print-bg);
+			color: var(--print-text);
+			display: block;
+			padding: 1rem;
+		}
+
+		.print-page-links a {
+			color: var(--print-text);
+		}
+	}
+</style>

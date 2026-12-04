@@ -1,73 +1,111 @@
 ---
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import BaseHead from '../components/BaseHead.astro';
+import ScrollConsoleCarousel from '../components/ScrollConsoleCarousel.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import { ClientRouter } from 'astro:transitions';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
-const sections = [
-	{
-		href: '/learn-more/',
-		title: 'Learn more',
-		description: 'Professional identity, strengths, and values.',
-	},
-	{
-		href: '/what-i-learned/',
-		title: 'What I learned from others',
-		description: 'Reflections on speakers, events, and industry learning.',
-	},
-	{
-		href: '/professional-industry/',
-		title: 'Professional and industry',
-		description: 'Career Connect and engagement with employers.',
-	},
-	{
-		href: '/beyond-classroom/',
-		title: 'Beyond the classroom',
-		description: 'Community involvement and learning outside class.',
-	},
-	{
-		href: '/development/',
-		title: 'How I developed this year',
-		description: 'Academic and professional development.',
-	},
-	{
-		href: '/next-steps/',
-		title: 'Where I’m going next',
-		description: 'Career goals and resources for the year ahead.',
-	},
-];
+const hasPortrait = existsSync(resolve(process.cwd(), 'public', 'images', 'omar-bahnasi.jpg'));
+const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
+const contactEmail = 'omarfaisalismail@gmail.com';
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<ClientRouter />
+		<script is:inline>
+			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				const root = document.documentElement;
+				root.classList.add('intro-animating');
+
+				const skipIntro = () => root.classList.remove('intro-animating');
+				document.addEventListener('click', skipIntro, { once: true });
+				document.addEventListener('keydown', skipIntro, { once: true });
+				window.addEventListener('scroll', skipIntro, { once: true, passive: true });
+			}
+		</script>
 	</head>
 	<body>
 		<div class="portfolio-page">
 			<Header />
 			<main class="portfolio-main">
 				<section class="hero" aria-labelledby="about-heading">
-					<h1 id="about-heading">Omar Bahnasi</h1>
-					<p class="intro">
-						Immersive Software Engineering student at the University of Limerick.
-					</p>
+					<div class="hero-copy">
+						<h1 id="about-heading">Omar Bahnasi</h1>
+						<p class="intro">
+							TODO: Add a short introduction here.
+						</p>
+						<p class="hero-bio">
+							TODO: Add a short professional bio here.
+						</p>
+						<div class="hero-actions" aria-label="Professional links">
+							<a class="primary-link" href={linkedinUrl} target="_blank" rel="noreferrer">
+								Connect on LinkedIn <span aria-hidden="true">↗</span>
+							</a>
+							<a class="text-link" href={`mailto:${contactEmail}`}>Get in touch</a>
+						</div>
+						<a class="scroll-cue" href="#page-select">
+							Scroll to explore <span aria-hidden="true">↓</span>
+						</a>
+					</div>
+
+					<div class="portrait-frame">
+						{hasPortrait ? (
+							<img
+								class="portrait-photo"
+								src="/images/omar-bahnasi.jpg"
+								alt="Professional portrait of Omar Bahnasi"
+							/>
+						) : (
+							<div
+								class="portrait-placeholder"
+								role="img"
+								aria-label="TODO: Replace portrait placeholder with a professional photo of Omar Bahnasi"
+							>
+								<div class="portrait-grid" aria-hidden="true"></div>
+								<span class="portrait-initials" aria-hidden="true">OB</span>
+								<p class="portrait-caption">TODO: Add portrait photo</p>
+							</div>
+						)}
+						<span class="portrait-corner portrait-corner-top" aria-hidden="true"></span>
+						<span class="portrait-corner portrait-corner-bottom" aria-hidden="true"></span>
+					</div>
 				</section>
 
-				<section class="portfolio-sections" aria-labelledby="sections-heading">
-					<div class="section-heading">
-						<h2 id="sections-heading">Explore my development</h2>
+				<ScrollConsoleCarousel />
+
+				<section class="profile-details" id="profile-details" aria-label="Profile">
+					<div class="profile-block">
+						<h2>Curious by design.</h2>
+						<p>
+							I’m interested in creating software and interactive worlds—bringing engineering
+							principles together with the imagination of game development.
+						</p>
+						<ul class="interest-list" aria-label="Career interests">
+							<li>Software engineering</li>
+							<li>Game development</li>
+							<li>Interactive experiences</li>
+						</ul>
 					</div>
-					<nav class="section-grid" aria-label="Portfolio pages">
-						{sections.map(({ href, title, description }) => (
-							<a class="section-card" href={href}>
-								<span class="card-title">{title}</span>
-								<span class="card-description">{description}</span>
-								<span class="card-arrow" aria-hidden="true">↗</span>
-							</a>
-						))}
-					</nav>
+					<div class="profile-block skills-block">
+						<h2>My toolkit is growing.</h2>
+						<p class="skills-note">
+							I’m building out this section with the skills and tools I develop through my studies
+							and projects.
+						</p>
+						<div class="skill-placeholders" aria-label="Skill placeholders">
+							<span>Skill to add</span>
+							<span>Skill to add</span>
+							<span>Skill to add</span>
+						</div>
+					</div>
 				</section>
+
 			</main>
 		</div>
 		<Footer />
@@ -99,12 +137,12 @@ const sections = [
 
 <style>
 	:global(body) {
-		background: #f5f7f6;
-		color: #243b3d;
+		background: var(--bg);
+		color: var(--text);
 	}
 
 	.portfolio-page {
-		background: #f5f7f6;
+		background: var(--bg);
 		margin-bottom: clamp(178px, calc(16vw + 82px), 362px);
 		overflow-x: clip;
 		position: relative;
@@ -115,13 +153,78 @@ const sections = [
 		box-sizing: border-box;
 		margin: 0 auto;
 		max-width: 1800px;
-		padding: 0 clamp(1.25rem, 3vw, 3rem);
+		padding: 0 clamp(1.25rem, 5vw, 5rem);
 		width: 100%;
 	}
 
 	.hero {
-		border-bottom: 1px solid #dce5e1;
-		padding: clamp(4rem, 11vw, 8rem) 0;
+		align-items: center;
+		border-bottom: 1px solid var(--border);
+		display: grid;
+		gap: clamp(3rem, 9vw, 9rem);
+		grid-template-columns: minmax(0, 1fr) minmax(240px, 0.62fr);
+		min-height: min(660px, calc(100svh - 90px));
+		padding: clamp(4rem, 9vw, 8rem) 0;
+	}
+
+	@keyframes intro-enter {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes intro-photo-enter {
+		from {
+			opacity: 0;
+			transform: scale(0.94);
+		}
+
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	@keyframes intro-scroll-exit {
+		to {
+			transform: translateY(-1rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.intro-animating) .hero .portrait-frame {
+			animation: intro-photo-enter 420ms ease-out both;
+		}
+
+		:global(html.intro-animating) .hero h1 {
+			animation: intro-enter 420ms 120ms ease-out both;
+		}
+
+		:global(html.intro-animating) .hero .intro {
+			animation: intro-enter 420ms 240ms ease-out both;
+		}
+
+		:global(html.intro-animating) .hero .hero-bio {
+			animation: intro-enter 420ms 360ms ease-out both;
+		}
+
+		:global(html.intro-animating) .hero .hero-actions {
+			animation: intro-enter 420ms 480ms ease-out both;
+		}
+
+		@supports (animation-timeline: view()) {
+			.hero {
+				animation: intro-scroll-exit linear both;
+				animation-range: exit 0% exit 100%;
+				animation-timeline: view(block);
+			}
+		}
 	}
 
 	h1,
@@ -132,122 +235,285 @@ const sections = [
 
 	h1,
 	h2 {
-		color: var(--secondary);
+		color: var(--text);
 	}
 
 	h1 {
-		margin-bottom: 1.2rem;
+		font-size: clamp(3.2rem, 8vw, 7rem);
+		letter-spacing: -0.07em;
+		line-height: 1.02;
+		margin-bottom: 1.35rem;
 	}
 
 	h2 {
-		margin-bottom: 0;
+		font-size: var(--text-xl);
+		letter-spacing: -0.035em;
+		margin-bottom: 0.8rem;
 	}
 
 	.intro {
-		color: #647777;
+		color: var(--text);
+		font-size: clamp(1.2rem, 2vw, 1.6rem);
+		line-height: 1.45;
+		margin-bottom: 1rem;
+		max-width: 34ch;
+	}
+
+	.hero-bio {
+		color: var(--muted);
+		font-size: var(--text-base);
+		margin-bottom: 2rem;
+		max-width: 56ch;
+	}
+
+	.hero-actions {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+	}
+
+	.scroll-cue {
+		align-items: center;
+		color: var(--muted);
+		display: inline-flex;
+		font-size: var(--text-sm);
+		gap: 0.5rem;
+		margin-top: 1.5rem;
+		text-decoration: none;
+	}
+
+	.scroll-cue span {
+		color: var(--accent);
+	}
+
+	.primary-link,
+	.text-link {
+		text-decoration: none;
+	}
+
+	.primary-link {
+		align-items: center;
+		background: var(--accent);
+		border: 1px solid var(--accent);
+		border-radius: 4px;
+		color: var(--on-accent);
+		display: inline-flex;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		gap: 1rem;
+		min-height: 48px;
+		padding: 0 1.15rem;
+		transition:
+			background-color 160ms ease,
+			border-color 160ms ease,
+			transform 160ms ease;
+	}
+
+	.primary-link:hover {
+		filter: brightness(0.9);
+		transform: translateY(-2px);
+	}
+
+	.text-link {
+		border-bottom: 1px solid var(--border);
+		color: var(--accent);
+		padding: 0.65rem 0;
+		transition:
+			border-color 160ms ease,
+			color 160ms ease;
+	}
+
+	.text-link:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.primary-link:focus-visible,
+	.text-link:focus-visible,
+	.scroll-cue:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
+	}
+
+	.portrait-frame {
+		aspect-ratio: 4 / 5;
+		background:
+			radial-gradient(
+				ellipse at 50% 42%,
+				color-mix(in srgb, var(--accent) 12%, var(--surface)),
+				var(--surface) 58%
+			),
+			var(--surface);
+		border: 1px solid var(--border);
+		overflow: hidden;
+		position: relative;
+	}
+
+	.portrait-photo {
+		height: 100%;
+		inset: 0;
+		object-fit: cover;
+		position: absolute;
+		width: 100%;
+	}
+
+	.portrait-placeholder {
+		display: grid;
+		height: 100%;
+		isolation: isolate;
+		place-items: center;
+		position: relative;
+		width: 100%;
+	}
+
+	.portrait-grid {
+		background-image:
+			linear-gradient(color-mix(in srgb, var(--muted) 8%, var(--surface)) 1px, var(--surface) 1px),
+			linear-gradient(
+				90deg,
+				color-mix(in srgb, var(--muted) 8%, var(--surface)) 1px,
+				var(--surface) 1px
+			);
+		background-size: 28px 28px;
+		inset: 0;
+		mask-image: linear-gradient(var(--surface), var(--text) 18%, var(--text) 82%, var(--surface));
+		position: absolute;
+		z-index: -1;
+	}
+
+	.portrait-initials {
+		color: var(--text);
+		font-family: var(--font-title);
+		font-size: clamp(5rem, 12vw, 9rem);
+		letter-spacing: -0.08em;
+		opacity: 0.88;
+	}
+
+	.portrait-caption {
+		bottom: 1rem;
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		margin: 0;
+		position: absolute;
+		text-transform: uppercase;
+	}
+
+	.portrait-caption span {
+		color: var(--accent);
+	}
+
+	.portrait-corner {
+		border-color: var(--accent);
+		border-style: solid;
+		height: 16px;
+		position: absolute;
+		width: 16px;
+	}
+
+	.portrait-corner-top {
+		border-width: 1px 0 0 1px;
+		left: 0;
+		top: 0;
+	}
+
+	.portrait-corner-bottom {
+		border-width: 0 1px 1px 0;
+		bottom: 0;
+		right: 0;
+	}
+
+	.profile-details {
+		border-bottom: 1px solid var(--border);
+		display: grid;
+		gap: clamp(2rem, 7vw, 7rem);
+		grid-template-columns: 1fr 1fr;
+		padding: clamp(3rem, 7vw, 6rem) 0;
+	}
+
+	.profile-block > p {
+		color: var(--muted);
+		max-width: 52ch;
+	}
+
+	.interest-list,
+	.skill-placeholders {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		list-style: none;
+		margin: 1.5rem 0 0;
+		padding: 0;
+	}
+
+	.interest-list li,
+	.skill-placeholders span {
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--text);
+		font-size: var(--text-sm);
+		padding: 0.4rem 0.8rem;
+	}
+
+	.skill-placeholders span {
+		border-style: dashed;
+		color: var(--muted);
+	}
+
+	.skills-note {
 		margin-bottom: 0;
 	}
 
-	.portfolio-sections {
-		padding: 3.5rem 0 4.5rem;
-	}
-
-	.section-heading {
-		margin-bottom: 1.5rem;
-	}
-
-	.section-grid {
-		display: flex;
-		flex-direction: column;
-		gap: clamp(2rem, 5vw, 4rem);
-	}
-
-	.section-card {
-		align-content: start;
-		background: #fff;
-		border: 1px solid #dce5e1;
-		border-radius: 10px;
-		box-sizing: border-box;
-		display: grid;
-		gap: 0.65rem;
-		grid-template-columns: 1fr auto;
-		min-height: 200px;
-		padding: clamp(1.5rem, 3vw, 2.5rem);
-		text-decoration: none;
-		width: min(84%, 1400px);
-		transition:
-			border-color 160ms ease;
-	}
-
-	.section-card:nth-child(odd) {
-		align-self: flex-end;
-		--slide-distance: 8vw;
-	}
-
-	.section-card:nth-child(even) {
-		align-self: flex-start;
-		--slide-distance: -8vw;
-	}
-
-	@keyframes slide-in {
-		from {
-			opacity: 0;
-			transform: translateX(var(--slide-distance));
+	@media (max-width: 760px) {
+		.hero {
+			gap: 3rem;
+			grid-template-columns: minmax(0, 1fr) minmax(150px, 0.55fr);
+			min-height: auto;
+			padding: 4.5rem 0;
 		}
 
-		to {
-			opacity: 1;
-			transform: translateX(0);
+		.profile-details {
+			gap: 2.5rem;
 		}
+
 	}
 
-	@supports (animation-timeline: view()) {
-		.section-card {
-			animation: slide-in 1s linear both;
-		}
-	}
-
-	@supports (animation-timeline: view(block)) {
-		.section-card {
-			animation-range: entry 0% entry 100%;
-			animation-timeline: view(block);
-		}
-	}
-
-	.section-card:hover {
-		border-color: var(--secondary);
-	}
-
-	.card-title {
-		color: var(--secondary);
-	}
-
-	.card-description {
-		color: #647777;
-		grid-column: 1;
-	}
-
-	.card-arrow {
-		color: var(--secondary);
-		grid-column: 2;
-		grid-row: 1 / span 2;
-	}
-
-	@media (max-width: 700px) {
+	@media (max-width: 560px) {
 		.portfolio-main {
 			padding: 0 1.25rem;
 		}
 
-		.portfolio-sections {
-			padding: 2.5rem 0 3rem;
+		.hero {
+			gap: 2rem;
+			grid-template-columns: 1fr;
+			padding: 3.5rem 0;
+		}
+
+		.portrait-frame {
+			aspect-ratio: 5 / 3;
+			max-width: 360px;
+			width: 100%;
+		}
+
+		.portrait-initials {
+			font-size: 5.5rem;
+		}
+
+		.profile-details {
+			grid-template-columns: 1fr;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.section-card {
-			animation: none;
-			opacity: 1;
-			transform: none;
+		.hero {
+			animation: none !important;
+			transform: none !important;
+		}
+
+		.primary-link,
+		.text-link {
 			transition: none;
 		}
 	}
@@ -256,5 +522,13 @@ const sections = [
 		.portfolio-page {
 			margin-bottom: 0;
 		}
+
+		.hero,
+		.hero * {
+			animation: none !important;
+			opacity: 1 !important;
+			transform: none !important;
+		}
+
 	}
 </style>

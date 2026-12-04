@@ -3,6 +3,7 @@ import { SITE_TITLE } from '../consts';
 
 const links = [
 	{ href: '/', label: 'About me' },
+	{ href: '/projects/', label: 'Projects' },
 	{ href: '/learn-more/', label: 'Learn more' },
 	{ href: '/what-i-learned/', label: 'What I learned' },
 	{ href: '/professional-industry/', label: 'Industry' },
@@ -21,13 +22,92 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 				{label}
 			</a>
 		))}
+		<button class="theme-toggle" type="button" aria-label="Switch to dark mode" data-theme-toggle>
+			<svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+				<path
+					d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+					stroke="currentColor"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="1.8"
+				/>
+			</svg>
+			<svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+				<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+				<path
+					d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+					stroke="currentColor"
+					stroke-linecap="round"
+					stroke-width="1.8"
+				/>
+			</svg>
+		</button>
 	</nav>
 </header>
+
+<script>
+	const themePreference = window.matchMedia('(prefers-color-scheme: dark)');
+
+	const getActiveTheme = (): 'light' | 'dark' => {
+		const selectedTheme = document.documentElement.dataset.theme;
+		if (selectedTheme === 'light' || selectedTheme === 'dark') return selectedTheme;
+		return themePreference.matches ? 'dark' : 'light';
+	};
+
+	const updateThemeLabel = () => {
+		const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+		if (!themeToggle) return;
+		themeToggle.setAttribute(
+			'aria-label',
+			getActiveTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+		);
+	};
+
+	const initializeThemeToggle = () => {
+		const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+		if (!themeToggle) return;
+
+		if (themeToggle.dataset.initialized !== 'true') {
+			themeToggle.dataset.initialized = 'true';
+			themeToggle.addEventListener('click', () => {
+				const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+				document.documentElement.dataset.theme = nextTheme;
+				updateThemeLabel();
+				try {
+					localStorage.setItem('theme', nextTheme);
+				} catch (error) {
+					console.warn('Theme preference could not be saved.', error);
+				}
+			});
+		}
+
+		updateThemeLabel();
+	};
+
+	const restoreSavedTheme = () => {
+		try {
+			const savedTheme = localStorage.getItem('theme');
+			if (savedTheme === 'light' || savedTheme === 'dark') {
+				document.documentElement.dataset.theme = savedTheme;
+			}
+		} catch (error) {
+			console.warn('Theme preference could not be read.', error);
+		}
+	};
+
+	document.addEventListener('astro:page-load', initializeThemeToggle);
+	document.addEventListener('astro:after-swap', restoreSavedTheme);
+	themePreference.addEventListener('change', () => {
+		if (!document.documentElement.dataset.theme) updateThemeLabel();
+	});
+	initializeThemeToggle();
+</script>
 
 <style>
 	.site-header {
 		align-items: center;
-		border-bottom: 1px solid #dce5e1;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
 		box-sizing: border-box;
 		display: flex;
 		gap: 2rem;
@@ -38,13 +118,13 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	}
 
 	.wordmark {
-		color: var(--secondary);
+		color: var(--text);
 		text-decoration: none;
 		white-space: nowrap;
 	}
 
 	.wordmark span {
-		color: var(--secondary);
+		color: var(--accent);
 	}
 
 	nav {
@@ -55,16 +135,70 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	}
 
 	nav a {
-		border-bottom: 2px solid transparent;
-		color: #647777;
+		border-bottom: 2px solid var(--surface);
+		color: var(--muted);
 		padding: 0.55rem 0;
 		text-decoration: none;
 	}
 
 	nav a:hover,
 	nav a[aria-current='page'] {
-		border-bottom-color: var(--secondary);
-		color: var(--secondary);
+		border-bottom-color: var(--accent);
+		color: var(--text);
+	}
+
+	nav a:focus-visible,
+	.wordmark:focus-visible,
+	.theme-toggle:focus-visible {
+		border-radius: 2px;
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
+	}
+
+	.theme-toggle {
+		align-items: center;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		color: var(--text);
+		cursor: pointer;
+		display: inline-flex;
+		height: 38px;
+		justify-content: center;
+		padding: 0;
+		width: 38px;
+	}
+
+	.theme-toggle:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.theme-toggle svg {
+		height: 18px;
+		width: 18px;
+	}
+
+	.sun-icon {
+		display: none;
+	}
+
+	:root[data-theme='dark'] .sun-icon {
+		display: block;
+	}
+
+	:root[data-theme='dark'] .moon-icon {
+		display: none;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme='light']) .sun-icon {
+			display: block;
+		}
+
+		:root:not([data-theme='light']) .moon-icon {
+			display: none;
+		}
 	}
 
 	@media (max-width: 900px) {
@@ -77,6 +211,12 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 		nav {
 			justify-content: flex-start;
+		}
+	}
+
+	@media print {
+		.theme-toggle {
+			display: none;
 		}
 	}
 </style>

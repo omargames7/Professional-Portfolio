@@ -335,6 +335,11 @@ const {
 			reducedMotion = event.matches;
 			updateAnimation();
 		});
+		new MutationObserver(scheduleRebuild).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['data-theme'],
+		});
+		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', scheduleRebuild);
 
 		if ('ResizeObserver' in window) {
 			new ResizeObserver(scheduleRebuild).observe(root);
@@ -364,8 +369,8 @@ const {
 
 <style>
 	.dot-matrix-name {
-		background: var(--bg, var(--secondary, rgb(var(--gray-dark))));
-		color: var(--dot-color, rgb(var(--gray-light)));
+		background: var(--surface);
+		color: var(--text);
 		margin-inline: auto;
 		margin-bottom: 1.2rem;
 		overflow: hidden;

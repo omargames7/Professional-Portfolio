@@ -1,0 +1,215 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { ClientRouter } from 'astro:transitions';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+	previous?: CollectionEntry<'projects'>;
+	next?: CollectionEntry<'projects'>;
+}
+
+const { project, previous, next } = Astro.props;
+const { data } = project;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${data.title} | Omar Bahnasi`} description={data.summary} />
+		<ClientRouter />
+	</head>
+	<body>
+		<Header />
+		<main class="project-main">
+			<article>
+				<header class="project-hero" transition:name="project-console-screen">
+					<div>
+						<h1 data-project-heading tabindex="-1">{data.title}</h1>
+						<p class="project-summary">{data.summary}</p>
+						<ul class="project-tags" aria-label="Project technology tags">
+							{data.tags.map((tag) => <li>{tag}</li>)}
+						</ul>
+					</div>
+					{data.coverImage ? (
+						<img class="project-cover" src={data.coverImage} alt={`Cover image for ${data.title}`} />
+					) : (
+						<div class="project-cover-placeholder" role="img" aria-label="TODO: Add a project cover image or video">
+							TODO: Add a project cover image or video
+						</div>
+					)}
+				</header>
+
+				<div class="project-content">
+					<slot />
+				</div>
+
+				<section class="project-links" aria-labelledby="project-links-heading">
+					<h2 id="project-links-heading">Project links</h2>
+					<ul>
+						{data.links?.repo && (
+							<li><a href={data.links.repo} target="_blank" rel="noreferrer">Repository</a></li>
+						)}
+						{data.links?.demo && (
+							<li><a href={data.links.demo} target="_blank" rel="noreferrer">Demo</a></li>
+						)}
+						{data.links?.video && (
+							<li><a href={data.links.video} target="_blank" rel="noreferrer">Project video</a></li>
+						)}
+						{!data.links?.repo && !data.links?.demo && !data.links?.video && (
+							<li>TODO: Add repository, demo, or video links.</li>
+						)}
+					</ul>
+				</section>
+
+				<nav class="project-navigation" aria-label="Project navigation">
+					{previous && <a href={`/projects/${previous.id}/`}>Previous: {previous.data.title}</a>}
+					<a href="/projects/">Back to projects</a>
+					{next && <a href={`/projects/${next.id}/`}>Next: {next.data.title}</a>}
+				</nav>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.project-main {
+		box-sizing: border-box;
+		margin: 0 auto;
+		max-width: 1120px;
+		min-height: calc(100vh - 150px);
+		padding: 4rem 2rem;
+		width: 100%;
+	}
+
+	.project-hero {
+		border-bottom: 1px solid var(--border);
+		display: grid;
+		gap: 2rem;
+		grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
+		padding-bottom: 2rem;
+	}
+
+	h1,
+	h2 {
+		color: var(--text);
+	}
+
+	h1 {
+		margin-bottom: 1rem;
+	}
+
+	h2 {
+		font-size: var(--text-xl);
+		margin-bottom: 0.75rem;
+	}
+
+	.project-summary {
+		color: var(--muted);
+		font-size: var(--text-lg);
+	}
+
+	.project-tags,
+	.project-links ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		list-style: none;
+		margin: 1.25rem 0 0;
+		padding: 0;
+	}
+
+	.project-tags li {
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--muted);
+		font-size: var(--text-sm);
+		padding: 0.35rem 0.75rem;
+	}
+
+	.project-cover,
+	.project-cover-placeholder {
+		aspect-ratio: 16 / 10;
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.project-cover {
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.project-cover-placeholder {
+		align-items: center;
+		background: var(--surface);
+		color: var(--muted);
+		display: flex;
+		justify-content: center;
+		padding: 1rem;
+		text-align: center;
+	}
+
+	.project-content {
+		padding: 2rem 0;
+	}
+
+	.project-content :global(h2) {
+		margin-top: 2rem;
+	}
+
+	.project-content :global(h2:first-child) {
+		margin-top: 0;
+	}
+
+	.project-content :global(p) {
+		color: var(--muted);
+	}
+
+	.project-links {
+		border-top: 1px solid var(--border);
+		padding: 2rem 0;
+	}
+
+	.project-links li {
+		color: var(--muted);
+	}
+
+	.project-links a,
+	.project-navigation a {
+		color: var(--accent);
+	}
+
+	.project-navigation {
+		border-top: 1px solid var(--border);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem 2rem;
+		justify-content: space-between;
+		padding-top: 1.5rem;
+	}
+
+	.project-main a:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
+	}
+
+	.project-main h1:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 6px;
+	}
+
+	@media (max-width: 700px) {
+		.project-main {
+			padding: 3rem 1.25rem;
+		}
+
+		.project-hero {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

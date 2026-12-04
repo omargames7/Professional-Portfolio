@@ -2,7 +2,10 @@
 import DotMatrixName from './DotMatrixName.astro';
 
 const year = new Date().getFullYear();
-const links = [{ label: 'LinkedIn', href: 'https://www.linkedin.com' }];
+const links = [
+	{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/omar-bahnasi-351945429/' },
+	{ label: 'Email', href: 'mailto:omarfaisalismail@gmail.com' },
+];
 ---
 
 <footer class="site-footer">
@@ -31,10 +34,10 @@ const links = [{ label: 'LinkedIn', href: 'https://www.linkedin.com' }];
 <style>
 	.site-footer {
 		box-sizing: border-box;
-		--bg: var(--secondary);
-		--cursor-color: #0cc380;
-		background: var(--secondary);
-		color: rgb(var(--gray-light));
+		--bg: var(--surface);
+		--cursor-color: var(--highlight);
+		background: var(--surface);
+		color: var(--text);
 		left: 0;
 		padding: 0;
 		position: fixed;
@@ -74,7 +77,13 @@ const links = [{ label: 'LinkedIn', href: 'https://www.linkedin.com' }];
 
 	.site-footer a:hover,
 	.site-footer a:focus-visible {
-		color: #fff;
+		color: var(--accent);
+	}
+
+	.site-footer a:focus-visible {
+		border-radius: 2px;
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
 	}
 
 	@media (max-width: 900px) {

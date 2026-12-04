@@ -15,17 +15,33 @@
  */
 
 :root {
-	--secondary: #17383b;
-	--accent: var(--secondary);
-	--accent-dark: #102c30;
-	--black: 15, 18, 25;
-	--gray: 96, 115, 159;
-	--gray-light: 229, 233, 240;
-	--gray-dark: 34, 41, 57;
-	--gray-gradient: rgba(var(--gray-light), 50%), #fff;
+	color-scheme: light;
+	--bg: #F3F8F7;
+	--surface: #FFFFFF;
+	--text: #101A19;
+	--muted: #4A6360;
+	--accent: #0F766E;
+	--on-accent: #FFFFFF;
+	--border: #CFE0DC;
+	--highlight: #0cc380;
+	--print-bg: #FFFFFF;
+	--print-text: #000000;
+	--secondary: var(--accent);
+	--accent-dark: var(--accent);
+	--page-bg: var(--bg);
+	--surface-raised: var(--surface);
+	--line: var(--border);
+	--text-muted: var(--muted);
+	--mint: var(--accent);
+	--black: var(--text);
+	--gray: var(--border);
+	--gray-light: var(--text);
+	--gray-dark: var(--text);
+	--gray-gradient: var(--bg), var(--bg);
 	--box-shadow:
-		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-		0 16px 32px rgba(var(--gray), 33%);
+		0 2px 6px color-mix(in srgb, var(--border) 25%, var(--surface)),
+		0 8px 24px color-mix(in srgb, var(--border) 33%, var(--surface)),
+		0 16px 32px color-mix(in srgb, var(--border) 33%, var(--surface));
 	--font-title: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
 	--font-heading: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
 	--font-paragraph: 'Aleo', Georgia, 'Times New Roman', serif;
@@ -38,6 +54,45 @@
 	--text-2xl: clamp(1.65rem, 1.3rem + 1.4vw, 2.4rem);
 	--text-display: clamp(3rem, 2rem + 5vw, 5.5rem);
 }
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		color-scheme: dark;
+		--bg: #0F2E2C;
+		--surface: #101A19;
+		--text: #E6F1EF;
+		--muted: #9DB8B4;
+		--accent: #2DD4BF;
+		--on-accent: #0A1110;
+		--border: #1F3F3C;
+		--highlight: #0cc380;
+	}
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+	--bg: #F3F8F7;
+	--surface: #FFFFFF;
+	--text: #101A19;
+	--muted: #4A6360;
+	--accent: #0F766E;
+	--on-accent: #FFFFFF;
+	--border: #CFE0DC;
+	--highlight: #0cc380;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #0F2E2C;
+	--surface: #101A19;
+	--text: #E6F1EF;
+	--muted: #9DB8B4;
+	--accent: #2DD4BF;
+	--on-accent: #0A1110;
+	--border: #1F3F3C;
+	--highlight: #0cc380;
+}
+
 body {
 	font-family: var(--font-body);
 	font-size: var(--text-base);
@@ -46,11 +101,10 @@ body {
 	margin: 0;
 	padding: 0;
 	text-align: left;
-	background: linear-gradient(var(--gray-gradient)) no-repeat;
-	background-size: 100% 600px;
+	background: var(--bg);
 	word-wrap: break-word;
 	overflow-wrap: break-word;
-	color: rgb(var(--gray-dark));
+	color: var(--text);
 }
 main {
 	width: 720px;
@@ -67,7 +121,7 @@ h6 {
 	font-family: var(--font-heading);
 	font-weight: 600;
 	margin: 0 0 0.5rem 0;
-	color: rgb(var(--black));
+	color: var(--text);
 	line-height: 1.25;
 }
 h1 {
@@ -168,7 +222,8 @@ img {
 }
 code {
 	padding: 2px 5px;
-	background-color: rgb(var(--gray-light));
+	background-color: var(--surface);
+	color: var(--text);
 	border-radius: 2px;
 }
 pre {
@@ -186,7 +241,7 @@ blockquote {
 }
 hr {
 	border: none;
-	border-top: 1px solid rgb(var(--gray-light));
+	border-top: 1px solid var(--border);
 }
 @media (max-width: 720px) {
 	main {
@@ -195,6 +250,29 @@ hr {
 }
 
 @media print {
+	:root[data-theme='light'],
+	:root[data-theme='dark'],
+	:root:not([data-theme]) {
+		color-scheme: light;
+		--bg: var(--print-bg);
+		--surface: var(--print-bg);
+		--text: var(--print-text);
+		--muted: var(--print-text);
+		--accent: var(--print-text);
+		--on-accent: var(--print-bg);
+		--border: var(--print-text);
+		--highlight: var(--print-text);
+	}
+
+	body {
+		background: var(--bg) !important;
+		color: var(--text) !important;
+	}
+
+	.theme-toggle {
+		display: none !important;
+	}
+
 	body {
 		font-family: var(--font-body);
 		font-size: var(--text-base);
