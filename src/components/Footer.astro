@@ -3,8 +3,16 @@ import DotMatrixName from './DotMatrixName.astro';
 
 const year = new Date().getFullYear();
 const links = [
-	{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/omar-bahnasi-351945429/' },
-	{ label: 'Email', href: 'mailto:omarfaisalismail@gmail.com' },
+	{
+		label: 'LinkedIn',
+		href: 'https://www.linkedin.com/in/omar-bahnasi-351945429/',
+		external: true,
+	},
+	{
+		label: 'Email',
+		href: 'mailto:omarfaisalismail@gmail.com',
+		external: false,
+	},
 ];
 ---
 
@@ -23,8 +31,17 @@ const links = [
 		<p>&copy; {year} Omar Bahnasi</p>
 		<nav aria-label="Footer links">
 			<ul>
-				{links.map(({ label, href }) => (
-					<li><a href={href} target="_blank" rel="noreferrer">{label}<span aria-hidden="true"> ↗</span></a></li>
+				{links.map(({ label, href, external }) => (
+					<li>
+						<a
+							href={href}
+							target={external ? '_blank' : undefined}
+							rel={external ? 'noreferrer' : undefined}
+						>
+							{label}
+							{external && <span aria-hidden="true"> ↗</span>}
+						</a>
+					</li>
 				))}
 			</ul>
 		</nav>
@@ -33,28 +50,30 @@ const links = [
 
 <style>
 	.site-footer {
-		box-sizing: border-box;
 		--bg: var(--surface);
 		--cursor-color: var(--highlight);
 		background: var(--surface);
+		border-top: 1px solid var(--border);
+		bottom: 0;
 		color: var(--text);
 		left: 0;
 		padding: 0;
 		position: fixed;
 		right: 0;
-		bottom: 0;
 		width: 100%;
 		z-index: 0;
 	}
 
 	.footer-links {
 		align-items: center;
+		border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+		color: var(--muted);
 		display: flex;
 		gap: 1rem;
 		justify-content: space-between;
 		margin: 0 auto;
-		max-width: 1800px;
-		padding: 1.2rem clamp(1.25rem, 3vw, 3rem);
+		max-width: var(--container-max);
+		padding: 1rem var(--container-padding);
 	}
 
 	.site-footer p {
@@ -63,14 +82,15 @@ const links = [
 
 	.site-footer ul {
 		display: flex;
-		gap: 1rem;
+		gap: 1.25rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
 	.site-footer a {
-		color: inherit;
+		color: var(--text);
+		font-weight: 500;
 		text-decoration: none;
 		transition: color 160ms ease;
 	}
@@ -80,24 +100,17 @@ const links = [
 		color: var(--accent);
 	}
 
-	.site-footer a:focus-visible {
-		border-radius: 2px;
-		outline: 2px solid var(--accent);
-		outline-offset: 4px;
-	}
-
-	@media (max-width: 900px) {
-		.footer-links {
-			padding-left: 1.25rem;
-			padding-right: 1.25rem;
-		}
-	}
-
 	@media (max-width: 480px) {
 		.footer-links {
 			align-items: flex-start;
 			flex-direction: column;
 			gap: 0.6rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-footer a {
+			transition: none;
 		}
 	}
 

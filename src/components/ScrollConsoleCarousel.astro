@@ -6,15 +6,17 @@ interface Props {
 const { headingLevel = 'h2' } = Astro.props;
 
 const pages = [
-	{ number: '01', name: 'About Me', href: '/', labelTheme: 'blue' },
-	{ number: '02', name: 'Learn More', href: '/learn-more/', labelTheme: 'red' },
-	{ number: '03', name: 'What I Learned From Others', href: '/what-i-learned/', labelTheme: 'accent' },
-	{ number: '04', name: 'Industry & Career Connect', href: '/professional-industry/', labelTheme: 'neutral' },
-	{ number: '05', name: 'Beyond the Classroom', href: '/beyond-classroom/', labelTheme: 'blue' },
-	{ number: '06', name: 'How I Developed This Year', href: '/development/', labelTheme: 'red' },
-	{ number: '07', name: 'Where Am I Going Next', href: '/next-steps/', labelTheme: 'accent' },
-	{ number: '08', name: 'Declarations', href: '/declarations/', labelTheme: 'neutral' },
+	{ number: '01', name: 'About Me', href: '/', labelTheme: 'blue', code: 'BIO-01' },
+	{ number: '02', name: 'Projects', href: '/projects/', labelTheme: 'red', code: 'PRJ-02' },
+	{ number: '03', name: 'Learn More', href: '/learn-more/', labelTheme: 'accent', code: 'LRN-03' },
+	{ number: '04', name: 'What I Learned From Others', href: '/what-i-learned/', labelTheme: 'neutral', code: 'REF-04' },
+	{ number: '05', name: 'Industry & Career Connect', href: '/professional-industry/', labelTheme: 'blue', code: 'IND-05' },
+	{ number: '06', name: 'Beyond the Classroom', href: '/beyond-classroom/', labelTheme: 'red', code: 'EXT-06' },
+	{ number: '07', name: 'How I Developed This Year', href: '/development/', labelTheme: 'accent', code: 'DEV-07' },
+	{ number: '08', name: 'Where Am I Going Next', href: '/next-steps/', labelTheme: 'neutral', code: 'NXT-08' },
 ];
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 ---
 
 <section class="scroll-carousel" id="page-select" aria-labelledby="page-select-heading" data-scroll-carousel>
@@ -24,133 +26,422 @@ const pages = [
 		<h2 class="sr-only" id="page-select-heading">Page Select</h2>
 	)}
 	<div class="carousel-sticky" data-carousel-sticky>
+		<div class="carousel-ambient" aria-hidden="true"></div>
 		<div class="carousel-viewport">
-			<nav class="cartridge-nav" aria-label="Site pages">
+			<div class="carousel-intro">
+				<span class="carousel-kicker">OB-01 // Hardware Index</span>
+				<p class="carousel-hint">Scroll or use arrows to browse ROM modules, then click a cartridge to insert.</p>
+			</div>
+
+			<nav class="cartridge-nav" aria-label="Portfolio page cartridges">
 				<ol class="cartridge-orbit" data-cartridge-orbit>
-					{pages.map((page, index) => (
-						<li>
-							<a
-								class:list={['page-cartridge', `cartridge--${page.labelTheme}`]}
-								href={page.href}
-								aria-label={`${page.number} ${page.name}`}
-								data-page-index={index}
-								data-page-name={page.name}
-							>
-								<svg class="cartridge-art" viewBox="0 0 300 280" aria-hidden="true">
-									<path class="cartridge-shell" d="M28 7h213l51 51v191a24 24 0 0 1-24 24H31a24 24 0 0 1-24-24V31A24 24 0 0 1 31 7Z" />
-									<path class="cartridge-top-lip" d="M13 53h273v15H13z" />
-									<path class="cartridge-top-highlight" d="M30 15h204l34 34H30a8 8 0 0 1-8-8V23a8 8 0 0 1 8-8Z" />
-									<rect class:list={['cartridge-label-inset', `label-inset--${page.labelTheme}`]} x="34" y="78" width="232" height="122" rx="10" />
-									<rect class="cartridge-label-edge" x="40" y="84" width="220" height="110" rx="6" />
-									<circle class="cartridge-screw" cx="25" cy="93" r="4" />
-									<circle class="cartridge-screw" cx="275" cy="93" r="4" />
-									<path class="cartridge-grip" d="M30 210h240M30 218h240M30 226h240M30 234h240M30 242h240" />
-									<path class="cartridge-rim" d="M18 253h264" />
-									<rect class="cartridge-pin" x="36" y="253" width="18" height="15" rx="3" />
-									<rect class="cartridge-pin" x="73" y="253" width="18" height="15" rx="3" />
-									<rect class="cartridge-pin" x="110" y="253" width="18" height="15" rx="3" />
-									<rect class="cartridge-pin" x="147" y="253" width="18" height="15" rx="3" />
-									<rect class="cartridge-pin" x="184" y="253" width="18" height="15" rx="3" />
-									<rect class="cartridge-pin" x="221" y="253" width="18" height="15" rx="3" />
-									<rect class="cartridge-pin" x="258" y="253" width="18" height="15" rx="3" />
-								</svg>
-								<span class="cartridge-label">
-									<span class="cartridge-number">{page.number}</span>
-									<span class="cartridge-name">{page.name}</span>
-								</span>
-							</a>
-						</li>
-					))}
+					{pages.map((page, index) => {
+						const normalizedHref = page.href.replace(/\/+$/, '') || '/';
+						const isRouteCurrent = currentPath === normalizedHref;
+						return (
+							<li data-orbit-item={index}>
+								<div class="cart-ground-shadow" aria-hidden="true" data-cart-shadow></div>
+								<a
+									class:list={['page-cartridge', `cartridge--${page.labelTheme}`]}
+									href={page.href}
+									aria-label={`${page.number} ${page.name}`}
+									aria-current={isRouteCurrent ? 'page' : undefined}
+									data-page-index={index}
+									data-page-number={page.number}
+									data-page-name={page.name}
+									data-page-code={page.code}
+									data-route-current={isRouteCurrent ? 'true' : 'false'}
+								>
+									<div class="cartridge-3d" aria-hidden="true">
+										<div class="cart-face cart-face--front">
+											<div class="cart-polymer-grain"></div>
+											<div class="cart-top-ridge">
+												<span class="cart-tab-stripe"></span>
+												<div class="cart-ribs">
+													<span></span><span></span><span></span><span></span>
+												</div>
+												<span class="cart-insert-arrow">▼</span>
+											</div>
+
+											<div class="cart-rail cart-rail--left"></div>
+											<div class="cart-rail cart-rail--right"></div>
+
+											<div class="cart-label-well">
+												<div class="cart-label-print">
+													<div class="cart-label-grain"></div>
+													<div class="cart-label-head">
+														<span class="cart-rom-id">OB-ROM // {page.number}</span>
+														<span class="cart-rom-rev">{page.code}</span>
+													</div>
+													<div class="cart-label-divider"></div>
+													<div class="cart-label-title">{page.name}</div>
+													<div class="cart-label-foot">
+														<span>64M FLASH</span>
+														<span class="cart-led-dot"></span>
+													</div>
+													<div class="cart-label-sheen"></div>
+												</div>
+											</div>
+
+											<div class="cart-seam-line"></div>
+
+											<div class="cart-lower-deck">
+												<span class="cart-screw cart-screw--left"></span>
+												<div class="cart-grip-grooves">
+													<span></span><span></span><span></span>
+												</div>
+												<span class="cart-screw cart-screw--right"></span>
+											</div>
+
+											<div class="cart-connector-bay">
+												<div class="cart-pins">
+													<span></span><span></span><span></span><span></span>
+													<span></span><span></span><span></span><span></span>
+												</div>
+											</div>
+
+											<div class="cart-face-light"></div>
+										</div>
+
+										<div class="cart-face cart-face--back">
+											<div class="cart-polymer-grain"></div>
+											<div class="cart-back-plate">
+												<span class="cart-back-code">MODEL OB-CART // {page.code}</span>
+												<span class="cart-back-note">PRECISION ROM MODULE</span>
+											</div>
+											<div class="cart-back-seam"></div>
+										</div>
+
+										<div class="cart-face cart-face--left">
+											<div class="cart-side-seam"></div>
+											<div class="cart-side-channel"></div>
+											<div class="cart-side-light"></div>
+										</div>
+
+										<div class="cart-face cart-face--right">
+											<div class="cart-side-seam"></div>
+											<div class="cart-side-channel"></div>
+											<div class="cart-side-latch"></div>
+											<div class="cart-side-light"></div>
+										</div>
+
+										<div class="cart-face cart-face--top">
+											<div class="cart-top-seam"></div>
+											<div class="cart-top-tab"></div>
+											<div class="cart-top-light"></div>
+										</div>
+
+										<div class="cart-face cart-face--bottom">
+											<div class="cart-bottom-cavity">
+												<div class="cart-bottom-pins">
+													<span></span><span></span><span></span><span></span>
+													<span></span><span></span><span></span><span></span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</a>
+							</li>
+						);
+					})}
 				</ol>
 			</nav>
 
-			<div class="console-frame" aria-hidden="true">
-				<svg class="console-art" viewBox="0 0 1000 425.53">
+			<div class="console-frame" data-console-frame>
+				<div class="console-floor-shadow" aria-hidden="true"></div>
+				<div class="console-slot-target" data-console-slot aria-hidden="true"></div>
+
+				<svg class="console-art" viewBox="0 0 1040 470" aria-hidden="true">
 					<defs>
-						<linearGradient id="console-body-gradient" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" stop-color="var(--console-charcoal-light)" />
-							<stop offset="1" stop-color="var(--console-charcoal-deep)" />
+						<linearGradient id="ob-core-body" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0%" stop-color="#353d45" />
+							<stop offset="14%" stop-color="#272d34" />
+							<stop offset="86%" stop-color="#1b2025" />
+							<stop offset="100%" stop-color="#12161a" />
 						</linearGradient>
-						<linearGradient id="console-blue-gradient" x1="0" y1="0" x2="1" y2="1">
-							<stop offset="0" stop-color="var(--console-blue)" />
-							<stop offset="1" stop-color="var(--console-blue-shade)" />
+
+						<linearGradient id="ob-grip-pod" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0%" stop-color="#262b30" />
+							<stop offset="55%" stop-color="#1b1f23" />
+							<stop offset="100%" stop-color="#121518" />
 						</linearGradient>
-						<linearGradient id="console-red-gradient" x1="0" y1="0" x2="1" y2="1">
-							<stop offset="0" stop-color="var(--console-red)" />
-							<stop offset="1" stop-color="var(--console-red-shade)" />
+
+						<linearGradient id="ob-metal-trim" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0%" stop-color="#434d57" />
+							<stop offset="35%" stop-color="#697682" />
+							<stop offset="65%" stop-color="#505b66" />
+							<stop offset="100%" stop-color="#343c44" />
 						</linearGradient>
-						<linearGradient id="console-glass-gradient" x1="0" y1="0" x2="0.9" y2="1">
-							<stop offset="0" stop-color="var(--console-glass-light)" />
-							<stop offset="1" stop-color="var(--console-glass)" />
+
+						<linearGradient id="ob-dock-bridge" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0%" stop-color="#3a434c" />
+							<stop offset="40%" stop-color="#252b31" />
+							<stop offset="100%" stop-color="#181c20" />
 						</linearGradient>
+
+						<linearGradient id="ob-screen-glass" x1="0" y1="0" x2="0.85" y2="1">
+							<stop offset="0%" stop-color="#142326" />
+							<stop offset="48%" stop-color="#0b1416" />
+							<stop offset="100%" stop-color="#070d0f" />
+						</linearGradient>
+
+						<linearGradient id="ob-puck-well" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0%" stop-color="#101316" />
+							<stop offset="100%" stop-color="#282f36" />
+						</linearGradient>
+
+						<linearGradient id="ob-keycap" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0%" stop-color="#323941" />
+							<stop offset="100%" stop-color="#1d2227" />
+						</linearGradient>
+
+						<pattern id="ob-knurl" width="6" height="6" patternUnits="userSpaceOnUse">
+							<circle cx="1.5" cy="1.5" r="0.7" fill="#ffffff" fill-opacity="0.06" />
+							<circle cx="4.5" cy="4.5" r="0.7" fill="#000000" fill-opacity="0.28" />
+						</pattern>
+
+						<pattern id="ob-oled-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+							<path d="M 8 0 L 0 0 0 8" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="0.7" />
+						</pattern>
 					</defs>
 
-					<path class="console-center-body" d="M147 28h706a28 28 0 0 1 28 28v315a28 28 0 0 1-28 28H147a28 28 0 0 1-28-28V56a28 28 0 0 1 28-28Z" />
-					<path class="console-left-controller" d="M144 31c-39-5-69 15-82 53L17 297c-10 38 9 75 47 91l44 19c36 15 68-7 68-45V66c0-20-12-32-32-35Z" />
-					<path class="console-right-controller" d="M856 31c39-5 69 15 82 53l45 213c10 38-9 75-47 91l-44 19c-36 15-68-7-68-45V66c0-20 12-32 32-35Z" />
-					<path class="console-center-rail" d="M164 39h13v350h-13zM823 39h13v350h-13z" />
-					<path class="console-seam" d="M174 51v326M826 51v326" />
+					<!-- Machined Shoulder Triggers -->
+					<path class="ob-shoulder-trigger" d="M62 46 L168 38 L178 52 L54 58 Z" />
+					<path class="ob-shoulder-trigger" d="M978 46 L872 38 L862 52 L986 58 Z" />
 
-					<path class="console-slot-well" d="M711 19h112a7 7 0 0 1 7 7v15H704V26a7 7 0 0 1 7-7Z" />
-					<path class="console-slot" d="M716 24h101v10H716z" />
-					<path class="console-slot-lip" d="M722 24h88" />
+					<!-- Top Central Cartridge Dock Bridge -->
+					<path
+						class="ob-dock-housing"
+						d="M372 14 H668 L694 46 H346 Z"
+					/>
+					<path class="ob-dock-bevel" d="M374 15 H666" />
 
-					<rect class="console-bezel" x="251" y="43" width="498" height="342" rx="31" />
-					<rect class="console-glass" x="268" y="60" width="464" height="308" rx="19" />
-					<path class="console-screen-sheen" d="M287 77h331L473 351H287a19 19 0 0 1-19-19V96a19 19 0 0 1 19-19Z" />
-					<circle class="console-camera-ring" cx="500" cy="50" r="5.5" />
-					<circle class="console-camera" cx="500" cy="50" r="2.3" />
+					<!-- Recessed Cartridge Slot Mouth -->
+					<rect class="ob-slot-collar" x="394" y="20" width="252" height="26" rx="4" />
+					<rect class="ob-slot-throat" x="401" y="23" width="238" height="19" rx="2.5" />
+					<!-- Internal slot guide rails & gold contact glint -->
+					<rect class="ob-slot-rail" x="405" y="24" width="6" height="16" rx="1" />
+					<rect class="ob-slot-rail" x="629" y="24" width="6" height="16" rx="1" />
+					<g class="ob-slot-internal-pins">
+						<rect x="444" y="37" width="12" height="3" rx="0.8" />
+						<rect x="464" y="37" width="12" height="3" rx="0.8" />
+						<rect x="484" y="37" width="12" height="3" rx="0.8" />
+						<rect x="504" y="37" width="12" height="3" rx="0.8" />
+						<rect x="524" y="37" width="12" height="3" rx="0.8" />
+						<rect x="544" y="37" width="12" height="3" rx="0.8" />
+						<rect x="564" y="37" width="12" height="3" rx="0.8" />
+						<rect x="584" y="37" width="12" height="3" rx="0.8" />
+					</g>
+					<!-- Front slot lip -->
+					<path class="ob-slot-front-lip" d="M398 42 H642" />
+					<circle class="ob-dock-led" cx="378" cy="33" r="3.6" />
+					<rect class="ob-dock-latch" x="654" y="27" width="12" height="11" rx="2" />
 
-					<g class="console-speakers">
-						<path d="M215 66v26M222 66v26M229 66v26M236 66v26M243 66v26" />
-						<path d="M757 66v26M764 66v26M771 66v26M778 66v26M785 66v26" />
+					<!-- Left & Right Ergonomic Chamfered Grip Pods -->
+					<path
+						class="ob-grip-pod"
+						d="M52 50 H198 V434 H68 L28 386 L28 102 Z"
+					/>
+					<path
+						class="ob-grip-pod-texture"
+						d="M52 50 H198 V434 H68 L28 386 L28 102 Z"
+					/>
+					<path class="ob-grip-highlight" d="M54 52 L195 52 M30 104 L53 52" />
+
+					<path
+						class="ob-grip-pod"
+						d="M988 50 H842 V434 H972 L1012 386 L1012 102 Z"
+					/>
+					<path
+						class="ob-grip-pod-texture"
+						d="M988 50 H842 V434 H972 L1012 386 L1012 102 Z"
+					/>
+					<path class="ob-grip-highlight" d="M845 52 L986 52 M1010 104 L987 52" />
+
+					<!-- Center Machined Unibody Core -->
+					<path
+						class="ob-core-chassis"
+						d="M206 44 H834 L852 62 V424 L834 442 H206 L188 424 V62 Z"
+					/>
+					<path class="ob-core-chamfer-top" d="M208 45 H832" />
+					<path class="ob-core-inlay" d="M352 53 H688" />
+					<text class="ob-engraving" x="520" y="65" text-anchor="middle">OB-DECK // BAY 01</text>
+
+					<!-- Vertical Anodized Seam Channels -->
+					<rect class="ob-seam-channel" x="191" y="56" width="7" height="372" rx="2" />
+					<rect class="ob-seam-channel" x="842" y="56" width="7" height="372" rx="2" />
+
+					<!-- Micro Hex Fasteners -->
+					<g class="ob-fasteners">
+						<circle cx="218" cy="64" r="3.2" />
+						<circle cx="822" cy="64" r="3.2" />
+						<circle cx="218" cy="422" r="3.2" />
+						<circle cx="822" cy="422" r="3.2" />
 					</g>
 
-					<g class="console-left-controls">
-						<circle class="control-shadow" cx="99" cy="119" r="27" />
-						<circle class="control-ring" cx="99" cy="116" r="25" />
-						<circle class="control-stick" cx="99" cy="116" r="17" />
-						<circle class="control-stick-center" cx="99" cy="116" r="5" />
-						<rect class="direction-button" x="90" y="177" width="18" height="18" rx="5" />
-						<rect class="direction-button" x="75" y="195" width="18" height="18" rx="5" />
-						<rect class="direction-button" x="105" y="195" width="18" height="18" rx="5" />
-						<rect class="direction-button" x="90" y="213" width="18" height="18" rx="5" />
-						<circle class="direction-center" cx="99" cy="204" r="3" />
-						<rect class="small-console-button" x="197" y="77" width="30" height="7" rx="3.5" />
-						<rect class="capture-button" x="199" y="331" width="24" height="20" rx="6" />
-						<circle class="capture-mark" cx="211" cy="341" r="5" />
+					<!-- Center Flush Display Bezel & OLED Glass -->
+					<rect class="ob-screen-outer" x="260" y="76" width="520" height="328" rx="18" />
+					<rect class="ob-screen-bezel" x="268" y="84" width="504" height="312" rx="13" />
+					<rect class="ob-screen-glass" x="278" y="94" width="484" height="292" rx="9" />
+					<rect class="ob-screen-grid" x="278" y="94" width="484" height="292" rx="9" />
+					<path
+						class="ob-screen-reflection"
+						d="M287 94 H552 L412 386 H287 A9 9 0 0 1 278 377 V103 A9 9 0 0 1 287 94 Z"
+					/>
+					<!-- Optical sensor & status bar inside bezel -->
+					<circle class="ob-sensor-dot" cx="520" cy="89" r="2.2" />
+					<rect class="ob-power-led" x="502" y="408" width="36" height="3.5" rx="1.75" />
+
+					<!-- Milled Dot-Matrix Speaker Grilles (Left & Right Inner Cheeks) -->
+					<g class="ob-speaker-grille">
+						<circle cx="222" cy="112" r="2" /><circle cx="231" cy="112" r="2" /><circle cx="240" cy="112" r="2" />
+						<circle cx="222" cy="121" r="2" /><circle cx="231" cy="121" r="2" /><circle cx="240" cy="121" r="2" />
+						<circle cx="222" cy="130" r="2" /><circle cx="231" cy="130" r="2" /><circle cx="240" cy="130" r="2" />
+						<circle cx="222" cy="139" r="2" /><circle cx="231" cy="139" r="2" /><circle cx="240" cy="139" r="2" />
+						<circle cx="222" cy="148" r="2" /><circle cx="231" cy="148" r="2" /><circle cx="240" cy="148" r="2" />
+
+						<circle cx="800" cy="112" r="2" /><circle cx="809" cy="112" r="2" /><circle cx="818" cy="112" r="2" />
+						<circle cx="800" cy="121" r="2" /><circle cx="809" cy="121" r="2" /><circle cx="818" cy="121" r="2" />
+						<circle cx="800" cy="130" r="2" /><circle cx="809" cy="130" r="2" /><circle cx="818" cy="130" r="2" />
+						<circle cx="800" cy="139" r="2" /><circle cx="809" cy="139" r="2" /><circle cx="818" cy="139" r="2" />
+						<circle cx="800" cy="148" r="2" /><circle cx="809" cy="148" r="2" /><circle cx="818" cy="148" r="2" />
 					</g>
 
-					<g class="console-right-controls">
-						<circle class="face-button" cx="900" cy="105" r="11" />
-						<circle class="face-button" cx="877" cy="128" r="11" />
-						<circle class="face-button" cx="923" cy="128" r="11" />
-						<circle class="face-button" cx="900" cy="151" r="11" />
-						<circle class="control-shadow" cx="901" cy="242" r="27" />
-						<circle class="control-ring" cx="901" cy="239" r="25" />
-						<circle class="control-stick" cx="901" cy="239" r="17" />
-						<circle class="control-stick-center" cx="901" cy="239" r="5" />
-						<circle class="plus-button" cx="788" cy="80" r="10" />
-						<path class="plus-mark" d="M788 75v10M783 80h10" />
-						<path class="home-button" d="m788 324 12 10v15h-9v-9h-7v9h-9v-15l13-10Z" />
+					<!-- Left Pod Controls: Precision Thumb-Puck + Sculpted Octagonal Haptic D-Pad -->
+					<g class="ob-left-controls">
+						<!-- Upper Recessed Thumb-Puck -->
+						<circle class="ob-puck-well" cx="114" cy="154" r="36" />
+						<circle class="ob-puck-collar" cx="114" cy="154" r="31" />
+						<circle class="ob-puck-cap" cx="114" cy="153" r="23" />
+						<circle class="ob-puck-ring" cx="114" cy="153" r="14" />
+						<path class="ob-puck-cross" d="M108 153 H120 M114 147 V159" />
+
+						<!-- Lower Sculpted Octagonal D-Disc -->
+						<circle class="ob-dpad-dish" cx="114" cy="284" r="33" />
+						<path
+							class="ob-dpad-cross"
+							d="M105 256 H123 V275 H142 V293 H123 V312 H105 V293 H86 V275 H105 Z"
+						/>
+						<circle class="ob-dpad-pivot" cx="114" cy="284" r="5" />
+
+						<!-- Inner Cheek Tactile Function Bars -->
+						<rect class="ob-utility-key" x="215" y="334" width="30" height="10" rx="3" />
+						<rect class="ob-utility-key" x="215" y="354" width="30" height="10" rx="3" />
+					</g>
+
+					<!-- Right Pod Controls: Diamond Action Keys + Knurled Rotary Dial -->
+					<g class="ob-right-controls">
+						<!-- 4 Tactile Squircle Keycaps -->
+						<g class="ob-action-cluster">
+							<rect class="ob-keycap-well" x="910" y="104" width="32" height="32" rx="8" />
+							<rect class="ob-keycap" x="913" y="106" width="26" height="26" rx="6" />
+							<circle class="ob-key-glyph" cx="926" cy="119" r="3.5" />
+
+							<rect class="ob-keycap-well" x="874" y="140" width="32" height="32" rx="8" />
+							<rect class="ob-keycap" x="877" y="142" width="26" height="26" rx="6" />
+							<path class="ob-key-glyph-stroke" d="M886 155 H894" />
+
+							<rect class="ob-keycap-well" x="946" y="140" width="32" height="32" rx="8" />
+							<rect class="ob-keycap" x="949" y="142" width="26" height="26" rx="6" />
+							<path class="ob-key-glyph-stroke" d="M958 159 L962 151 L966 159 Z" />
+
+							<rect class="ob-keycap-well" x="910" y="176" width="32" height="32" rx="8" />
+							<rect class="ob-keycap" x="913" y="178" width="26" height="26" rx="6" />
+							<rect class="ob-key-glyph-stroke" x="922" y="187" width="8" height="8" rx="1.5" />
+						</g>
+
+						<!-- Lower Machined Knurled Rotary Dial / Encoder -->
+						<circle class="ob-dial-well" cx="926" cy="284" r="36" />
+						<circle class="ob-dial-bezel" cx="926" cy="284" r="31" stroke-dasharray="3 3" />
+						<circle class="ob-dial-cap" cx="926" cy="283" r="24" />
+						<circle class="ob-dial-inner" cx="926" cy="283" r="14" />
+						<line class="ob-dial-marker" x1="926" y1="264" x2="926" y2="271" />
+
+						<!-- Inner Cheek Tactile Eject & Power Keys -->
+						<rect class="ob-utility-key" x="795" y="334" width="30" height="10" rx="3" />
+						<rect class="ob-utility-key ob-utility-key--accent" x="795" y="354" width="30" height="10" rx="3" />
 					</g>
 				</svg>
-				<div class="console-screen-text">
-					<span data-screen-label>Select a page</span>
+
+				<a class="console-screen-text" href="/" data-screen-link>
+					<span class="screen-telemetry">
+						<span class="screen-sys">OB-01</span>
+						<span class="screen-badge" data-screen-index>01 / 0{pages.length}</span>
+						<span class="screen-state" data-screen-state>READY</span>
+					</span>
+					<span class="screen-title" data-screen-label>Select a page</span>
+					<span class="screen-cta" data-screen-cta>Open section <span aria-hidden="true">→</span></span>
+					<span class="screen-scanline" aria-hidden="true"></span>
+				</a>
+			</div>
+
+			<div class="carousel-controls" data-carousel-controls aria-label="Carousel controls">
+				<button
+					type="button"
+					class="carousel-btn"
+					aria-label="Previous cartridge"
+					data-carousel-prev
+				>
+					<span aria-hidden="true">←</span>
+				</button>
+				<div class="carousel-dots" role="group" aria-label="Jump to cartridge">
+					{pages.map((page, index) => (
+						<button
+							type="button"
+							class="carousel-dot"
+							aria-label={`Select ${page.number} ${page.name}`}
+							data-carousel-dot={index}
+						/>
+					))}
 				</div>
+				<button
+					type="button"
+					class="carousel-btn"
+					aria-label="Next cartridge"
+					data-carousel-next
+				>
+					<span aria-hidden="true">→</span>
+				</button>
 			</div>
 		</div>
 	</div>
 
-	<nav class="print-page-links" aria-label="Site pages">
+	<nav class="print-page-links" aria-label="Print site pages">
 		<ul>
-			{pages.map((page) => <li><a href={page.href}>{page.name}</a></li>)}
+			{pages.map((page) => <li><a href={page.href}>{page.number} — {page.name}</a></li>)}
 		</ul>
 	</nav>
 </section>
 
 <script>
+	import { navigate } from 'astro:transitions/client';
+
 	let disposeCarousel: (() => void) | undefined;
+
+	const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+	const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+	const easeInOutCubic = (t: number) =>
+		t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+	interface InsertState {
+		index: number;
+		href: string;
+		number: string;
+		name: string;
+		isRouteCurrent: boolean;
+		startTime: number;
+		startProgress: number;
+		phase1Duration: number;
+		phase2Duration: number;
+		phase3Duration: number;
+		dxSlot: number;
+		dyStart: number;
+		dyEnd: number;
+		slotMatchScale: number;
+		slotLipViewportY: number;
+		navigated: boolean;
+		seatedApplied: boolean;
+	}
 
 	const initializeCarousel = () => {
 		disposeCarousel?.();
@@ -158,156 +449,678 @@ const pages = [
 
 		const section = document.querySelector<HTMLElement>('[data-scroll-carousel]');
 		const stage = section?.querySelector<HTMLElement>('[data-carousel-sticky]');
-		const viewport = section?.querySelector<HTMLElement>('.carousel-viewport');
+		const nav = section?.querySelector<HTMLElement>('.cartridge-nav');
+		const orbit = section?.querySelector<HTMLElement>('[data-cartridge-orbit]');
+		const items = Array.from(section?.querySelectorAll<HTMLLIElement>('[data-orbit-item]') ?? []);
 		const links = Array.from(section?.querySelectorAll<HTMLAnchorElement>('[data-page-index]') ?? []);
+		const shadows = items.map((item) => item.querySelector<HTMLElement>('[data-cart-shadow]'));
+		const consoleFrame = section?.querySelector<HTMLElement>('[data-console-frame]');
+		const slotTarget = section?.querySelector<HTMLElement>('[data-console-slot]');
+		const screenLink = section?.querySelector<HTMLAnchorElement>('[data-screen-link]');
 		const screenLabel = section?.querySelector<HTMLElement>('[data-screen-label]');
+		const screenIndex = section?.querySelector<HTMLElement>('[data-screen-index]');
+		const screenState = section?.querySelector<HTMLElement>('[data-screen-state]');
+		const screenCta = section?.querySelector<HTMLElement>('[data-screen-cta]');
+		const prevBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+		const nextBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-next]');
+		const dotBtns = Array.from(section?.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]') ?? []);
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-		if (!section || !stage || !viewport || !screenLabel || links.length < 2 || reducedMotion.matches) return;
+		if (
+			!section ||
+			!stage ||
+			!nav ||
+			!orbit ||
+			!consoleFrame ||
+			!slotTarget ||
+			!screenLink ||
+			!screenLabel ||
+			!screenIndex ||
+			links.length < 2 ||
+			reducedMotion.matches
+		) {
+			return;
+		}
 
 		section.classList.add('is-enhanced');
+		section.classList.remove('is-inserting', 'is-cartridge-seated');
+		consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
+		screenLink.classList.remove('is-booting');
+
 		let stepSize = 0;
 		let scrollRange = 0;
 		let sectionTop = 0;
 		let activeIndex = -1;
-		let scheduledFrame = 0;
+		let rafId = 0;
+		let lastFrameTime = 0;
+		let targetProgress = 0;
+		let currentProgress = 0;
+		let scrollVelocity = 0;
+		let insertState: InsertState | null = null;
+		let resetTimeoutId = 0;
 
-		const update = () => {
-			if (scheduledFrame) return;
-			scheduledFrame = window.requestAnimationFrame(() => {
-				scheduledFrame = 0;
-				const progress = Math.max(
-					0,
-					Math.min(links.length - 1, (window.scrollY - sectionTop) / stepSize),
-				);
-				const width = viewport.clientWidth;
-				const mobile = width <= 600;
-				const angleStep = mobile ? 34 : 24;
-				const radiusX = width * (mobile ? 0.3 : 0.42);
-				const radiusY = Math.min(64, stage.clientHeight * 0.11);
-				const radiusZ = width * 0.55;
-				const selectedIndex = Math.round(progress);
-
-				links.forEach((link, index) => {
-					const distance = index - progress;
-					const angle = Math.max(-82, Math.min(82, distance * angleStep));
-					const radians = (angle * Math.PI) / 180;
-					const x = Math.sin(radians) * radiusX;
-					const y = (1 - Math.cos(radians)) * radiusY;
-					const z = (Math.cos(radians) - 1) * radiusZ;
-					const scale = Math.max(
-						0.42,
-						1 - Math.abs(distance) * (mobile ? 0.175 : 0.085),
-					);
-					const opacity = Math.max(0, 1 - Math.max(0, Math.abs(distance) - 0.75) * 0.33);
-					const isSelected = index === selectedIndex;
-
-					link.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), ${z}px) rotateY(${-angle}deg) scale(${scale})`;
-					link.style.opacity = String(opacity);
-					link.style.zIndex = String(100 - Math.round(Math.abs(distance) * 10));
-					link.style.pointerEvents = Math.abs(distance) > 3.2 ? 'none' : '';
-					link.classList.toggle('is-selected', isSelected);
-					if (isSelected) link.setAttribute('aria-current', 'true');
-					else link.removeAttribute('aria-current');
-
-					if (isSelected && activeIndex !== index) {
-						screenLabel.textContent = link.dataset.pageName ?? 'Select a page';
-						screenLabel.parentElement?.classList.add('is-active');
-						activeIndex = index;
-					}
-				});
+		const resetVisualState = () => {
+			if (resetTimeoutId) {
+				window.clearTimeout(resetTimeoutId);
+				resetTimeoutId = 0;
+			}
+			insertState = null;
+			section.classList.remove('is-inserting', 'is-cartridge-seated');
+			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
+			screenLink.classList.remove('is-booting');
+			if (screenState) screenState.textContent = 'READY';
+			if (screenCta) screenCta.innerHTML = 'Open section <span aria-hidden="true">→</span>';
+			links.forEach((link) => {
+				link.classList.remove('is-inserting-target');
+				link.style.removeProperty('clip-path');
 			});
+			activeIndex = -1;
+			syncScreenToIndex(Math.round(currentProgress));
+			requestTick();
 		};
 
-		const updateGeometry = () => {
-			const stageHeight = stage.clientHeight || window.innerHeight;
-			stepSize = Math.min(420, Math.max(260, stageHeight * 0.44));
-			scrollRange = stepSize * (links.length - 1);
-			section.style.height = `${stageHeight + scrollRange}px`;
-			section.style.setProperty('--scroll-range', `${scrollRange}px`);
-			sectionTop = section.getBoundingClientRect().top + window.scrollY;
-			update();
+		const syncScreenToIndex = (index: number) => {
+			const clampedIdx = clamp(index, 0, links.length - 1);
+			if (activeIndex === clampedIdx) return;
+			const link = links[clampedIdx];
+			if (!link) return;
+			const name = link.dataset.pageName ?? 'Select a page';
+			const number = link.dataset.pageNumber ?? '01';
+			screenLabel.textContent = name;
+			screenIndex.textContent = `${number} / ${String(links.length).padStart(2, '0')}`;
+			screenLink.href = link.getAttribute('href') ?? '/';
+			screenLink.setAttribute('aria-label', `Open ${name}`);
+			screenLink.classList.add('is-active');
+			activeIndex = clampedIdx;
+
+			dotBtns.forEach((dot, dotIdx) => {
+				dot.classList.toggle('is-active', dotIdx === clampedIdx);
+				dot.setAttribute('aria-pressed', dotIdx === clampedIdx ? 'true' : 'false');
+			});
+
+			if (prevBtn) prevBtn.disabled = clampedIdx === 0;
+			if (nextBtn) nextBtn.disabled = clampedIdx === links.length - 1;
 		};
 
-		const focusPage = (event: FocusEvent) => {
-			const link = event.currentTarget;
-			if (!(link instanceof HTMLAnchorElement)) return;
-			const index = Number(link.dataset.pageIndex);
-			if (!Number.isInteger(index)) return;
-			const currentProgress = Math.max(
-				0,
-				Math.min(links.length - 1, (window.scrollY - sectionTop) / stepSize),
-			);
-			if (Math.abs(index - currentProgress) < 0.08) return;
+		const readTargetProgress = () =>
+			stepSize > 0
+				? clamp((window.scrollY - sectionTop) / stepSize, 0, links.length - 1)
+				: 0;
 
+		const scrollToIndex = (index: number) => {
+			if (insertState) return;
+			const clamped = clamp(index, 0, links.length - 1);
 			window.scrollTo({
-				top: sectionTop + index * stepSize,
+				top: sectionTop + clamped * stepSize,
 				behavior: reducedMotion.matches ? 'auto' : 'smooth',
 			});
 		};
 
-		links.forEach((link) => link.addEventListener('focus', focusPage));
-		window.addEventListener('scroll', update, { passive: true });
+		const applyCartridgeLighting = (
+			link: HTMLAnchorElement,
+			rotY: number,
+			focusFactor: number,
+		) => {
+			const yawNorm = clamp(rotY / 72, -1, 1);
+			const frontShade = clamp(Math.abs(yawNorm) * 0.28 + (1 - focusFactor) * 0.14, 0, 0.44);
+			const sheenX = 50 + yawNorm * 36;
+			const sheenAlpha = 0.08 + focusFactor * 0.14 + (1 - Math.abs(yawNorm)) * 0.06;
+			// Key light comes slightly from upper-left (-X, +Z)
+			const leftSideShade = clamp(0.14 - yawNorm * 0.28, 0.04, 0.48);
+			const rightSideShade = clamp(0.14 + yawNorm * 0.28, 0.04, 0.48);
+
+			link.style.setProperty('--front-shade', frontShade.toFixed(3));
+			link.style.setProperty('--sheen-x', `${sheenX.toFixed(1)}%`);
+			link.style.setProperty('--sheen-alpha', sheenAlpha.toFixed(3));
+			link.style.setProperty('--side-l-shade', leftSideShade.toFixed(3));
+			link.style.setProperty('--side-r-shade', rightSideShade.toFixed(3));
+		};
+
+		const renderFrame = (now: number) => {
+			rafId = 0;
+			const dt = lastFrameTime ? clamp((now - lastFrameTime) / 1000, 0.001, 0.05) : 1 / 60;
+			lastFrameTime = now;
+
+			const navWidth = nav.clientWidth || stage.clientWidth;
+			const navHeight = nav.clientHeight || stage.clientHeight * 0.45;
+			const mobile = navWidth <= 640;
+			const perspectivePx = clamp(navWidth * 0.95, 680, 1280);
+			const angleStep = mobile ? 30 : 22.5;
+			const baseWidth = links[0]?.offsetWidth || 180;
+			const farthestVisibleAngle = Math.min(78, angleStep * Math.min(3, links.length - 1));
+			const edgeClearance = Math.max(0, navWidth / 2 - baseWidth * 0.46 - 12);
+			const safeRadius = edgeClearance / Math.sin((farthestVisibleAngle * Math.PI) / 180);
+			const requestedRadius = Math.min(navWidth * (mobile ? 0.46 : 0.5), 560);
+			const radiusX = Math.min(requestedRadius, safeRadius);
+			const radiusY = Math.min(44, navHeight * 0.13);
+			const radiusZ = Math.min(navWidth * 0.48, 560);
+
+			let keepRunning = false;
+
+			const baseHeight = links[0]?.offsetHeight || 230;
+			const shadowYOffset = baseHeight * 0.54;
+
+			if (insertState) {
+				keepRunning = true;
+				const elapsed = now - insertState.startTime;
+				const {
+					index: targetIdx,
+					phase1Duration,
+					phase2Duration,
+					phase3Duration,
+					startProgress,
+					dxSlot,
+					dyStart,
+					dyEnd,
+					slotMatchScale,
+					slotLipViewportY,
+				} = insertState;
+
+				const t1 = clamp(elapsed / phase1Duration, 0, 1);
+				const e1 = easeOutCubic(t1);
+				const t2 = clamp((elapsed - phase1Duration) / phase2Duration, 0, 1);
+				const e2 = easeInOutCubic(t2);
+
+				currentProgress = startProgress + (targetIdx - startProgress) * e1;
+				scrollVelocity *= Math.exp(-16 * dt);
+
+				const partAmount = easeOutCubic(clamp(elapsed / phase1Duration, 0, 1));
+				const alignAmount = e1;
+
+				if (t2 > 0.12 && !consoleFrame.classList.contains('is-dock-active')) {
+					consoleFrame.classList.add('is-dock-active');
+				}
+
+				if (t2 >= 1 && !insertState.seatedApplied) {
+					insertState.seatedApplied = true;
+					section.classList.add('is-cartridge-seated');
+					consoleFrame.classList.add('is-cartridge-seated');
+					screenLink.classList.add('is-booting');
+					if (screenState) screenState.textContent = 'MOUNTED';
+					if (screenCta) screenCta.textContent = 'Booting module...';
+				}
+
+				links.forEach((link, idx) => {
+					const item = items[idx];
+					const shadow = shadows[idx];
+					if (!item) return;
+
+					if (idx !== targetIdx) {
+						const distance = idx - currentProgress;
+						const absDistance = Math.abs(distance);
+						const angle = clamp(distance * angleStep, -80, 80);
+						const rad = (angle * Math.PI) / 180;
+						const dir = idx < targetIdx ? -1 : 1;
+
+						const baseX = Math.sin(rad) * radiusX;
+						const baseY = (1 - Math.cos(rad)) * radiusY + 14;
+						const baseZ = (Math.cos(rad) - 1) * radiusZ;
+
+						const x = baseX + dir * partAmount * (mobile ? 95 : 175);
+						const y = baseY + partAmount * 18;
+						const z = baseZ - partAmount * 240;
+						const rotY = -angle * 0.85 - dir * partAmount * 14;
+						const rotX = 6 + partAmount * 8;
+						const rotZ = clamp(distance * -2.0, -6, 6);
+						const scale = Math.max(0.45, 0.96 - absDistance * 0.1 - partAmount * 0.12);
+						const baseOpacity = clamp(1 - Math.max(0, absDistance - 0.85) * 0.35, 0, 1);
+						const opacity = baseOpacity * (1 - partAmount);
+
+						link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+						item.style.opacity = opacity.toFixed(3);
+						item.style.zIndex = String(Math.round(120 - absDistance * 20));
+						link.style.pointerEvents = 'none';
+						link.classList.remove('is-selected');
+						applyCartridgeLighting(link, rotY, 0);
+
+						if (shadow) {
+							shadow.style.opacity = (0.14 * (1 - partAmount)).toFixed(3);
+							shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowYOffset).toFixed(1)}px), 0) scale(${(scale * 0.72).toFixed(3)})`;
+						}
+					} else {
+						const distance = idx - currentProgress;
+						const focusFactor = Math.exp(-distance * distance * 2.6);
+						const angle = clamp(distance * angleStep, -80, 80);
+						const rad = (angle * Math.PI) / 180;
+
+						const orbitX = Math.sin(rad) * radiusX;
+						const orbitY = (1 - Math.cos(rad)) * radiusY + (1 - focusFactor) * 14;
+						const orbitZ = (Math.cos(rad) - 1) * radiusZ + focusFactor * (mobile ? 28 : 52);
+
+						const baseRotY = -angle * 0.85;
+						const baseRotX = 3.5 + (1 - focusFactor) * 5;
+						const baseRotZ = clamp(distance * -2.0, -6, 6);
+						const baseScale = (mobile ? 0.96 : 1.05) * (0.62 + 0.38 * Math.cos(rad * 0.72)) + focusFactor * 0.05;
+
+						// Phase 1 -> align upright above slot; Phase 2 -> drop straight into slot
+						const x = orbitX * (1 - alignAmount) + dxSlot * alignAmount;
+						const preDropY = orbitY * (1 - alignAmount) + dyStart * alignAmount;
+						// Subtle tactile mechanical click-settle at very end of seat
+						const clickNudge = t2 > 0.88 ? Math.sin(((t2 - 0.88) / 0.12) * Math.PI) * 2.2 : 0;
+						const y = preDropY + (dyEnd - dyStart) * e2 + clickNudge;
+						const z = orbitZ * (1 - alignAmount);
+
+						const rotY = baseRotY * (1 - alignAmount);
+						const rotX = baseRotX * (1 - alignAmount);
+						const rotZ = baseRotZ * (1 - alignAmount);
+						const scale = baseScale + (slotMatchScale - baseScale) * easeInOutCubic(clamp(elapsed / (phase1Duration + phase2Duration * 0.7), 0, 1));
+
+						link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+						item.style.opacity = '1';
+						item.style.zIndex = '600';
+						link.classList.add('is-selected', 'is-inserting-target');
+						applyCartridgeLighting(link, rotY, 1);
+
+						// Clip the submerged lower portion of the cartridge cleanly at the console slot front lip
+						if (t2 > 0.05) {
+							const rect = link.getBoundingClientRect();
+							if (rect.bottom > slotLipViewportY) {
+								const submergedPx = rect.bottom - slotLipViewportY;
+								const localClip = clamp(submergedPx / Math.max(0.25, scale), 0, link.offsetHeight * 0.72);
+								link.style.clipPath = `inset(-40px -40px ${localClip.toFixed(1)}px -40px)`;
+							} else {
+								link.style.removeProperty('clip-path');
+							}
+						}
+
+						if (shadow) {
+							const shadowFade = 1 - e2 * 0.85;
+							shadow.style.opacity = (0.48 * shadowFade).toFixed(3);
+							shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowYOffset).toFixed(1)}px), 0) scale(${(scale * 0.92).toFixed(3)})`;
+						}
+					}
+				});
+
+				if (elapsed >= phase1Duration + phase2Duration + phase3Duration && !insertState.navigated) {
+					insertState.navigated = true;
+					const { href, isRouteCurrent } = insertState;
+					if (isRouteCurrent) {
+						window.scrollTo({ top: 0, behavior: 'smooth' });
+						resetTimeoutId = window.setTimeout(resetVisualState, 650);
+					} else {
+						try {
+							navigate(href);
+						} catch {
+							window.location.assign(href);
+						}
+					}
+				}
+			} else {
+				const ease = 1 - Math.exp(-11.5 * dt);
+				const prevProgress = currentProgress;
+				const delta = targetProgress - currentProgress;
+
+				if (Math.abs(delta) > 0.0003) {
+					currentProgress += delta * ease;
+					keepRunning = true;
+				} else {
+					currentProgress = targetProgress;
+				}
+
+				const instantVelocity = (currentProgress - prevProgress) / dt;
+				scrollVelocity += (instantVelocity - scrollVelocity) * (1 - Math.exp(-15 * dt));
+				if (Math.abs(scrollVelocity) > 0.002) {
+					keepRunning = true;
+				} else {
+					scrollVelocity = 0;
+				}
+
+				const clampedVel = clamp(scrollVelocity, -3.2, 3.2);
+				const selectedIndex = Math.round(currentProgress);
+				syncScreenToIndex(selectedIndex);
+
+				links.forEach((link, index) => {
+					const item = items[index];
+					const shadow = shadows[index];
+					if (!item) return;
+
+					const distance = index - currentProgress;
+					const absDistance = Math.abs(distance);
+					const focusFactor = Math.exp(-distance * distance * 2.5);
+
+					const angle = clamp(distance * angleStep, -80, 80);
+					const radians = (angle * Math.PI) / 180;
+
+					const x = Math.sin(radians) * radiusX;
+					const y = (1 - Math.cos(radians)) * radiusY + (1 - focusFactor) * (mobile ? 8 : 16);
+					const z = (Math.cos(radians) - 1) * radiusZ + focusFactor * (mobile ? 28 : 54);
+
+					// Natural 3D rotation around the arc + subtle velocity inertia
+					const rotY = -angle * 0.86 + clampedVel * 2.4 * (1 - focusFactor * 0.55);
+					const rotX = 3.5 + (1 - focusFactor) * 5.2 - Math.abs(clampedVel) * 0.9;
+					const rotZ = clamp(
+						distance * -2.0 - clampedVel * 1.35 * (1 - focusFactor * 0.6),
+						-6.5,
+						6.5,
+					);
+
+					const scale =
+						(mobile ? 0.96 : 1.05) * (0.6 + 0.4 * Math.cos(radians * 0.72)) +
+						focusFactor * 0.05;
+					const opacity = clamp(1 - Math.max(0, absDistance - 0.85) * 0.34, 0, 1);
+					const isSelected = index === selectedIndex;
+
+					link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+					item.style.opacity = opacity.toFixed(3);
+					item.style.zIndex = String(Math.round(500 - absDistance * 50));
+					link.style.pointerEvents = opacity < 0.1 ? 'none' : '';
+					link.classList.toggle('is-selected', isSelected);
+
+					applyCartridgeLighting(link, rotY, focusFactor);
+
+					if (shadow) {
+						const shadowOpacity = clamp(0.1 + focusFactor * 0.36 - Math.max(0, absDistance - 1.5) * 0.06, 0, 0.46);
+						const shadowScale = 0.6 + focusFactor * 0.36;
+						const shadowY = (link.offsetHeight || 230) * 0.54;
+						shadow.style.opacity = shadowOpacity.toFixed(3);
+						shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowY).toFixed(1)}px), 0) scale(${shadowScale.toFixed(3)})`;
+					}
+				});
+			}
+
+			if (keepRunning) {
+				rafId = window.requestAnimationFrame(renderFrame);
+			} else {
+				lastFrameTime = 0;
+			}
+		};
+
+		const requestTick = () => {
+			if (!rafId) {
+				rafId = window.requestAnimationFrame(renderFrame);
+			}
+		};
+
+		const startInsertion = (link: HTMLAnchorElement) => {
+			if (insertState) return;
+			const index = Number(link.dataset.pageIndex);
+			if (!Number.isInteger(index)) return;
+
+			const href = link.getAttribute('href') ?? '/';
+			const number = link.dataset.pageNumber ?? '01';
+			const name = link.dataset.pageName ?? 'Page';
+			const isRouteCurrent = link.dataset.routeCurrent === 'true';
+
+			const orbitRect = orbit.getBoundingClientRect();
+			const slotRect = slotTarget.getBoundingClientRect();
+			const baseWidth = link.offsetWidth || 180;
+			const baseHeight = link.offsetHeight || 230;
+
+			const orbitCenterX = orbitRect.left + orbitRect.width / 2;
+			const orbitCenterY = orbitRect.top + orbitRect.height / 2;
+			const slotCenterX = slotRect.left + slotRect.width / 2;
+			const slotLipViewportY = slotRect.bottom;
+
+			// Scale the cartridge cleanly to fit the physical slot width (with slight clearance)
+			const slotMatchScale = clamp((slotRect.width * 0.94) / baseWidth, 0.52, 1.05);
+			const scaledHeight = baseHeight * slotMatchScale;
+
+			const dxSlot = slotCenterX - orbitCenterX;
+			// Hover cleanly just above the slot mouth before dropping in
+			const dyStart = slotRect.top - scaledHeight * 0.56 - orbitCenterY;
+			// Seat ~42% of the cartridge inside the recessed slot
+			const dyEnd = slotLipViewportY - scaledHeight * 0.08 - orbitCenterY;
+
+			const distanceToTarget = Math.abs(index - currentProgress);
+			const phase1Duration = distanceToTarget < 0.08 ? 170 : clamp(220 + distanceToTarget * 55, 220, 380);
+
+			syncScreenToIndex(index);
+			if (screenState) screenState.textContent = 'LOADING';
+			if (screenCta) screenCta.textContent = `Inserting ${number}...`;
+			section.classList.add('is-inserting');
+
+			insertState = {
+				index,
+				href,
+				number,
+				name,
+				isRouteCurrent,
+				startTime: performance.now(),
+				startProgress: currentProgress,
+				phase1Duration,
+				phase2Duration: 360,
+				phase3Duration: 240,
+				dxSlot,
+				dyStart,
+				dyEnd,
+				slotMatchScale,
+				slotLipViewportY,
+				navigated: false,
+				seatedApplied: false,
+			};
+
+			requestTick();
+		};
+
+		const onScroll = () => {
+			if (insertState) return;
+			targetProgress = readTargetProgress();
+			requestTick();
+		};
+
+		const updateGeometry = () => {
+			const stageHeight = stage.clientHeight || window.innerHeight;
+			stepSize = Math.min(380, Math.max(240, stageHeight * 0.4));
+			scrollRange = stepSize * (links.length - 1);
+			section.style.height = `${stageHeight + scrollRange}px`;
+			section.style.setProperty('--scroll-range', `${scrollRange}px`);
+			sectionTop = section.getBoundingClientRect().top + window.scrollY;
+			targetProgress = readTargetProgress();
+			if (activeIndex === -1) {
+				currentProgress = targetProgress;
+			}
+			requestTick();
+		};
+
+		const onCartridgeClick = (event: MouseEvent) => {
+			if (
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey
+			) {
+				return;
+			}
+			const link = event.currentTarget;
+			if (!(link instanceof HTMLAnchorElement)) return;
+			event.preventDefault();
+			startInsertion(link);
+		};
+
+		const onFocusCartridge = (event: FocusEvent) => {
+			if (insertState) return;
+			const link = event.currentTarget;
+			if (!(link instanceof HTMLAnchorElement)) return;
+			const index = Number(link.dataset.pageIndex);
+			if (!Number.isInteger(index)) return;
+			const rect = section.getBoundingClientRect();
+			if (rect.top > window.innerHeight || rect.bottom < 0) return;
+
+			const current = readTargetProgress();
+			if (Math.abs(index - current) < 0.12) return;
+			scrollToIndex(index);
+		};
+
+		const onPrev = () => scrollToIndex(Math.max(0, activeIndex) - 1);
+		const onNext = () => scrollToIndex((activeIndex < 0 ? 0 : activeIndex) + 1);
+		const onDotClick = (event: Event) => {
+			const btn = event.currentTarget;
+			if (!(btn instanceof HTMLButtonElement)) return;
+			const idx = Number(btn.dataset.carouselDot);
+			if (Number.isInteger(idx)) scrollToIndex(idx);
+		};
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape' && insertState && !insertState.navigated) {
+				event.preventDefault();
+				resetVisualState();
+				return;
+			}
+			if (insertState) return;
+			if (event.key === 'ArrowLeft') {
+				event.preventDefault();
+				onPrev();
+			} else if (event.key === 'ArrowRight') {
+				event.preventDefault();
+				onNext();
+			}
+		};
+
+		const onPageShow = (event: PageTransitionEvent) => {
+			if (event.persisted || insertState) {
+				resetVisualState();
+			}
+		};
+
+		links.forEach((link) => {
+			link.addEventListener('click', onCartridgeClick);
+			link.addEventListener('focus', onFocusCartridge);
+		});
+		prevBtn?.addEventListener('click', onPrev);
+		nextBtn?.addEventListener('click', onNext);
+		dotBtns.forEach((dot) => dot.addEventListener('click', onDotClick));
+		section.addEventListener('keydown', onKeyDown);
+		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', updateGeometry);
+		window.addEventListener('pageshow', onPageShow);
+
 		updateGeometry();
 
 		disposeCarousel = () => {
-			if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+			if (rafId) window.cancelAnimationFrame(rafId);
+			if (resetTimeoutId) window.clearTimeout(resetTimeoutId);
 			links.forEach((link) => {
-				link.removeEventListener('focus', focusPage);
+				link.removeEventListener('click', onCartridgeClick);
+				link.removeEventListener('focus', onFocusCartridge);
 				link.style.removeProperty('transform');
-				link.style.removeProperty('opacity');
-				link.style.removeProperty('z-index');
 				link.style.removeProperty('pointer-events');
-				link.classList.remove('is-selected');
-				link.removeAttribute('aria-current');
+				link.style.removeProperty('clip-path');
+				link.style.removeProperty('--front-shade');
+				link.style.removeProperty('--sheen-x');
+				link.style.removeProperty('--sheen-alpha');
+				link.style.removeProperty('--side-l-shade');
+				link.style.removeProperty('--side-r-shade');
+				link.classList.remove('is-selected', 'is-inserting-target');
 			});
-			window.removeEventListener('scroll', update);
+			items.forEach((item) => {
+				item.style.removeProperty('opacity');
+				item.style.removeProperty('z-index');
+			});
+			shadows.forEach((shadow) => {
+				shadow?.style.removeProperty('opacity');
+				shadow?.style.removeProperty('transform');
+			});
+			prevBtn?.removeEventListener('click', onPrev);
+			nextBtn?.removeEventListener('click', onNext);
+			dotBtns.forEach((dot) => dot.removeEventListener('click', onDotClick));
+			section.removeEventListener('keydown', onKeyDown);
+			window.removeEventListener('scroll', onScroll);
 			window.removeEventListener('resize', updateGeometry);
-			section.classList.remove('is-enhanced');
+			window.removeEventListener('pageshow', onPageShow);
+			section.classList.remove('is-enhanced', 'is-inserting', 'is-cartridge-seated');
+			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
+			screenLink.classList.remove('is-booting');
 			section.style.removeProperty('height');
 			section.style.removeProperty('--scroll-range');
 		};
 	};
 
 	document.addEventListener('astro:page-load', initializeCarousel);
+	document.addEventListener('astro:before-swap', () => {
+		disposeCarousel?.();
+		disposeCarousel = undefined;
+	});
 	initializeCarousel();
 </script>
 
 <style>
 	.scroll-carousel {
-		--console-blue: #0AB9E6;
-		--console-blue-shade: #087A99;
-		--console-red: #FF3C28;
-		--console-red-shade: #A82318;
-		--console-charcoal: #2B2B30;
-		--console-charcoal-light: #37373D;
-		--console-charcoal-deep: #19191E;
-		--console-glass: #0B1114;
-		--console-glass-light: #1D2B2E;
-		--console-gloss: #FFFFFF;
-		--console-contact: #D7A94A;
-		--console-ink: #101A19;
-		--console-paper: #F7FAF9;
-		--console-metal: #65726F;
+		--hw-shell-top: #323940;
+		--hw-shell-mid: #23282e;
+		--hw-shell-bot: #171b20;
+		--hw-shell-edge: rgba(255, 255, 255, 0.14);
+		--hw-shell-stroke: #0e1216;
+		--hw-side-wall: #1b2025;
+		--hw-top-wall: #3b434b;
+		--hw-ink: #0f1618;
+		--hw-paper: #f3f6f5;
+		--hw-gold: #d9ac4c;
+		--hw-gold-shade: #8d6820;
+
+		--lbl-blue-a: #3b6ca8;
+		--lbl-blue-b: #244775;
+		--lbl-red-a: #c6533e;
+		--lbl-red-b: #8c3424;
+		--lbl-accent-a: #168c82;
+		--lbl-accent-b: #0d5c55;
+		--lbl-neutral-a: #3a4249;
+		--lbl-neutral-b: #242a2f;
+
+		--cart-d: clamp(16px, 2vw, 22px);
 
 		background: var(--bg);
+		border-bottom: 1px solid var(--border);
 		color: var(--text);
+		overflow-x: clip;
 		position: relative;
-		width: 100vw;
-		margin-left: calc(50% - 50vw);
+		width: 100%;
 	}
 
 	.carousel-sticky {
 		min-height: 100svh;
+		position: relative;
+	}
+
+	.carousel-ambient {
+		background:
+			radial-gradient(
+				ellipse 58% 40% at 50% 68%,
+				color-mix(in srgb, var(--accent) 14%, transparent),
+				transparent 74%
+			),
+			radial-gradient(
+				ellipse 44% 30% at 50% 34%,
+				color-mix(in srgb, var(--text) 6%, transparent),
+				transparent 75%
+			);
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+		z-index: 0;
 	}
 
 	.carousel-viewport {
 		display: grid;
-		gap: 2rem;
+		gap: 1.5rem;
 		justify-items: center;
+		margin: 0 auto;
+		max-width: var(--container-max);
 		min-height: 100svh;
-		padding: clamp(2rem, 5vw, 4rem) 1rem;
+		padding: clamp(2.5rem, 6vw, 4.5rem) var(--container-padding);
+		position: relative;
+		z-index: 1;
+	}
+
+	.carousel-intro {
+		text-align: center;
+	}
+
+	.carousel-kicker {
+		color: var(--accent);
+		display: block;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 500;
+		letter-spacing: 0.14em;
+		margin-bottom: 0.3rem;
+		text-transform: uppercase;
+	}
+
+	.carousel-hint {
+		color: var(--muted);
+		font-size: var(--text-sm);
+		margin: 0 auto;
 	}
 
 	.cartridge-nav {
@@ -316,8 +1129,8 @@ const pages = [
 
 	.cartridge-orbit {
 		display: grid;
-		gap: 1.5rem 1rem;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+		gap: 1.75rem 1.25rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -327,337 +1140,992 @@ const pages = [
 		display: grid;
 		max-width: none;
 		place-items: center;
+		position: relative;
 	}
 
+	.cart-ground-shadow {
+		display: none;
+	}
+
+	/* ---- 3D Physical Cartridge ---- */
 	.page-cartridge {
+		--front-shade: 0;
+		--sheen-x: 50%;
+		--sheen-alpha: 0.14;
+		--side-l-shade: 0.14;
+		--side-r-shade: 0.14;
+
+		aspect-ratio: 204 / 260;
+		color: var(--text);
 		display: block;
 		position: relative;
-		width: clamp(200px, 24vw, 300px);
-		aspect-ratio: 300 / 280;
-		color: var(--text);
-		filter: drop-shadow(0 10px 12px color-mix(in srgb, var(--text) 20%, transparent));
-		transform-style: preserve-3d;
-		backface-visibility: hidden;
 		text-decoration: none;
-		transition: filter 220ms ease-out;
+		transform-style: preserve-3d;
+		transition: transform 220ms var(--ease-out);
+		width: clamp(160px, 19vw, 210px);
 	}
 
-	.page-cartridge:hover,
-	.page-cartridge:focus-visible,
-	.page-cartridge.is-selected {
-		filter:
-			drop-shadow(0 13px 15px color-mix(in srgb, var(--text) 24%, transparent))
-			drop-shadow(0 0 11px color-mix(in srgb, var(--accent) 62%, transparent));
+	.scroll-carousel:not(.is-enhanced) .page-cartridge:hover,
+	.scroll-carousel:not(.is-enhanced) .page-cartridge:focus-visible {
+		transform: perspective(900px) translateY(-6px) rotateX(4deg);
 	}
 
 	.page-cartridge:focus-visible {
 		outline: 3px solid var(--accent);
-		outline-offset: 6px;
+		outline-offset: 8px;
 	}
 
-	.cartridge-art {
-		inset: 0;
-		position: absolute;
-		width: 100%;
+	.cartridge-3d {
 		height: 100%;
-		overflow: visible;
+		position: relative;
+		transform-style: preserve-3d;
+		width: 100%;
 	}
 
-	.cartridge-shell {
-		fill: var(--surface);
-		stroke: var(--border);
-		stroke-width: 3;
-	}
-
-	.cartridge-top-lip {
-		fill: var(--console-charcoal);
-	}
-
-	.cartridge-top-highlight {
-		fill: var(--surface);
-		opacity: 0.55;
-	}
-
-	.cartridge-label-inset {
-		stroke: var(--console-charcoal);
-		stroke-width: 3;
-	}
-
-	.label-inset--blue {
-		fill: var(--console-blue);
-	}
-
-	.label-inset--red {
-		fill: var(--console-red);
-	}
-
-	.label-inset--accent {
-		fill: var(--accent);
-	}
-
-	.label-inset--neutral {
-		fill: var(--console-charcoal);
-	}
-
-	.cartridge-label-edge {
-		fill: none;
-		stroke: color-mix(in srgb, var(--console-paper) 30%, transparent);
-		stroke-width: 1.5;
-	}
-
-	.cartridge-screw {
-		fill: var(--console-metal);
-		stroke: var(--console-charcoal-deep);
-		stroke-width: 2;
-	}
-
-	.cartridge-grip,
-	.cartridge-rim {
-		fill: none;
-		stroke: var(--border);
-		stroke-linecap: round;
-		stroke-width: 2;
-	}
-
-	.cartridge-pin {
-		fill: var(--console-contact);
-		stroke: var(--console-charcoal);
-		stroke-width: 1.5;
-	}
-
-	.cartridge-label {
-		align-items: flex-start;
+	.cart-face {
+		backface-visibility: hidden;
 		box-sizing: border-box;
+		position: absolute;
+	}
+
+	.cart-face--front {
+		background: linear-gradient(170deg, var(--hw-shell-top) 0%, var(--hw-shell-mid) 48%, var(--hw-shell-bot) 100%);
+		border: 1px solid var(--hw-shell-stroke);
+		border-radius: 10px 10px 6px 6px;
+		box-shadow:
+			inset 0 1px 0 var(--hw-shell-edge),
+			inset 0 -2px 4px rgba(0, 0, 0, 0.55),
+			0 12px 24px rgba(0, 0, 0, 0.28);
 		display: flex;
 		flex-direction: column;
-		gap: 0.55rem;
-		height: 42%;
-		left: 16%;
+		height: 100%;
+		inset: 0;
 		overflow: hidden;
-		padding: 0.7rem 0.65rem;
+		padding: 7% 7.5% 5%;
+		transform: translateZ(calc(var(--cart-d) / 2));
+		width: 100%;
+	}
+
+	.page-cartridge.is-selected .cart-face--front {
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.24),
+			inset 0 -2px 4px rgba(0, 0, 0, 0.55),
+			0 16px 30px rgba(0, 0, 0, 0.36),
+			0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+	}
+
+	.cart-polymer-grain {
+		background-image:
+			radial-gradient(rgba(255, 255, 255, 0.045) 0.7px, transparent 0.7px),
+			radial-gradient(rgba(0, 0, 0, 0.16) 0.7px, transparent 0.7px);
+		background-position: 0 0, 2px 2px;
+		background-size: 4px 4px;
+		inset: 0;
+		pointer-events: none;
 		position: absolute;
-		top: 29%;
-		width: 68%;
-		border-radius: 6px;
-		font-family: var(--font-body);
-		line-height: 1.2;
+		z-index: 0;
 	}
 
-	.cartridge--blue .cartridge-label {
-		background: var(--console-blue);
-		color: var(--console-ink);
-	}
-
-	.cartridge--red .cartridge-label {
-		background: var(--console-red);
-		color: var(--console-ink);
-	}
-
-	.cartridge--accent .cartridge-label {
-		background: var(--accent);
-		color: var(--on-accent);
-	}
-
-	.cartridge--neutral .cartridge-label {
-		background: var(--console-charcoal);
-		color: var(--console-paper);
-	}
-
-	.cartridge-number {
-		font-family: var(--font-mono);
-		font-size: 0.95rem;
-		font-weight: 600;
-	}
-
-	.cartridge-name {
-		font-size: clamp(0.82rem, 1.1vw, 1rem);
-		font-weight: 600;
-		overflow-wrap: anywhere;
-	}
-
-	.console-frame {
-		filter: drop-shadow(0 12px 18px color-mix(in srgb, var(--text) 24%, transparent));
+	.cart-top-ridge {
+		align-items: center;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.22));
+		border: 1px solid rgba(0, 0, 0, 0.45);
+		border-radius: 5px;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+		display: flex;
+		gap: 6px;
+		height: 13%;
+		justify-content: space-between;
+		padding: 0 7%;
 		position: relative;
-		width: min(92vw, calc(32svh * 2.35));
-		aspect-ratio: 2.35;
+		z-index: 1;
+	}
+
+	.cart-tab-stripe {
+		border-radius: 2px;
+		flex: 0 0 16%;
+		height: 5px;
+	}
+
+	.cartridge--blue .cart-tab-stripe,
+	.cartridge--blue .cart-top-tab {
+		background: #4e8cd9;
+	}
+
+	.cartridge--red .cart-tab-stripe,
+	.cartridge--red .cart-top-tab {
+		background: #df664e;
+	}
+
+	.cartridge--accent .cart-tab-stripe,
+	.cartridge--accent .cart-top-tab {
+		background: var(--accent);
+	}
+
+	.cartridge--neutral .cart-tab-stripe,
+	.cartridge--neutral .cart-top-tab {
+		background: #8a99a6;
+	}
+
+	.cart-ribs {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 2.5px;
+	}
+
+	.cart-ribs span {
+		background: rgba(0, 0, 0, 0.48);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+		border-radius: 1px;
+		display: block;
+		height: 2px;
+		width: 100%;
+	}
+
+	.cart-insert-arrow {
+		color: rgba(255, 255, 255, 0.34);
+		font-size: 0.55rem;
+		line-height: 1;
+	}
+
+	/* Molded side guide channels on front face */
+	.cart-rail {
+		background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.06));
+		border-radius: 2px;
+		bottom: 16%;
+		pointer-events: none;
+		position: absolute;
+		top: 23%;
+		width: 4%;
+		z-index: 1;
+	}
+
+	.cart-rail--left {
+		left: 2.2%;
+	}
+
+	.cart-rail--right {
+		background: linear-gradient(270deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.06));
+		right: 2.2%;
+	}
+
+	/* Recessed Printed Label Cavity */
+	.cart-label-well {
+		background: #101417;
+		border-radius: 6px;
+		box-shadow:
+			inset 0 2px 5px rgba(0, 0, 0, 0.85),
+			0 1px 0 rgba(255, 255, 255, 0.1);
+		flex: 1;
+		margin: 6% 1.5% 5%;
+		padding: 3px;
+		position: relative;
+		z-index: 1;
+	}
+
+	.cart-label-print {
+		border-radius: 4px;
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+		color: var(--hw-paper);
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		justify-content: space-between;
+		overflow: hidden;
+		padding: 7% 8% 6%;
+		position: relative;
+	}
+
+	.cartridge--blue .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-blue-a), var(--lbl-blue-b));
+	}
+
+	.cartridge--red .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-red-a), var(--lbl-red-b));
+	}
+
+	.cartridge--accent .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-accent-a), var(--lbl-accent-b));
+	}
+
+	.cartridge--neutral .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-neutral-a), var(--lbl-neutral-b));
+	}
+
+	.cart-label-grain {
+		background-image: repeating-linear-gradient(
+			0deg,
+			rgba(255, 255, 255, 0.03) 0px,
+			rgba(255, 255, 255, 0.03) 1px,
+			transparent 1px,
+			transparent 3px
+		);
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	.cart-label-head {
+		align-items: center;
+		display: flex;
+		font-family: var(--font-mono);
+		font-size: clamp(0.56rem, 0.72vw, 0.68rem);
+		font-weight: 500;
+		justify-content: space-between;
+		letter-spacing: 0.06em;
+		opacity: 0.9;
+		position: relative;
+		z-index: 1;
+	}
+
+	.cart-rom-rev {
+		background: rgba(0, 0, 0, 0.24);
+		border-radius: 2px;
+		padding: 1px 4px;
+	}
+
+	.cart-label-divider {
+		background: rgba(255, 255, 255, 0.26);
+		height: 1px;
+		margin: 4% 0;
+		position: relative;
+		z-index: 1;
+	}
+
+	.cart-label-title {
+		font-family: var(--font-body);
+		font-size: clamp(0.76rem, 1vw, 0.94rem);
+		font-weight: 600;
+		line-height: 1.2;
+		margin: auto 0;
+		overflow-wrap: anywhere;
+		position: relative;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+		z-index: 1;
+	}
+
+	.cart-label-foot {
+		align-items: center;
+		display: flex;
+		font-family: var(--font-mono);
+		font-size: clamp(0.5rem, 0.65vw, 0.6rem);
+		justify-content: space-between;
+		letter-spacing: 0.08em;
+		opacity: 0.78;
+		padding-top: 4%;
+		position: relative;
+		z-index: 1;
+	}
+
+	.cart-led-dot {
+		background: rgba(255, 255, 255, 0.55);
+		border-radius: 50%;
+		height: 5px;
+		width: 5px;
+	}
+
+	.page-cartridge.is-selected .cart-led-dot {
+		background: var(--highlight);
+		box-shadow: 0 0 6px var(--highlight);
+	}
+
+	.cart-label-sheen {
+		background: linear-gradient(
+			112deg,
+			transparent 18%,
+			rgba(255, 255, 255, var(--sheen-alpha)) var(--sheen-x),
+			transparent 82%
+		);
+		inset: 0;
+		mix-blend-mode: screen;
+		pointer-events: none;
+		position: absolute;
+		z-index: 2;
+	}
+
+	.cart-seam-line {
+		background: rgba(0, 0, 0, 0.5);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		height: 1.5px;
+		margin: 0 -7.5% 4%;
+		position: relative;
+		z-index: 1;
+	}
+
+	.cart-lower-deck {
+		align-items: center;
+		display: flex;
+		gap: 8%;
+		height: 10%;
+		justify-content: space-between;
+		padding: 0 2%;
+		position: relative;
+		z-index: 1;
+	}
+
+	.cart-screw {
+		background: radial-gradient(circle at 35% 35%, #8a95a0, #2c333a 75%);
+		border: 1px solid rgba(0, 0, 0, 0.7);
+		border-radius: 50%;
+		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+		flex: 0 0 7px;
+		height: 7px;
+		width: 7px;
+	}
+
+	.cart-grip-grooves {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.cart-grip-grooves span {
+		background: rgba(0, 0, 0, 0.55);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 1px;
+		height: 2px;
+	}
+
+	.cart-connector-bay {
+		background: #0a0d0f;
+		border-radius: 3px 3px 2px 2px;
+		box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+		height: 7.5%;
+		margin: 3.5% 11% 0;
+		padding: 2px 5%;
+		position: relative;
+		z-index: 1;
+	}
+
+	.cart-pins {
+		display: grid;
+		gap: 4%;
+		grid-template-columns: repeat(8, 1fr);
+		height: 100%;
+	}
+
+	.cart-pins span {
+		background: linear-gradient(180deg, var(--hw-gold), var(--hw-gold-shade));
+		border-radius: 1px 1px 0 0;
+		box-shadow: 0 0 2px rgba(217, 172, 76, 0.3);
+	}
+
+	.cart-face-light {
+		background: rgba(0, 0, 0, var(--front-shade));
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+		z-index: 4;
+	}
+
+	/* Back Face */
+	.cart-face--back {
+		background: linear-gradient(170deg, #252b31, #14181c);
+		border: 1px solid var(--hw-shell-stroke);
+		border-radius: 10px 10px 6px 6px;
+		height: 100%;
+		inset: 0;
+		padding: 16% 12%;
+		transform: rotateY(180deg) translateZ(calc(var(--cart-d) / 2));
+		width: 100%;
+	}
+
+	.cart-back-plate {
+		align-items: center;
+		background: rgba(0, 0, 0, 0.25);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 4px;
+		color: rgba(255, 255, 255, 0.35);
+		display: flex;
+		flex-direction: column;
+		font-family: var(--font-mono);
+		font-size: 0.55rem;
+		gap: 4px;
+		height: 100%;
+		justify-content: center;
+		text-align: center;
+	}
+
+	/* Left & Right 3D Thickness Walls */
+	.cart-face--left {
+		background: linear-gradient(180deg, #2b3239, #181c21);
+		border-block: 1px solid var(--hw-shell-stroke);
+		border-radius: 3px;
+		height: 100%;
+		left: 0;
+		overflow: hidden;
+		top: 0;
+		transform: translateZ(calc(var(--cart-d) / -2)) rotateY(-90deg);
+		transform-origin: left center;
+		width: var(--cart-d);
+	}
+
+	.cart-face--right {
+		background: linear-gradient(180deg, #2b3239, #181c21);
+		border-block: 1px solid var(--hw-shell-stroke);
+		border-radius: 3px;
+		height: 100%;
+		overflow: hidden;
+		right: 0;
+		top: 0;
+		transform: translateZ(calc(var(--cart-d) / -2)) rotateY(90deg);
+		transform-origin: right center;
+		width: var(--cart-d);
+	}
+
+	.cart-side-seam {
+		background: rgba(0, 0, 0, 0.65);
+		border-right: 1px solid rgba(255, 255, 255, 0.08);
+		bottom: 0;
+		left: 50%;
+		position: absolute;
+		top: 0;
+		transform: translateX(-50%);
+		width: 1.5px;
+	}
+
+	.cart-side-channel {
+		background: rgba(0, 0, 0, 0.32);
+		bottom: 18%;
+		left: 24%;
+		position: absolute;
+		right: 24%;
+		top: 22%;
+	}
+
+	.cart-side-latch {
+		background: #0b0e11;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 2px;
+		height: 11%;
+		left: 20%;
+		position: absolute;
+		right: 20%;
+		top: 64%;
+	}
+
+	.cart-face--left .cart-side-light {
+		background: rgba(0, 0, 0, var(--side-l-shade));
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	.cart-face--right .cart-side-light {
+		background: rgba(0, 0, 0, var(--side-r-shade));
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	/* Top & Bottom 3D Thickness Walls */
+	.cart-face--top {
+		align-items: center;
+		background: linear-gradient(180deg, #434c55, #2b3238);
+		border: 1px solid var(--hw-shell-stroke);
+		border-radius: 4px;
+		display: flex;
+		height: var(--cart-d);
+		justify-content: center;
+		left: 0;
+		overflow: hidden;
+		top: 0;
+		transform: translateZ(calc(var(--cart-d) / -2)) rotateX(90deg);
+		transform-origin: center top;
+		width: 100%;
+	}
+
+	.cart-top-seam {
+		background: rgba(0, 0, 0, 0.55);
+		height: 1.5px;
+		left: 0;
+		position: absolute;
+		right: 0;
+		top: 50%;
+	}
+
+	.cart-top-tab {
+		border-radius: 2px;
+		height: 36%;
+		position: relative;
+		width: 32%;
+		z-index: 1;
+	}
+
+	.cart-face--bottom {
+		background: #14181c;
+		border: 1px solid var(--hw-shell-stroke);
+		bottom: 0;
+		height: var(--cart-d);
+		left: 0;
+		padding: 3px 12%;
+		transform: translateZ(calc(var(--cart-d) / -2)) rotateX(-90deg);
+		transform-origin: center bottom;
+		width: 100%;
+	}
+
+	.cart-bottom-cavity {
+		background: #060809;
+		border-radius: 2px;
+		height: 100%;
+		padding: 3px 6%;
+		width: 100%;
+	}
+
+	.cart-bottom-pins {
+		display: grid;
+		gap: 4%;
+		grid-template-columns: repeat(8, 1fr);
+		height: 100%;
+	}
+
+	.cart-bottom-pins span {
+		background: linear-gradient(180deg, var(--hw-gold), var(--hw-gold-shade));
+		border-radius: 1px;
+	}
+
+	/* ---- Custom OB-DECK Console ---- */
+	.console-frame {
+		aspect-ratio: 1040 / 470;
+		position: relative;
+		width: min(92vw, 620px, calc(31svh * 2.21));
+	}
+
+	.console-floor-shadow {
+		background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0.16) 46%, transparent 74%);
+		bottom: -7%;
+		filter: blur(8px);
+		height: 16%;
+		left: 4%;
+		pointer-events: none;
+		position: absolute;
+		right: 4%;
+		z-index: 0;
+	}
+
+	.console-slot-target {
+		height: 4.04%;
+		left: 38.56%;
+		pointer-events: none;
+		position: absolute;
+		top: 4.89%;
+		width: 22.88%;
+		z-index: 2;
 	}
 
 	.console-art {
 		display: block;
-		width: 100%;
+		filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.3));
 		height: 100%;
 		overflow: visible;
+		position: relative;
+		width: 100%;
+		z-index: 1;
 	}
 
-	.console-center-body {
-		fill: url(#console-body-gradient);
-		stroke: var(--console-charcoal-deep);
-		stroke-width: 3;
-	}
-
-	.console-left-controller {
-		fill: url(#console-blue-gradient);
-		stroke: var(--console-blue-shade);
-		stroke-width: 3;
-	}
-
-	.console-right-controller {
-		fill: url(#console-red-gradient);
-		stroke: var(--console-red-shade);
-		stroke-width: 3;
-	}
-
-	.console-center-rail {
-		fill: var(--console-charcoal-deep);
-	}
-
-	.console-seam {
-		fill: none;
-		stroke: var(--console-charcoal-light);
+	.ob-shoulder-trigger {
+		fill: url(#ob-metal-trim);
+		stroke: #111519;
 		stroke-width: 2;
 	}
 
-	.console-slot-well {
-		fill: var(--console-charcoal-deep);
-		stroke: var(--console-charcoal);
-		stroke-width: 2;
+	.ob-dock-housing {
+		fill: url(#ob-dock-bridge);
+		stroke: #12161a;
+		stroke-width: 2.5;
 	}
 
-	.console-slot {
-		fill: var(--console-glass);
-	}
-
-	.console-slot-lip {
+	.ob-dock-bevel {
 		fill: none;
-		stroke: var(--console-metal);
+		stroke: rgba(255, 255, 255, 0.18);
 		stroke-linecap: round;
 		stroke-width: 1.5;
 	}
 
-	.console-bezel {
-		fill: var(--console-charcoal-deep);
-		stroke: var(--console-metal);
-		stroke-width: 2;
-	}
-
-	.console-glass {
-		fill: url(#console-glass-gradient);
-		stroke: var(--console-glass-light);
-		stroke-width: 2;
-	}
-
-	.console-screen-sheen {
-		fill: var(--console-gloss);
-		opacity: 0.075;
-	}
-
-	.console-camera-ring {
-		fill: var(--console-charcoal-deep);
-		stroke: var(--console-metal);
+	.ob-slot-collar {
+		fill: #15191d;
+		stroke: #49545e;
 		stroke-width: 1.5;
 	}
 
-	.console-camera {
-		fill: var(--console-glass-light);
+	.ob-slot-throat {
+		fill: #05080a;
 	}
 
-	.console-speakers path {
+	.ob-slot-rail {
+		fill: #272e35;
+	}
+
+	.ob-slot-internal-pins rect {
+		fill: #c79a3e;
+		opacity: 0.72;
+	}
+
+	.ob-slot-front-lip {
 		fill: none;
-		stroke: var(--console-charcoal-deep);
+		stroke: #616e7a;
 		stroke-linecap: round;
-		stroke-width: 3;
+		stroke-width: 1.8;
 	}
 
-	.control-shadow {
-		fill: var(--console-charcoal-deep);
-		opacity: 0.55;
+	.ob-dock-led {
+		fill: #4b5761;
+		transition: fill 220ms ease, filter 220ms ease;
 	}
 
-	.control-ring {
-		fill: var(--console-charcoal);
-		stroke: color-mix(in srgb, var(--console-paper) 35%, transparent);
+	.console-frame.is-dock-active .ob-dock-led {
+		fill: #f5b942;
+		filter: drop-shadow(0 0 6px #f5b942);
+	}
+
+	.console-frame.is-cartridge-seated .ob-dock-led {
+		fill: var(--highlight);
+		filter: drop-shadow(0 0 8px var(--highlight));
+	}
+
+	.ob-dock-latch {
+		fill: #2c333a;
+		stroke: #111519;
 		stroke-width: 1.5;
 	}
 
-	.control-stick {
-		fill: var(--console-charcoal-deep);
-		stroke: var(--console-charcoal-light);
+	.ob-grip-pod {
+		fill: url(#ob-grip-pod);
+		stroke: #101417;
+		stroke-width: 2.5;
+	}
+
+	.ob-grip-pod-texture {
+		fill: url(#ob-knurl);
+		pointer-events: none;
+	}
+
+	.ob-grip-highlight {
+		fill: none;
+		stroke: rgba(255, 255, 255, 0.12);
+		stroke-linecap: round;
+		stroke-width: 1.5;
+	}
+
+	.ob-core-chassis {
+		fill: url(#ob-core-body);
+		stroke: #0e1215;
+		stroke-width: 2.5;
+	}
+
+	.ob-core-chamfer-top {
+		fill: none;
+		stroke: rgba(255, 255, 255, 0.16);
+		stroke-linecap: round;
+		stroke-width: 1.5;
+	}
+
+	.ob-core-inlay {
+		fill: none;
+		stroke: var(--accent);
+		stroke-linecap: round;
+		stroke-opacity: 0.55;
 		stroke-width: 2;
 	}
 
-	.control-stick-center {
-		fill: var(--console-metal);
+	.ob-engraving {
+		fill: rgba(255, 255, 255, 0.34);
+		font-family: var(--font-mono);
+		font-size: 9px;
+		font-weight: 500;
+		letter-spacing: 0.22em;
 	}
 
-	.direction-button,
-	.face-button,
-	.capture-button,
-	.home-button {
-		fill: var(--console-charcoal);
-		stroke: var(--console-charcoal-deep);
+	.ob-seam-channel {
+		fill: #0d1013;
+	}
+
+	.ob-fasteners circle {
+		fill: #1b2025;
+		stroke: #4c5660;
+		stroke-width: 1.4;
+	}
+
+	.ob-screen-outer {
+		fill: #13171b;
+		stroke: #4c5762;
 		stroke-width: 2;
 	}
 
-	.direction-center,
-	.capture-mark {
-		fill: var(--console-metal);
+	.ob-screen-bezel {
+		fill: #0b0e11;
+		stroke: #262e35;
+		stroke-width: 1.5;
 	}
 
-	.small-console-button,
-	.plus-button {
-		fill: var(--console-charcoal-deep);
-		stroke: color-mix(in srgb, var(--console-paper) 30%, transparent);
+	.ob-screen-glass {
+		fill: url(#ob-screen-glass);
+	}
+
+	.ob-screen-grid {
+		fill: url(#ob-oled-grid);
+		pointer-events: none;
+	}
+
+	.ob-screen-reflection {
+		fill: #ffffff;
+		opacity: 0.045;
+		pointer-events: none;
+	}
+
+	.ob-sensor-dot {
+		fill: #24363a;
+	}
+
+	.ob-power-led {
+		fill: color-mix(in srgb, var(--accent) 55%, #1d2628);
+		transition: fill 200ms ease, filter 200ms ease;
+	}
+
+	.console-frame.is-cartridge-seated .ob-power-led {
+		fill: var(--highlight);
+		filter: drop-shadow(0 0 8px var(--highlight));
+	}
+
+	.ob-speaker-grille circle {
+		fill: #0b0e11;
+		stroke: rgba(255, 255, 255, 0.08);
+		stroke-width: 0.7;
+	}
+
+	.ob-puck-well,
+	.ob-dial-well {
+		fill: url(#ob-puck-well);
+		stroke: #46515b;
+		stroke-width: 1.5;
+	}
+
+	.ob-puck-collar {
+		fill: #161a1f;
+		stroke: #2d343b;
+		stroke-width: 1.5;
+	}
+
+	.ob-puck-cap,
+	.ob-dial-cap {
+		fill: url(#ob-keycap);
+		stroke: #0d1014;
+		stroke-width: 2;
+	}
+
+	.ob-puck-ring,
+	.ob-dial-inner {
+		fill: none;
+		stroke: rgba(255, 255, 255, 0.1);
+		stroke-width: 1.4;
+	}
+
+	.ob-puck-cross {
+		fill: none;
+		stroke: rgba(255, 255, 255, 0.22);
+		stroke-linecap: round;
+		stroke-width: 1.6;
+	}
+
+	.ob-dpad-dish {
+		fill: #121519;
+		stroke: #343d46;
+		stroke-width: 1.5;
+	}
+
+	.ob-dpad-cross {
+		fill: url(#ob-keycap);
+		stroke: #0c0f12;
+		stroke-width: 2;
+	}
+
+	.ob-dpad-pivot {
+		fill: #161b20;
+		stroke: rgba(255, 255, 255, 0.08);
 		stroke-width: 1;
 	}
 
-	.plus-mark {
+	.ob-keycap-well {
+		fill: #0f1317;
+		stroke: #2e363e;
+		stroke-width: 1.2;
+	}
+
+	.ob-keycap {
+		fill: url(#ob-keycap);
+		stroke: #4b5661;
+		stroke-width: 1;
+	}
+
+	.ob-key-glyph {
+		fill: rgba(255, 255, 255, 0.42);
+	}
+
+	.ob-key-glyph-stroke {
 		fill: none;
-		stroke: var(--console-paper);
+		stroke: rgba(255, 255, 255, 0.42);
 		stroke-linecap: round;
+		stroke-linejoin: round;
 		stroke-width: 1.5;
 	}
 
-	.console-screen-text {
-		align-items: center;
-		box-sizing: border-box;
-		color: var(--console-paper);
-		display: flex;
-		font-family: var(--font-body);
-		font-size: clamp(0.9rem, 2vw, 1.65rem);
-		font-weight: 600;
-		height: 71.8%;
-		justify-content: center;
-		left: 27.2%;
-		line-height: 1.25;
-		padding: 1rem;
-		position: absolute;
-		text-align: center;
-		text-shadow: 0 1px 3px var(--console-glass);
-		text-wrap: balance;
-		top: 14.1%;
-		width: 45.6%;
+	.ob-dial-bezel {
+		fill: none;
+		stroke: #5b6773;
+		stroke-width: 2.2;
 	}
 
-	.console-screen-text span {
-		opacity: 0.7;
+	.ob-dial-marker {
+		stroke: var(--accent);
+		stroke-linecap: round;
+		stroke-width: 2.4;
+	}
+
+	.ob-utility-key {
+		fill: #272d34;
+		stroke: #101417;
+		stroke-width: 1.5;
+	}
+
+	.ob-utility-key--accent {
+		stroke: color-mix(in srgb, var(--accent) 55%, #101417);
+	}
+
+	/* Console OLED Screen Text Overlay */
+	.console-screen-text {
+		align-items: center;
+		border-radius: 9px;
+		box-sizing: border-box;
+		color: var(--hw-paper);
+		display: flex;
+		flex-direction: column;
+		font-family: var(--font-body);
+		gap: 0.42rem;
+		height: 62.1%;
+		justify-content: space-between;
+		left: 26.73%;
+		overflow: hidden;
+		padding: clamp(0.45rem, 1.3vw, 0.9rem) clamp(0.65rem, 1.8vw, 1.35rem);
+		position: absolute;
+		text-align: center;
+		text-decoration: none;
+		top: 20%;
+		width: 46.54%;
+		z-index: 3;
+	}
+
+	.console-screen-text:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -4px;
+	}
+
+	.screen-telemetry {
+		align-items: center;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		display: flex;
+		font-family: var(--font-mono);
+		font-size: clamp(0.52rem, 0.86vw, 0.7rem);
+		justify-content: space-between;
+		letter-spacing: 0.1em;
+		padding-bottom: 0.3rem;
+		width: 100%;
+	}
+
+	.screen-sys {
+		color: rgba(255, 255, 255, 0.5);
+	}
+
+	.screen-badge {
+		color: #7ee8d8;
+		font-weight: 500;
+	}
+
+	.screen-state {
+		background: rgba(45, 212, 191, 0.12);
+		border: 1px solid rgba(45, 212, 191, 0.3);
+		border-radius: 3px;
+		color: #7ee8d8;
+		font-size: 0.82em;
+		padding: 1px 5px;
+	}
+
+	.screen-title {
+		font-size: clamp(0.84rem, 1.7vw, 1.42rem);
+		font-weight: 600;
+		line-height: 1.2;
+		margin: auto 0;
+		opacity: 0.78;
+		text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+		text-wrap: balance;
 		transform: translateY(3px);
 		transition:
 			opacity 180ms ease-out,
 			transform 180ms ease-out;
 	}
 
-	.console-screen-text.is-active span {
+	.screen-cta {
+		color: color-mix(in srgb, var(--hw-paper) 72%, transparent);
+		font-family: var(--font-mono);
+		font-size: clamp(0.56rem, 0.86vw, 0.72rem);
+		opacity: 0;
+		transition:
+			opacity 180ms ease-out,
+			color 160ms ease;
+	}
+
+	.console-screen-text.is-active .screen-title {
 		opacity: 1;
-		transform: translateY(0);
 		text-shadow:
-			0 0 6px color-mix(in srgb, var(--accent) 88%, transparent),
-			0 0 17px color-mix(in srgb, var(--accent) 65%, transparent);
+			0 0 10px color-mix(in srgb, var(--accent) 75%, transparent),
+			0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
+		transform: translateY(0);
+	}
+
+	.console-screen-text.is-active .screen-cta {
+		opacity: 0.9;
+	}
+
+	.console-screen-text:hover .screen-cta {
+		color: #7ee8d8;
+	}
+
+	.screen-scanline {
+		background: linear-gradient(180deg, transparent, rgba(126, 232, 216, 0.28), transparent);
+		height: 24%;
+		left: 0;
+		opacity: 0;
+		pointer-events: none;
+		position: absolute;
+		right: 0;
+		top: -30%;
+	}
+
+	.console-screen-text.is-booting .screen-scanline {
+		animation: oled-boot-sweep 420ms var(--ease-out) forwards;
+	}
+
+	@keyframes oled-boot-sweep {
+		0% {
+			opacity: 0.9;
+			top: -25%;
+		}
+		100% {
+			opacity: 0;
+			top: 110%;
+		}
+	}
+
+	.carousel-controls {
+		display: none;
 	}
 
 	.print-page-links {
 		display: none;
 	}
 
+	/* ---- Enhanced 3D Sticky Circular Carousel ---- */
 	.scroll-carousel.is-enhanced {
 		height: calc(100svh + var(--scroll-range));
 	}
@@ -670,30 +2138,30 @@ const pages = [
 	}
 
 	.is-enhanced .carousel-viewport {
-		display: block;
+		align-items: center;
+		display: grid;
+		gap: clamp(0.35rem, 1.4svh, 0.9rem);
+		grid-template-rows: auto minmax(195px, 1fr) auto auto;
 		height: 100%;
+		justify-items: center;
 		min-height: 0;
 		overflow: hidden;
-		padding: 0;
-		perspective: clamp(520px, 110vw, 1250px);
-		position: relative;
+		padding: clamp(4.5rem, 7.8svh, 5.4rem) var(--container-padding) clamp(0.9rem, 2.2svh, 1.5rem);
 	}
 
 	.is-enhanced .cartridge-nav {
-		inset: 0;
-		max-width: none;
-		pointer-events: none;
-		position: absolute;
+		align-self: stretch;
+		height: 100%;
+		max-width: 1140px;
+		position: relative;
 		width: 100%;
-		z-index: 2;
+		z-index: 4;
 	}
 
 	.is-enhanced .cartridge-orbit {
 		display: block;
 		height: 100%;
-		perspective: inherit;
 		position: relative;
-		transform-style: preserve-3d;
 	}
 
 	.is-enhanced .cartridge-orbit li {
@@ -702,72 +2170,146 @@ const pages = [
 		position: absolute;
 	}
 
-	.is-enhanced .page-cartridge {
-		aspect-ratio: 300 / 280;
+	.is-enhanced .cart-ground-shadow {
+		background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.14) 55%, transparent 78%);
+		display: block;
+		filter: blur(8px);
+		height: 26px;
 		left: 50%;
+		pointer-events: none;
 		position: absolute;
-		pointer-events: auto;
-		top: 33%;
-		width: clamp(200px, 24vw, 300px);
+		top: 50%;
+		width: clamp(120px, 15vw, 180px);
 		will-change: transform, opacity;
-		transition:
-			transform 100ms linear,
-			opacity 100ms linear,
-			filter 220ms ease-out;
+	}
+
+	.is-enhanced .page-cartridge {
+		aspect-ratio: 204 / 260;
+		left: 50%;
+		pointer-events: auto;
+		position: absolute;
+		top: 50%;
+		transition: none;
+		width: clamp(142px, min(17vw, 22.5svh), 198px);
+		will-change: transform;
 	}
 
 	.is-enhanced .console-frame {
-		bottom: clamp(4rem, 16svh, 9rem);
-		left: 50%;
-		position: absolute;
-		transform: translateX(-50%);
-		width: min(92vw, calc(32svh * 2.35));
-		z-index: 1;
+		width: min(92vw, 600px, calc(30.5svh * 2.21));
+		z-index: 2;
+	}
+
+	.is-enhanced .carousel-controls {
+		align-items: center;
+		display: flex;
+		gap: 0.9rem;
+		z-index: 5;
+	}
+
+	.scroll-carousel.is-inserting .carousel-controls {
+		opacity: 0.45;
+		pointer-events: none;
+		transition: opacity 200ms ease;
+	}
+
+	.carousel-btn {
+		align-items: center;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--text);
+		cursor: pointer;
+		display: inline-flex;
+		font-size: 1rem;
+		height: 36px;
+		justify-content: center;
+		transition:
+			border-color 150ms ease,
+			color 150ms ease,
+			transform 150ms ease;
+		width: 36px;
+	}
+
+	.carousel-btn:hover:not(:disabled) {
+		border-color: var(--accent);
+		color: var(--accent);
+		transform: translateY(-1px);
+	}
+
+	.carousel-btn:disabled {
+		cursor: not-allowed;
+		opacity: 0.4;
+	}
+
+	.carousel-dots {
+		align-items: center;
+		display: flex;
+		gap: 0.45rem;
+	}
+
+	.carousel-dot {
+		background: var(--border-strong);
+		border: none;
+		border-radius: 999px;
+		cursor: pointer;
+		height: 8px;
+		padding: 0;
+		transition:
+			width 180ms var(--ease-out),
+			background-color 180ms ease;
+		width: 8px;
+	}
+
+	.carousel-dot.is-active {
+		background: var(--accent);
+		width: 22px;
 	}
 
 	@media (max-width: 600px) {
-		.carousel-viewport {
-			padding-inline: 0.75rem;
-		}
-
 		.cartridge-orbit {
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
 		}
 
 		.page-cartridge {
-			width: min(200px, 64vw);
-		}
-
-		.cartridge-label {
-			padding: 0.55rem 0.5rem;
+			width: min(176px, 52vw);
 		}
 
 		.is-enhanced .page-cartridge {
-			top: 37%;
-			width: min(200px, 64vw);
+			width: min(156px, 42vw, 21svh);
+		}
+
+		.screen-cta {
+			display: none;
 		}
 	}
 
-	@media (max-height: 520px) {
+	@media (max-height: 580px) {
+		.carousel-intro {
+			display: none;
+		}
+
+		.is-enhanced .carousel-viewport {
+			grid-template-rows: minmax(150px, 1fr) auto auto;
+			padding-top: 4.1rem;
+		}
+
 		.is-enhanced .page-cartridge {
-			top: 34%;
-			width: min(190px, 54vw);
+			width: min(150px, 21svh);
 		}
 
 		.is-enhanced .console-frame {
-			bottom: 4svh;
-			width: min(80vw, calc(26svh * 2.35));
+			width: min(76vw, calc(24svh * 2.21));
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.page-cartridge {
+		.page-cartridge,
+		.screen-title,
+		.screen-cta,
+		.carousel-btn,
+		.carousel-dot {
+			transition: none;
 			will-change: auto;
-			transition: none;
-		}
-
-		.console-screen-text span {
-			transition: none;
 		}
 	}
 
@@ -775,7 +2317,6 @@ const pages = [
 		.scroll-carousel,
 		.scroll-carousel.is-enhanced {
 			height: auto !important;
-			margin: 0;
 			width: auto;
 		}
 
@@ -787,7 +2328,7 @@ const pages = [
 			background: var(--print-bg);
 			color: var(--print-text);
 			display: block;
-			padding: 1rem;
+			padding: 1rem 0;
 		}
 
 		.print-page-links a {

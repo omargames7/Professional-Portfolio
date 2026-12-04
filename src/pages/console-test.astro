@@ -1,25 +1,24 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollConsoleCarousel from '../components/ScrollConsoleCarousel.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="Page Select Test | Omar Bahnasi" description="Page Select console test." />
-	</head>
-	<body>
-		<main class="console-test-main">
-			<ScrollConsoleCarousel headingLevel="h1" />
-		</main>
-	</body>
-</html>
+<BaseLayout
+	title="Page Select Test | Omar Bahnasi"
+	description="Page Select console test."
+	showHeader={false}
+	showFooter={false}
+>
+	<main class="console-test-main">
+		<ScrollConsoleCarousel headingLevel="h1" />
+	</main>
+</BaseLayout>
 
 <style>
 	.console-test-main {
-		width: 100%;
-		max-width: none;
 		margin: 0;
+		max-width: none;
 		padding: 0;
+		width: 100%;
 	}
 </style>

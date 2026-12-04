@@ -1,71 +1,67 @@
 @import '@fontsource/libre-baskerville/latin-500.css';
 @import '@fontsource/libre-baskerville/latin-600.css';
 @import '@fontsource/libre-baskerville/latin-700.css';
-@import '@fontsource/aleo/latin-400.css';
-@import '@fontsource/aleo/latin-600.css';
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
 @import '@fontsource/inter/latin-600.css';
 @import '@fontsource/jetbrains-mono/latin-400.css';
-
-/*
-  The CSS in this style tag is based off of Bear Blog's default CSS.
-  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
-  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
- */
+@import '@fontsource/jetbrains-mono/latin-500.css';
 
 :root {
 	color-scheme: light;
 	--bg: #F3F8F7;
 	--surface: #FFFFFF;
+	--surface-subtle: #E8F1EF;
 	--text: #101A19;
 	--muted: #4A6360;
 	--accent: #0F766E;
+	--accent-soft: color-mix(in srgb, #0F766E 11%, transparent);
 	--on-accent: #FFFFFF;
 	--border: #CFE0DC;
+	--border-strong: #B0CBC5;
 	--highlight: #0cc380;
 	--print-bg: #FFFFFF;
 	--print-text: #000000;
-	--secondary: var(--accent);
-	--accent-dark: var(--accent);
-	--page-bg: var(--bg);
-	--surface-raised: var(--surface);
-	--line: var(--border);
-	--text-muted: var(--muted);
-	--mint: var(--accent);
-	--black: var(--text);
-	--gray: var(--border);
-	--gray-light: var(--text);
-	--gray-dark: var(--text);
-	--gray-gradient: var(--bg), var(--bg);
-	--box-shadow:
-		0 2px 6px color-mix(in srgb, var(--border) 25%, var(--surface)),
-		0 8px 24px color-mix(in srgb, var(--border) 33%, var(--surface)),
-		0 16px 32px color-mix(in srgb, var(--border) 33%, var(--surface));
+
+	--container-max: 1240px;
+	--container-padding: clamp(1.25rem, 4vw, 3rem);
+	--radius-sm: 6px;
+	--radius-md: 10px;
+	--radius-lg: 14px;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--shadow-sm: 0 1px 2px color-mix(in srgb, var(--text) 5%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 4%, transparent);
+	--shadow-md: 0 8px 24px color-mix(in srgb, var(--text) 8%, transparent), 0 2px 6px color-mix(in srgb, var(--text) 4%, transparent);
+
 	--font-title: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
 	--font-heading: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
-	--font-paragraph: 'Aleo', Georgia, 'Times New Roman', serif;
 	--font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+	--text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.82rem);
 	--text-sm: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
-	--text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-	--text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem);
-	--text-xl: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
-	--text-2xl: clamp(1.65rem, 1.3rem + 1.4vw, 2.4rem);
-	--text-display: clamp(3rem, 2rem + 5vw, 5.5rem);
+	--text-base: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+	--text-lg: clamp(1.125rem, 1.05rem + 0.32vw, 1.3rem);
+	--text-xl: clamp(1.25rem, 1.08rem + 0.7vw, 1.65rem);
+	--text-2xl: clamp(1.65rem, 1.3rem + 1.35vw, 2.35rem);
+	--text-display: clamp(2.75rem, 1.85rem + 4.2vw, 5.25rem);
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
 		color-scheme: dark;
-		--bg: #0F2E2C;
-		--surface: #101A19;
+		--bg: #0D2422;
+		--surface: #112C29;
+		--surface-subtle: #163734;
 		--text: #E6F1EF;
-		--muted: #9DB8B4;
+		--muted: #9CBAB6;
 		--accent: #2DD4BF;
-		--on-accent: #0A1110;
-		--border: #1F3F3C;
+		--accent-soft: color-mix(in srgb, #2DD4BF 14%, transparent);
+		--on-accent: #071312;
+		--border: #214542;
+		--border-strong: #2F5E59;
 		--highlight: #0cc380;
+		--shadow-sm: 0 2px 10px color-mix(in srgb, #000000 28%, transparent);
+		--shadow-md: 0 12px 28px color-mix(in srgb, #000000 36%, transparent);
 	}
 }
 
@@ -73,31 +69,51 @@
 	color-scheme: light;
 	--bg: #F3F8F7;
 	--surface: #FFFFFF;
+	--surface-subtle: #E8F1EF;
 	--text: #101A19;
 	--muted: #4A6360;
 	--accent: #0F766E;
+	--accent-soft: color-mix(in srgb, #0F766E 11%, transparent);
 	--on-accent: #FFFFFF;
 	--border: #CFE0DC;
+	--border-strong: #B0CBC5;
 	--highlight: #0cc380;
+	--shadow-sm: 0 1px 2px color-mix(in srgb, var(--text) 5%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 4%, transparent);
+	--shadow-md: 0 8px 24px color-mix(in srgb, var(--text) 8%, transparent), 0 2px 6px color-mix(in srgb, var(--text) 4%, transparent);
 }
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--bg: #0F2E2C;
-	--surface: #101A19;
+	--bg: #0D2422;
+	--surface: #112C29;
+	--surface-subtle: #163734;
 	--text: #E6F1EF;
-	--muted: #9DB8B4;
+	--muted: #9CBAB6;
 	--accent: #2DD4BF;
-	--on-accent: #0A1110;
-	--border: #1F3F3C;
+	--accent-soft: color-mix(in srgb, #2DD4BF 14%, transparent);
+	--on-accent: #071312;
+	--border: #214542;
+	--border-strong: #2F5E59;
 	--highlight: #0cc380;
+	--shadow-sm: 0 2px 10px color-mix(in srgb, #000000 28%, transparent);
+	--shadow-md: 0 12px 28px color-mix(in srgb, #000000 36%, transparent);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
 }
 
 body {
 	font-family: var(--font-body);
 	font-size: var(--text-base);
 	font-weight: 400;
-	line-height: 1.6;
+	line-height: 1.65;
 	margin: 0;
 	padding: 0;
 	text-align: left;
@@ -105,13 +121,14 @@ body {
 	word-wrap: break-word;
 	overflow-wrap: break-word;
 	color: var(--text);
+	-webkit-font-smoothing: antialiased;
 }
+
 main {
-	width: 720px;
-	max-width: calc(100% - 2em);
-	margin: auto;
-	padding: 3em 1em;
+	width: 100%;
+	margin: 0 auto;
 }
+
 h1,
 h2,
 h3,
@@ -122,46 +139,57 @@ h6 {
 	font-weight: 600;
 	margin: 0 0 0.5rem 0;
 	color: var(--text);
-	line-height: 1.25;
+	line-height: 1.22;
 }
+
 h1 {
 	font-family: var(--font-title);
 	font-size: var(--text-display);
 	font-weight: 700;
 	letter-spacing: -0.03em;
-	line-height: 1.15;
+	line-height: 1.1;
 }
+
 h2 {
 	font-size: var(--text-2xl);
 	font-weight: 700;
+	letter-spacing: -0.02em;
 }
+
 h3 {
 	font-size: var(--text-xl);
 }
+
 h4 {
 	font-size: var(--text-lg);
 }
+
 h5 {
 	font-size: var(--text-base);
 }
+
 h6 {
 	font-size: var(--text-sm);
 }
+
 strong,
 b {
 	font-weight: 600;
 }
+
 .wordmark {
 	font-family: var(--font-title);
 	font-size: var(--text-lg);
-	font-weight: 500;
+	font-weight: 600;
 }
+
 nav a {
 	font-family: var(--font-body);
 	font-size: var(--text-sm);
 	font-weight: 500;
 	line-height: 1.4;
 }
+
 .date,
 .tag,
 small,
@@ -170,82 +198,135 @@ time {
 	font-size: var(--text-sm);
 	font-weight: 400;
 }
+
 .intro,
 .section-intro {
 	font-size: var(--text-lg);
 	line-height: 1.6;
 }
+
 .card-title {
 	font-family: var(--font-heading);
 	font-size: var(--text-lg);
 	font-weight: 600;
 	line-height: 1.25;
 }
+
 .card-description {
 	font-size: var(--text-sm);
 	line-height: 1.6;
 }
+
 .site-footer {
 	font-size: var(--text-sm);
 }
+
 a {
 	color: var(--accent);
+	text-underline-offset: 3px;
 }
+
 a:hover {
 	color: var(--accent);
 }
+
+a:focus-visible,
+button:focus-visible {
+	border-radius: 4px;
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
 p {
-	font-family: var(--font-paragraph);
-	margin-bottom: 1em;
+	font-family: var(--font-body);
+	margin: 0 0 1em 0;
 	max-width: 65ch;
 }
+
 li {
 	max-width: 65ch;
 }
+
 .prose p {
-	margin-bottom: 2em;
+	margin-bottom: 1.75em;
 }
-textarea {
-	width: 100%;
-	font: inherit;
-}
+
+textarea,
 input {
 	font: inherit;
 }
+
 table {
 	width: 100%;
 }
+
 img {
 	max-width: 100%;
 	height: auto;
-	border-radius: 8px;
+	border-radius: var(--radius-md);
 }
+
 code {
-	padding: 2px 5px;
-	background-color: var(--surface);
+	font-family: var(--font-mono);
+	font-size: 0.9em;
+	padding: 2px 6px;
+	background-color: var(--surface-subtle);
 	color: var(--text);
-	border-radius: 2px;
+	border-radius: 4px;
 }
+
 pre {
-	padding: 1.5em;
-	border-radius: 8px;
+	padding: 1.25em;
+	border-radius: var(--radius-md);
+	background-color: var(--surface);
+	border: 1px solid var(--border);
+	overflow-x: auto;
 }
+
 pre > code {
 	all: unset;
+	font-family: var(--font-mono);
+	font-size: 0.9em;
 }
+
 blockquote {
-	border-left: 4px solid var(--accent);
-	padding: 0 0 0 20px;
+	border-left: 3px solid var(--accent);
+	padding: 0 0 0 1.25rem;
 	margin: 0;
 	font-size: var(--text-lg);
+	color: var(--muted);
 }
+
 hr {
 	border: none;
 	border-top: 1px solid var(--border);
 }
-@media (max-width: 720px) {
-	main {
-		padding: 1em;
+
+/* Scroll-triggered reveal animations (progressively enhanced) */
+@media (prefers-reduced-motion: no-preference) {
+	html.reveal-ready [data-reveal] {
+		opacity: 0;
+		transform: translateY(18px);
+		transition:
+			opacity 520ms var(--ease-out) var(--reveal-delay, 0ms),
+			transform 520ms var(--ease-out) var(--reveal-delay, 0ms);
+	}
+
+	html.reveal-ready [data-reveal].is-visible {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	[data-reveal] {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
 	}
 }
 
@@ -256,6 +337,7 @@ hr {
 		color-scheme: light;
 		--bg: var(--print-bg);
 		--surface: var(--print-bg);
+		--surface-subtle: var(--print-bg);
 		--text: var(--print-text);
 		--muted: var(--print-text);
 		--accent: var(--print-text);
@@ -273,34 +355,10 @@ hr {
 		display: none !important;
 	}
 
-	body {
-		font-family: var(--font-body);
-		font-size: var(--text-base);
-		line-height: 1.6;
-	}
-
-	h1 {
-		font-family: var(--font-title);
-		font-size: var(--text-display);
-		font-weight: 700;
-		line-height: 1.15;
-	}
-
-	h2,
-	h3,
-	h4,
-	h5,
-	h6 {
-		font-family: var(--font-heading);
-		line-height: 1.25;
-	}
-
-	.date,
-	.tag,
-	small,
-	time {
-		font-family: var(--font-mono);
-		font-weight: 400;
+	[data-reveal] {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
 	}
 }
 
@@ -312,12 +370,8 @@ hr {
 	height: 1px;
 	width: 1px;
 	overflow: hidden;
-	/* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
 	clip: rect(1px 1px 1px 1px);
-	/* maybe deprecated but we need to support legacy browsers */
 	clip: rect(1px, 1px, 1px, 1px);
-	/* modern browsers, clip-path works inwards from each corner */
 	clip-path: inset(50%);
-	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }

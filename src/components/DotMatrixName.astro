@@ -55,316 +55,376 @@ const {
 		scaleVelocity: number;
 	}
 
-	const canvases = document.querySelectorAll<HTMLCanvasElement>('[data-dot-matrix-canvas]');
+	let disposeDotMatrix: (() => void) | undefined;
 
-	for (const canvas of canvases) {
-		const root = canvas.closest<HTMLElement>('.dot-matrix-name');
-		if (!root) continue;
+	const initDotMatrix = () => {
+		disposeDotMatrix?.();
+		disposeDotMatrix = undefined;
 
-		const text = canvas.dataset.text || 'OMAR BAHNASI';
-		const requestedCellSize = Math.max(2, Number(canvas.dataset.cellSize) || 5);
-		const radius = Math.max(1, Number(canvas.dataset.radius) || 120);
-		const highlightRadius = Math.max(1, Number(canvas.dataset.highlightRadius) || radius);
-		const pushStrength = Math.max(0, Number(canvas.dataset.pushStrength));
-		const maxScale = Math.max(1, Number(canvas.dataset.maxScale));
-		const jiggle = Math.min(1, Math.max(0, Number(canvas.dataset.jiggle)));
-		const spring = 0.15 + jiggle * 0.08;
-		const damping = 0.75 + jiggle * 0.1;
-		const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-		const context = canvas.getContext('2d');
-		const source = document.createElement('canvas');
-		const sourceContext = source.getContext('2d', { willReadFrequently: true });
+		const cleanups: Array<() => void> = [];
+		const canvases = document.querySelectorAll<HTMLCanvasElement>('[data-dot-matrix-canvas]');
 
-		if (!context || !sourceContext) {
-			console.error('DotMatrixName: unable to create a 2D canvas context.');
-			continue;
-		}
+		for (const canvas of canvases) {
+			const root = canvas.closest<HTMLElement>('.dot-matrix-name');
+			if (!root) continue;
 
-		let cells: MatrixCell[] = [];
-		let width = 0;
-		let height = 0;
-		let pitch = requestedCellSize;
-		let fontSize = 0;
-		let textX = 0;
-		let baselineY = 0;
-		let textWidth = 0;
-		let dotColor = '';
-		let cursorColor = '';
-		let pointer: { x: number; y: number } | null = null;
-		let inView = true;
-		let pageVisible = !document.hidden;
-		let reducedMotion = motionPreference.matches;
-		let animationFrame = 0;
-		let resizeTimeout = 0;
+			const text = canvas.dataset.text || 'OMAR BAHNASI';
+			const requestedCellSize = Math.max(2, Number(canvas.dataset.cellSize) || 5);
+			const radius = Math.max(1, Number(canvas.dataset.radius) || 120);
+			const highlightRadius = Math.max(1, Number(canvas.dataset.highlightRadius) || radius);
+			const pushStrength = Math.max(0, Number(canvas.dataset.pushStrength));
+			const maxScale = Math.max(1, Number(canvas.dataset.maxScale));
+			const jiggle = Math.min(1, Math.max(0, Number(canvas.dataset.jiggle)));
+			const spring = 0.15 + jiggle * 0.08;
+			const damping = 0.75 + jiggle * 0.1;
+			const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+			const colorSchemePreference = window.matchMedia('(prefers-color-scheme: dark)');
+			const context = canvas.getContext('2d');
+			const source = document.createElement('canvas');
+			const sourceContext = source.getContext('2d', { willReadFrequently: true });
 
-		function rebuild() {
-			const bounds = canvas.getBoundingClientRect();
-			width = bounds.width;
-			height = bounds.height;
-			if (!width || !height) return;
-
-			pitch = Math.max(
-				requestedCellSize,
-				width < 480
-					? requestedCellSize * 1.4
-					: width < 760
-						? requestedCellSize * 1.2
-						: requestedCellSize,
-			);
-			while (Math.ceil(width / pitch) * Math.ceil(height / pitch) > 32000) {
-				pitch += 1;
+			if (!context || !sourceContext) {
+				console.error('DotMatrixName: unable to create a 2D canvas context.');
+				continue;
 			}
 
-			const pixelRatio = window.devicePixelRatio || 1;
-			canvas.width = Math.round(width * pixelRatio);
-			canvas.height = Math.round(height * pixelRatio);
-			context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+			let cells: MatrixCell[] = [];
+			let width = 0;
+			let height = 0;
+			let rectLeft = 0;
+			let rectTop = 0;
+			let pitch = requestedCellSize;
+			let fontSize = 0;
+			let textX = 0;
+			let baselineY = 0;
+			let textWidth = 0;
+			let dotColor = '';
+			let cursorColor = '';
+			let pointer: { x: number; y: number } | null = null;
+			let inView = true;
+			let pageVisible = !document.hidden;
+			let reducedMotion = motionPreference.matches;
+			let animationFrame = 0;
+			let resizeTimeout = 0;
+			let destroyed = false;
 
-			source.width = Math.ceil(width);
-			source.height = Math.ceil(height);
+			const updateRect = () => {
+				const bounds = canvas.getBoundingClientRect();
+				rectLeft = bounds.left;
+				rectTop = bounds.top;
+				return bounds;
+			};
 
-			const styles = getComputedStyle(root);
-			dotColor = styles.color;
-			cursorColor = styles.getPropertyValue('--cursor-color').trim() || dotColor;
-			const fontFamily = '"Roboto Condensed", "Arial Narrow", sans-serif';
-			const horizontalScale = 0.9;
-			sourceContext.clearRect(0, 0, source.width, source.height);
-			sourceContext.fillStyle = dotColor;
-			sourceContext.textAlign = 'left';
-			sourceContext.textBaseline = 'alphabetic';
-			sourceContext.font = `700 1px ${fontFamily}`;
+			function rebuild() {
+				const bounds = updateRect();
+				width = bounds.width;
+				height = bounds.height;
+				if (!width || !height) return;
 
-			const widthAtOnePixel = sourceContext.measureText(text).width;
-			const availableWidth = Math.max(1, width - pitch * 2);
-			fontSize = Math.min(height * 0.92, availableWidth / (widthAtOnePixel * horizontalScale));
-			sourceContext.font = `700 ${fontSize}px ${fontFamily}`;
-			const metrics = sourceContext.measureText(text);
-			textWidth = metrics.width * horizontalScale;
-			textX = Math.max(0, (width - textWidth) / 2);
-			const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.7;
-			const descent = metrics.actualBoundingBoxDescent || fontSize * 0.2;
-			baselineY = (height + ascent - descent) / 2;
-			sourceContext.save();
-			sourceContext.translate(textX, 0);
-			sourceContext.scale(horizontalScale, 1);
-			sourceContext.fillText(text, 0, baselineY);
-			sourceContext.restore();
-
-			const pixels = sourceContext.getImageData(0, 0, source.width, source.height).data;
-			cells = [];
-			for (let y = pitch / 2; y < height; y += pitch) {
-				for (let x = pitch / 2; x < width; x += pitch) {
-					const sampleX = Math.min(source.width - 1, Math.floor(x));
-					const sampleY = Math.min(source.height - 1, Math.floor(y));
-					const alpha = pixels[(sampleY * source.width + sampleX) * 4 + 3];
-					if (alpha > 96) {
-						cells.push({
-							x,
-							y,
-							offsetX: 0,
-							offsetY: 0,
-							velocityX: 0,
-							velocityY: 0,
-							scale: 1,
-							scaleVelocity: 0,
-						});
-					}
-				}
-			}
-		}
-
-		function draw() {
-			context.clearRect(0, 0, width, height);
-			context.fillStyle = dotColor;
-			context.beginPath();
-			const highlightedDots = new Path2D();
-			const pointerPosition =
-				!reducedMotion && pointer
-					? {
-							x: pointer.x - canvas.getBoundingClientRect().left,
-							y: pointer.y - canvas.getBoundingClientRect().top,
-						}
-					: null;
-			let stillAnimating = false;
-
-			for (const cell of cells) {
-				let targetX = 0;
-				let targetY = 0;
-				let targetScale = 1;
-				let highlighted = false;
-				if (pointerPosition) {
-					const deltaX = cell.x - pointerPosition.x;
-					const deltaY = cell.y - pointerPosition.y;
-					const distance = Math.hypot(deltaX, deltaY);
-					highlighted = distance < highlightRadius;
-					if (distance < radius && distance > 0) {
-						const influence = 1 - distance / radius;
-						const push = influence * influence * pushStrength;
-						targetX = (deltaX / distance) * push;
-						targetY = (deltaY / distance) * push;
-						targetScale = 1 + influence * (maxScale - 1);
-					}
-				}
-
-				if (jiggle > 0) {
-					cell.velocityX = (cell.velocityX + (targetX - cell.offsetX) * spring) * damping;
-					cell.velocityY = (cell.velocityY + (targetY - cell.offsetY) * spring) * damping;
-					cell.scaleVelocity =
-						(cell.scaleVelocity + (targetScale - cell.scale) * spring) * damping;
-					cell.offsetX += cell.velocityX;
-					cell.offsetY += cell.velocityY;
-					cell.scale += cell.scaleVelocity;
-				} else {
-					cell.offsetX += (targetX - cell.offsetX) * 0.18;
-					cell.offsetY += (targetY - cell.offsetY) * 0.18;
-					cell.scale += (targetScale - cell.scale) * 0.18;
-				}
-
-				if (
-					Math.abs(targetX - cell.offsetX) > 0.08 ||
-					Math.abs(targetY - cell.offsetY) > 0.08 ||
-					Math.abs(targetScale - cell.scale) > 0.005 ||
-					Math.abs(cell.velocityX) > 0.01 ||
-					Math.abs(cell.velocityY) > 0.01 ||
-					Math.abs(cell.scaleVelocity) > 0.001
-				) {
-					stillAnimating = true;
-				}
-				const size = pitch * 0.68 * cell.scale;
-				const x = cell.x + cell.offsetX;
-				const y = cell.y + cell.offsetY;
-				if (highlighted) {
-					highlightedDots.moveTo(x + size / 2, y);
-					highlightedDots.arc(x, y, size / 2, 0, Math.PI * 2);
-				} else {
-					context.moveTo(x + size / 2, y);
-					context.arc(x, y, size / 2, 0, Math.PI * 2);
-				}
-			}
-			context.fill();
-			if (pointerPosition) {
-				context.fillStyle = cursorColor;
-				context.fill(highlightedDots);
-				context.beginPath();
-				context.arc(
-					pointerPosition.x,
-					pointerPosition.y,
-					Math.max(6, pitch * 0.85),
-					0,
-					Math.PI * 2,
+				pitch = Math.max(
+					requestedCellSize,
+					width < 480
+						? requestedCellSize * 1.4
+						: width < 760
+							? requestedCellSize * 1.2
+							: requestedCellSize,
 				);
+				while (Math.ceil(width / pitch) * Math.ceil(height / pitch) > 32000) {
+					pitch += 1;
+				}
+
+				const pixelRatio = window.devicePixelRatio || 1;
+				canvas.width = Math.round(width * pixelRatio);
+				canvas.height = Math.round(height * pixelRatio);
+				context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+				source.width = Math.ceil(width);
+				source.height = Math.ceil(height);
+
+				const styles = getComputedStyle(root);
+				dotColor = styles.color;
+				cursorColor = styles.getPropertyValue('--cursor-color').trim() || dotColor;
+				const fontFamily = '"Roboto Condensed", "Arial Narrow", sans-serif';
+				const horizontalScale = 0.9;
+				sourceContext.clearRect(0, 0, source.width, source.height);
+				sourceContext.fillStyle = dotColor;
+				sourceContext.textAlign = 'left';
+				sourceContext.textBaseline = 'alphabetic';
+				sourceContext.font = `700 1px ${fontFamily}`;
+
+				const widthAtOnePixel = sourceContext.measureText(text).width;
+				const availableWidth = Math.max(1, width - pitch * 2);
+				fontSize = Math.min(height * 0.92, availableWidth / (widthAtOnePixel * horizontalScale));
+				sourceContext.font = `700 ${fontSize}px ${fontFamily}`;
+				const metrics = sourceContext.measureText(text);
+				textWidth = metrics.width * horizontalScale;
+				textX = Math.max(0, (width - textWidth) / 2);
+				const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.7;
+				const descent = metrics.actualBoundingBoxDescent || fontSize * 0.2;
+				baselineY = (height + ascent - descent) / 2;
+				sourceContext.save();
+				sourceContext.translate(textX, 0);
+				sourceContext.scale(horizontalScale, 1);
+				sourceContext.fillText(text, 0, baselineY);
+				sourceContext.restore();
+
+				const pixels = sourceContext.getImageData(0, 0, source.width, source.height).data;
+				cells = [];
+				for (let y = pitch / 2; y < height; y += pitch) {
+					for (let x = pitch / 2; x < width; x += pitch) {
+						const sampleX = Math.min(source.width - 1, Math.floor(x));
+						const sampleY = Math.min(source.height - 1, Math.floor(y));
+						const alpha = pixels[(sampleY * source.width + sampleX) * 4 + 3];
+						if (alpha > 96) {
+							cells.push({
+								x,
+								y,
+								offsetX: 0,
+								offsetY: 0,
+								velocityX: 0,
+								velocityY: 0,
+								scale: 1,
+								scaleVelocity: 0,
+							});
+						}
+					}
+				}
+			}
+
+			function draw() {
+				context.clearRect(0, 0, width, height);
+				context.fillStyle = dotColor;
+				context.beginPath();
+				const highlightedDots = new Path2D();
+				const pointerPosition =
+					!reducedMotion && pointer
+						? {
+								x: pointer.x - rectLeft,
+								y: pointer.y - rectTop,
+							}
+						: null;
+				let stillAnimating = false;
+
+				for (const cell of cells) {
+					let targetX = 0;
+					let targetY = 0;
+					let targetScale = 1;
+					let highlighted = false;
+					if (pointerPosition) {
+						const deltaX = cell.x - pointerPosition.x;
+						const deltaY = cell.y - pointerPosition.y;
+						const distance = Math.hypot(deltaX, deltaY);
+						highlighted = distance < highlightRadius;
+						if (distance < radius && distance > 0) {
+							const influence = 1 - distance / radius;
+							const push = influence * influence * pushStrength;
+							targetX = (deltaX / distance) * push;
+							targetY = (deltaY / distance) * push;
+							targetScale = 1 + influence * (maxScale - 1);
+						}
+					}
+
+					if (jiggle > 0) {
+						cell.velocityX = (cell.velocityX + (targetX - cell.offsetX) * spring) * damping;
+						cell.velocityY = (cell.velocityY + (targetY - cell.offsetY) * spring) * damping;
+						cell.scaleVelocity =
+							(cell.scaleVelocity + (targetScale - cell.scale) * spring) * damping;
+						cell.offsetX += cell.velocityX;
+						cell.offsetY += cell.velocityY;
+						cell.scale += cell.scaleVelocity;
+					} else {
+						cell.offsetX += (targetX - cell.offsetX) * 0.18;
+						cell.offsetY += (targetY - cell.offsetY) * 0.18;
+						cell.scale += (targetScale - cell.scale) * 0.18;
+					}
+
+					if (
+						Math.abs(targetX - cell.offsetX) > 0.08 ||
+						Math.abs(targetY - cell.offsetY) > 0.08 ||
+						Math.abs(targetScale - cell.scale) > 0.005 ||
+						Math.abs(cell.velocityX) > 0.01 ||
+						Math.abs(cell.velocityY) > 0.01 ||
+						Math.abs(cell.scaleVelocity) > 0.001
+					) {
+						stillAnimating = true;
+					}
+					const size = pitch * 0.68 * cell.scale;
+					const x = cell.x + cell.offsetX;
+					const y = cell.y + cell.offsetY;
+					if (highlighted) {
+						highlightedDots.moveTo(x + size / 2, y);
+						highlightedDots.arc(x, y, size / 2, 0, Math.PI * 2);
+					} else {
+						context.moveTo(x + size / 2, y);
+						context.arc(x, y, size / 2, 0, Math.PI * 2);
+					}
+				}
 				context.fill();
+				if (pointerPosition) {
+					context.fillStyle = cursorColor;
+					context.fill(highlightedDots);
+					context.beginPath();
+					context.arc(
+						pointerPosition.x,
+						pointerPosition.y,
+						Math.max(6, pitch * 0.85),
+						0,
+						Math.PI * 2,
+					);
+					context.fill();
+				}
+				return stillAnimating;
 			}
-			return stillAnimating;
-		}
 
-		function stopAnimation() {
-			if (animationFrame) {
-				cancelAnimationFrame(animationFrame);
+			function stopAnimation() {
+				if (animationFrame) {
+					cancelAnimationFrame(animationFrame);
+					animationFrame = 0;
+				}
+			}
+
+			function animate() {
 				animationFrame = 0;
+				if (destroyed) return;
+				const stillAnimating = draw();
+				if (inView && pageVisible && !reducedMotion && stillAnimating) {
+					animationFrame = requestAnimationFrame(animate);
+				}
 			}
-		}
 
-		function animate() {
-			animationFrame = 0;
-			const stillAnimating = draw();
-			if (inView && pageVisible && !reducedMotion && stillAnimating) {
-				animationFrame = requestAnimationFrame(animate);
+			function startAnimation() {
+				const hasDisplacement = cells.some(
+					(cell) =>
+						Math.abs(cell.offsetX) > 0.08 ||
+						Math.abs(cell.offsetY) > 0.08 ||
+						Math.abs(cell.scale - 1) > 0.005 ||
+						Math.abs(cell.velocityX) > 0.01 ||
+						Math.abs(cell.velocityY) > 0.01 ||
+						Math.abs(cell.scaleVelocity) > 0.001,
+				);
+				if (
+					!destroyed &&
+					inView &&
+					pageVisible &&
+					!reducedMotion &&
+					!animationFrame &&
+					(pointer || hasDisplacement)
+				) {
+					animationFrame = requestAnimationFrame(animate);
+				}
 			}
-		}
 
-		function startAnimation() {
-			const hasDisplacement = cells.some(
-				(cell) =>
-					Math.abs(cell.offsetX) > 0.08 ||
-					Math.abs(cell.offsetY) > 0.08 ||
-					Math.abs(cell.scale - 1) > 0.005 ||
-					Math.abs(cell.velocityX) > 0.01 ||
-					Math.abs(cell.velocityY) > 0.01 ||
-					Math.abs(cell.scaleVelocity) > 0.001,
-			);
-			if (
-				inView &&
-				pageVisible &&
-				!reducedMotion &&
-				!animationFrame &&
-				(pointer || hasDisplacement)
-			) {
-				animationFrame = requestAnimationFrame(animate);
+			function updateAnimation() {
+				if (reducedMotion) {
+					stopAnimation();
+					draw();
+				} else if (!inView || !pageVisible) {
+					stopAnimation();
+				} else {
+					startAnimation();
+				}
 			}
-		}
 
-		function updateAnimation() {
-			if (reducedMotion) {
-				stopAnimation();
-				draw();
-			} else if (!inView || !pageVisible) {
-				stopAnimation();
+			function scheduleRebuild() {
+				window.clearTimeout(resizeTimeout);
+				resizeTimeout = window.setTimeout(() => {
+					if (destroyed) return;
+					rebuild();
+					draw();
+					updateAnimation();
+				}, 140);
+			}
+
+			const onPointerMove = (event: PointerEvent) => {
+				updateRect();
+				pointer = { x: event.clientX, y: event.clientY };
+				updateAnimation();
+			};
+			const onPointerEnd = () => {
+				pointer = null;
+				updateAnimation();
+			};
+			const onVisibilityChange = () => {
+				pageVisible = !document.hidden;
+				updateAnimation();
+			};
+			const onMotionChange = (event: MediaQueryListEvent) => {
+				reducedMotion = event.matches;
+				updateAnimation();
+			};
+
+			canvas.addEventListener('pointermove', onPointerMove);
+			canvas.addEventListener('pointerleave', onPointerEnd);
+			canvas.addEventListener('pointercancel', onPointerEnd);
+			window.addEventListener('scroll', updateRect, { passive: true });
+			document.addEventListener('visibilitychange', onVisibilityChange);
+			motionPreference.addEventListener('change', onMotionChange);
+			colorSchemePreference.addEventListener('change', scheduleRebuild);
+
+			const themeObserver = new MutationObserver(scheduleRebuild);
+			themeObserver.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ['data-theme'],
+			});
+
+			let resizeObserver: ResizeObserver | undefined;
+			if ('ResizeObserver' in window) {
+				resizeObserver = new ResizeObserver(scheduleRebuild);
+				resizeObserver.observe(root);
 			} else {
-				startAnimation();
+				window.addEventListener('resize', scheduleRebuild, { passive: true });
 			}
-		}
 
-		function scheduleRebuild() {
-			window.clearTimeout(resizeTimeout);
-			resizeTimeout = window.setTimeout(() => {
+			let intersectionObserver: IntersectionObserver | undefined;
+			if ('IntersectionObserver' in window) {
+				intersectionObserver = new IntersectionObserver(([entry]) => {
+					inView = entry.isIntersecting;
+					if (!inView) pointer = null;
+					updateAnimation();
+				});
+				intersectionObserver.observe(canvas);
+			}
+
+			async function initialize() {
+				await document.fonts.ready;
+				await document.fonts.load('700 16px "Roboto Condensed"');
+				if (destroyed) return;
 				rebuild();
 				draw();
 				updateAnimation();
-			}, 140);
+			}
+
+			void initialize();
+
+			cleanups.push(() => {
+				destroyed = true;
+				stopAnimation();
+				window.clearTimeout(resizeTimeout);
+				canvas.removeEventListener('pointermove', onPointerMove);
+				canvas.removeEventListener('pointerleave', onPointerEnd);
+				canvas.removeEventListener('pointercancel', onPointerEnd);
+				window.removeEventListener('scroll', updateRect);
+				document.removeEventListener('visibilitychange', onVisibilityChange);
+				motionPreference.removeEventListener('change', onMotionChange);
+				colorSchemePreference.removeEventListener('change', scheduleRebuild);
+				themeObserver.disconnect();
+				resizeObserver?.disconnect();
+				if (!resizeObserver) window.removeEventListener('resize', scheduleRebuild);
+				intersectionObserver?.disconnect();
+			});
 		}
 
-		canvas.addEventListener('pointermove', (event) => {
-			pointer = { x: event.clientX, y: event.clientY };
-			updateAnimation();
-		});
-		canvas.addEventListener('pointerleave', () => {
-			pointer = null;
-			updateAnimation();
-		});
-		canvas.addEventListener('pointercancel', () => {
-			pointer = null;
-			updateAnimation();
-		});
+		disposeDotMatrix = () => {
+			cleanups.forEach((fn) => fn());
+		};
+	};
 
-		document.addEventListener('visibilitychange', () => {
-			pageVisible = !document.hidden;
-			updateAnimation();
-		});
-		motionPreference.addEventListener('change', (event) => {
-			reducedMotion = event.matches;
-			updateAnimation();
-		});
-		new MutationObserver(scheduleRebuild).observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ['data-theme'],
-		});
-		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', scheduleRebuild);
-
-		if ('ResizeObserver' in window) {
-			new ResizeObserver(scheduleRebuild).observe(root);
-		} else {
-			window.addEventListener('resize', scheduleRebuild, { passive: true });
-		}
-
-		if ('IntersectionObserver' in window) {
-			new IntersectionObserver(([entry]) => {
-				inView = entry.isIntersecting;
-				if (!inView) pointer = null;
-				updateAnimation();
-			}).observe(canvas);
-		}
-
-		async function initialize() {
-			await document.fonts.ready;
-			await document.fonts.load('700 16px "Roboto Condensed"');
-			rebuild();
-			draw();
-			updateAnimation();
-		}
-
-		void initialize();
-	}
+	document.addEventListener('astro:page-load', initDotMatrix);
+	document.addEventListener('astro:before-swap', () => {
+		disposeDotMatrix?.();
+		disposeDotMatrix = undefined;
+	});
+	initDotMatrix();
 </script>
 
 <style>
@@ -372,15 +432,15 @@ const {
 		background: var(--surface);
 		color: var(--text);
 		margin-inline: auto;
-		margin-bottom: 1.2rem;
+		margin-bottom: 0.4rem;
 		overflow: hidden;
 		width: 100%;
 	}
 
 	canvas {
 		display: block;
-		height: clamp(56px, 16vw, 280px);
-		opacity: 0.8;
+		height: clamp(56px, 14vw, 220px);
+		opacity: 0.85;
 		touch-action: pan-y;
 		width: 100%;
 	}

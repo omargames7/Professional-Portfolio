@@ -2,15 +2,9 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
-import libreBaskerville500 from '@fontsource/libre-baskerville/files/libre-baskerville-latin-500-normal.woff2?url';
-import libreBaskerville600 from '@fontsource/libre-baskerville/files/libre-baskerville-latin-600-normal.woff2?url';
 import libreBaskerville700 from '@fontsource/libre-baskerville/files/libre-baskerville-latin-700-normal.woff2?url';
-import aleo400 from '@fontsource/aleo/files/aleo-latin-400-normal.woff2?url';
-import aleo600 from '@fontsource/aleo/files/aleo-latin-600-normal.woff2?url';
 import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
-import inter500 from '@fontsource/inter/files/inter-latin-500-normal.woff2?url';
 import inter600 from '@fontsource/inter/files/inter-latin-600-normal.woff2?url';
-import jetBrainsMono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 
 interface Props {
 	title: string;
@@ -36,15 +30,9 @@ const { title, description } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="preload" href={libreBaskerville500} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={libreBaskerville600} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={libreBaskerville700} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={aleo400} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={aleo600} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={inter400} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={inter500} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={inter600} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={jetBrainsMono400} as="font" type="font/woff2" crossorigin />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <meta name="generator" content={Astro.generator} />
 
