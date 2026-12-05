@@ -24,7 +24,7 @@ const hasPublicPortrait = existsSync(
 const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} showHeader={false}>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
 	<script is:inline slot="head">
 		const root = document.documentElement;
 		const panelIds = [
@@ -65,105 +65,119 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 	</script>
 
 	<main class="portfolio-main">
-		<section class="hero-band" aria-labelledby="about-heading">
-			<div class="section-container hero-top-bar">
-				<button
-					class="top-theme-toggle"
-					type="button"
-					aria-label="Switch to dark mode"
-					data-theme-toggle
-				>
-					<svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-						<path
-							d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
-							stroke="currentColor"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="1.8"
-						/>
-					</svg>
-					<svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-						<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
-						<path
-							d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
-							stroke="currentColor"
-							stroke-linecap="round"
-							stroke-width="1.8"
-						/>
-					</svg>
-				</button>
-			</div>
-			<div class="section-container hero">
-				<div class="hero-copy">
-					<h1 id="about-heading">Omar Bahnasi</h1>
-					<p class="intro">
-						TODO: Add a short introduction.
-					</p>
-					<p class="hero-bio">
-						TODO: Write your short bio (150-250 words).
-					</p>
-					<div class="hero-actions" aria-label="Links">
-						<a class="primary-link" href={linkedinUrl} target="_blank" rel="noreferrer">
-							LinkedIn <span aria-hidden="true">↗</span>
-						</a>
+		<section class="hero-band" aria-labelledby="about-heading" data-scroll-section="intro">
+			<div class="hero-sticky">
+				<div class="section-container hero-top-bar">
+					<button
+						class="top-theme-toggle"
+						type="button"
+						aria-label="Switch to dark mode"
+						data-theme-toggle
+					>
+						<svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+							<path
+								d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+								stroke="currentColor"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="1.8"
+							/>
+						</svg>
+						<svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+							<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+							<path
+								d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+								stroke="currentColor"
+								stroke-linecap="round"
+								stroke-width="1.8"
+							/>
+						</svg>
+					</button>
+				</div>
+				<div class="section-container hero">
+					<div class="hero-copy">
+						<div class="hero-name-wrap">
+							<div class="hero-dot-accent" aria-hidden="true"></div>
+							<h1 id="about-heading">Omar Bahnasi</h1>
+						</div>
+						<p class="intro">
+							TODO: Add a short introduction.
+						</p>
+						<p class="hero-bio">
+							TODO: Write your short bio (150-250 words).
+						</p>
+						<div class="hero-actions" aria-label="Links">
+							<a class="primary-link" href={linkedinUrl} target="_blank" rel="noreferrer">
+								LinkedIn <span aria-hidden="true">↗</span>
+							</a>
+						</div>
+					</div>
+
+					<div class="portrait-frame">
+						{portraitAsset ? (
+							<Image
+								class="portrait-photo"
+								src={portraitAsset}
+								alt="Omar Bahnasi"
+								widths={[400, 768]}
+								sizes="(max-width: 560px) 92vw, (max-width: 900px) 42vw, 380px"
+								loading="eager"
+								fetchpriority="high"
+							/>
+						) : hasPublicPortrait ? (
+							<img
+								class="portrait-photo"
+								src="/images/omar-bahnasi.jpg"
+								alt="Omar Bahnasi"
+								width="768"
+								height="1024"
+								loading="eager"
+								fetchpriority="high"
+							/>
+						) : (
+							<div
+								class="portrait-placeholder"
+								role="img"
+								aria-label="TODO: Add portrait photo"
+							>
+								<div class="portrait-grid" aria-hidden="true"></div>
+								<span class="portrait-initials" aria-hidden="true">OB</span>
+								<p class="portrait-caption">TODO: Add portrait photo</p>
+							</div>
+						)}
+						<span class="portrait-corner portrait-corner-top" aria-hidden="true"></span>
+						<span class="portrait-corner portrait-corner-bottom" aria-hidden="true"></span>
 					</div>
 				</div>
-
-				<div class="portrait-frame">
-					{portraitAsset ? (
-						<Image
-							class="portrait-photo"
-							src={portraitAsset}
-							alt="Omar Bahnasi"
-							widths={[400, 768]}
-							sizes="(max-width: 560px) 92vw, (max-width: 900px) 42vw, 380px"
-							loading="eager"
-							fetchpriority="high"
-						/>
-					) : hasPublicPortrait ? (
-						<img
-							class="portrait-photo"
-							src="/images/omar-bahnasi.jpg"
-							alt="Omar Bahnasi"
-							width="768"
-							height="1024"
-							loading="eager"
-							fetchpriority="high"
-						/>
-					) : (
-						<div
-							class="portrait-placeholder"
-							role="img"
-							aria-label="TODO: Add portrait photo"
-						>
-							<div class="portrait-grid" aria-hidden="true"></div>
-							<span class="portrait-initials" aria-hidden="true">OB</span>
-							<p class="portrait-caption">TODO: Add portrait photo</p>
-						</div>
-					)}
-					<span class="portrait-corner portrait-corner-top" aria-hidden="true"></span>
-					<span class="portrait-corner portrait-corner-bottom" aria-hidden="true"></span>
-				</div>
+				<a class="hero-scroll-cue" href="#about-me" aria-label="About Me">
+					<span aria-hidden="true">↓</span>
+				</a>
 			</div>
 		</section>
 
-		<section class="profile-band" id="about-me" aria-labelledby="about-details-heading">
+		<section class="profile-band" id="about-me" aria-labelledby="about-details-heading" data-scroll-section="about">
 			<div class="section-container">
-				<h2 id="about-details-heading" class="section-title">About Me</h2>
+				<div class="about-header-row">
+					<h2 id="about-details-heading" class="section-title">About Me</h2>
+					<svg class="about-scroll-line" viewBox="0 0 600 4" preserveAspectRatio="none" aria-hidden="true">
+						<line class="about-line-track" x1="0" y1="2" x2="600" y2="2" />
+						<line class="about-line-fill" x1="0" y1="2" x2="600" y2="2" pathLength="1" />
+					</svg>
+				</div>
 				<div class="profile-details">
-					<article class="profile-block" data-reveal style="--reveal-delay: 0ms;">
+					<article class="profile-block" data-reveal style="--reveal-delay: 0ms; --card-index: 0;">
 						<h3>Key skills</h3>
 						<p class="todo-placeholder">TODO: Add key skills.</p>
 					</article>
-					<article class="profile-block" data-reveal style="--reveal-delay: 60ms;">
+					<article class="profile-block" data-reveal style="--reveal-delay: 60ms; --card-index: 1;">
 						<h3>Career interests</h3>
 						<p class="todo-placeholder">TODO: Add career interests.</p>
 					</article>
-					<article class="profile-block" data-reveal style="--reveal-delay: 120ms;">
+					<article class="profile-block" data-reveal style="--reveal-delay: 120ms; --card-index: 2;">
 						<h3>CV</h3>
 						<p class="todo-placeholder">TODO: Add CV link.</p>
 					</article>
-					<article class="profile-block" data-reveal style="--reveal-delay: 180ms;">
+					<article class="profile-block" data-reveal style="--reveal-delay: 180ms; --card-index: 3;">
 						<h3>Contact</h3>
 						<p class="todo-placeholder">TODO: Add contact details.</p>
 						<p class="contact-links">
@@ -184,8 +198,8 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		<DevelopmentPanel />
 		<NextStepsPanel />
 
-		<section class="declarations-band" id="declarations" aria-labelledby="declarations-heading">
-			<div class="section-container">
+		<section class="declarations-band" id="declarations" aria-labelledby="declarations-heading" data-scroll-section="declarations">
+			<div class="section-container declarations-inner">
 				<h2 id="declarations-heading">Declarations</h2>
 				<p class="todo-placeholder">TODO: Add AI-use and plagiarism declarations.</p>
 			</div>
@@ -207,6 +221,90 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 
 	.hero-band {
 		border-bottom: 1px solid var(--border);
+		--intro-p: clamp(0, calc((var(--section-progress, 0.42) - 0.42) / 0.58), 1);
+	}
+
+	.hero-sticky {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		position: relative;
+	}
+
+	.hero-name-wrap {
+		position: relative;
+	}
+
+	.hero-dot-accent {
+		background-image: radial-gradient(color-mix(in srgb, var(--accent) 26%, transparent) 1.5px, transparent 1.5px);
+		background-size: 12px 12px;
+		height: 100%;
+		inset: -0.5rem -0.75rem;
+		mask-image: linear-gradient(90deg, #000 0%, transparent 72%);
+		opacity: 0;
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
+
+	.hero-scroll-cue {
+		align-items: center;
+		align-self: center;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--accent);
+		display: inline-flex;
+		font-size: 1rem;
+		height: 36px;
+		justify-content: center;
+		margin-bottom: 1.25rem;
+		text-decoration: none;
+		transition:
+			opacity 180ms ease,
+			border-color 150ms ease,
+			transform 150ms ease;
+		width: 36px;
+	}
+
+	.hero-scroll-cue:hover {
+		border-color: var(--accent);
+		transform: translateY(2px);
+	}
+
+	@media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+		:global(html.motion-ready) .hero-band {
+			min-height: 138svh;
+		}
+
+		:global(html.motion-ready) .hero-sticky {
+			min-height: 100svh;
+			position: sticky;
+			top: 0;
+		}
+
+		:global(html.motion-ready) .hero-name-wrap {
+			transform: translate3d(0, calc(var(--intro-p) * -28px), 0);
+		}
+
+		:global(html.motion-ready) .hero-dot-accent {
+			opacity: clamp(0, calc(var(--intro-p) * 1.4), 0.9);
+			transform: translate3d(calc(var(--intro-p) * 14px), 0, 0);
+		}
+
+		:global(html.motion-ready) .hero .intro,
+		:global(html.motion-ready) .hero .hero-bio {
+			transform: translate3d(0, calc(var(--intro-p) * -14px), 0);
+		}
+
+		:global(html.motion-ready) .hero .portrait-frame {
+			clip-path: inset(calc(var(--intro-p) * 3%) round var(--radius-lg));
+			transform: translate3d(0, calc(var(--intro-p) * 18px), 0);
+		}
+
+		:global(html.motion-ready) .hero-scroll-cue {
+			opacity: clamp(0, calc(1 - var(--intro-p) * 5), 1);
+			pointer-events: auto;
+		}
 	}
 
 	.hero-top-bar {
@@ -562,8 +660,69 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		padding-block: clamp(2.5rem, 6vw, 4.5rem);
 	}
 
-	.section-title {
+	.about-header-row {
+		align-items: center;
+		display: grid;
+		gap: 1.25rem;
+		grid-template-columns: auto minmax(0, 1fr);
 		margin-bottom: 1.5rem;
+	}
+
+	.section-title {
+		margin-bottom: 0;
+	}
+
+	.about-scroll-line {
+		display: block;
+		height: 4px;
+		width: 100%;
+	}
+
+	.about-line-track {
+		stroke: var(--border);
+		stroke-width: 2;
+	}
+
+	.about-line-fill {
+		stroke: var(--accent);
+		stroke-dasharray: 1;
+		stroke-dashoffset: clamp(0, calc(1 - var(--section-progress, 1) * 1.45), 1);
+		stroke-linecap: round;
+		stroke-width: 2.5;
+	}
+
+	@keyframes about-line-draw {
+		from {
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+
+	@keyframes about-card-scroll {
+		from {
+			transform: translate3d(0, var(--motion-dist-sm, 12px), 0);
+		}
+		to {
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			:global(html.motion-ready) .about-line-fill {
+				animation: about-line-draw linear both;
+				animation-range: entry 0% cover 45%;
+				animation-timeline: view(block);
+			}
+
+			:global(html.motion-ready) .profile-block {
+				animation: about-card-scroll var(--motion-ease) both;
+				animation-range: entry calc(var(--card-index, 0) * 4%) cover calc(28% + var(--card-index, 0) * 5%);
+				animation-timeline: view(block);
+			}
+		}
 	}
 
 	.profile-details {
@@ -612,6 +771,27 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		margin-bottom: 0.75rem;
 	}
 
+	@keyframes declarations-enter {
+		from {
+			opacity: 0.85;
+			transform: translate3d(0, var(--motion-dist-sm, 12px), 0);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			:global(html.motion-ready) .declarations-inner {
+				animation: declarations-enter var(--motion-ease) both;
+				animation-range: entry 0% cover 35%;
+				animation-timeline: view(block);
+			}
+		}
+	}
+
 	@media (max-width: 820px) {
 		.hero {
 			gap: 2.5rem;
@@ -644,9 +824,19 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.hero {
+		.hero,
+		.hero-name-wrap,
+		.hero-dot-accent,
+		.hero .intro,
+		.hero .hero-bio,
+		.hero .portrait-frame {
 			animation: none !important;
+			clip-path: none !important;
 			transform: none !important;
+		}
+
+		.hero-scroll-cue {
+			display: none;
 		}
 
 		.primary-link,
@@ -659,9 +849,26 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 	}
 
 	@media print {
+		.hero-band {
+			height: auto !important;
+			min-height: 0 !important;
+		}
+
+		.hero-sticky {
+			min-height: 0 !important;
+			position: static !important;
+		}
+
+		.hero-scroll-cue,
+		.hero-dot-accent,
+		.hero-top-bar {
+			display: none !important;
+		}
+
 		.hero,
 		.hero * {
 			animation: none !important;
+			clip-path: none !important;
 			opacity: 1 !important;
 			transform: none !important;
 		}

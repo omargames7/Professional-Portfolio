@@ -437,6 +437,17 @@ const {
 		width: 100%;
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.motion-ready) .dot-matrix-name canvas {
+			transform: translate3d(
+				0,
+				calc((1 - clamp(0, (var(--scroll, 1) - 0.84) / 0.16, 1)) * 12px),
+				0
+			);
+			transition: transform 140ms var(--motion-ease);
+		}
+	}
+
 	canvas {
 		display: block;
 		height: clamp(56px, 14vw, 220px);

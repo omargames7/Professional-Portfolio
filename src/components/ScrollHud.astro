@@ -1,48 +1,14 @@
----
-const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
-
-const sections = [
-	{ id: 'about-heading', href: '#about-heading', label: 'Omar Bahnasi' },
-	{ id: 'about-me', href: '#about-me', label: 'About Me' },
-	{ id: 'page-select', href: '#page-select', label: 'Page Select' },
-	{ id: 'declarations', href: '#declarations', label: 'Declarations' },
-];
----
-
-<aside class="scroll-hud" aria-label="Scroll progress" data-scroll-hud>
-	<div class="hud-progress-track" aria-hidden="true">
-		<div class="hud-progress-fill" data-hud-progress></div>
-	</div>
-	<div class="hud-inner">
-		<nav class="hud-sections" aria-label="Page sections">
-			<ul>
-				{sections.map((sec, idx) => (
-					<li>
-						<a
-							href={sec.href}
-							data-hud-link={sec.id}
-							aria-current={idx === 0 ? 'location' : undefined}
-						>
-							{sec.label}
-						</a>
-					</li>
-				))}
-			</ul>
-			<span class="hud-active-pill" data-hud-active-label aria-live="polite">Omar Bahnasi</span>
-		</nav>
-		<a class="hud-linkedin" href={linkedinUrl} target="_blank" rel="noreferrer">
-			LinkedIn<span aria-hidden="true"> ↗</span>
-		</a>
-	</div>
-</aside>
+<div class="scroll-hud" aria-hidden="true" data-scroll-hud>
+	<div class="hud-progress-fill" data-hud-progress></div>
+</div>
 
 <style>
 	.scroll-hud {
-		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
-		background: color-mix(in srgb, var(--surface) 88%, transparent);
-		border-bottom: 1px solid var(--border);
+		background: color-mix(in srgb, var(--border) 45%, transparent);
+		height: 3px;
 		left: 0;
+		overflow: hidden;
+		pointer-events: none;
 		position: fixed;
 		right: 0;
 		top: 0;
@@ -51,16 +17,6 @@ const sections = [
 
 	:global(html.panel-open) .scroll-hud {
 		display: none;
-	}
-
-	.hud-progress-track {
-		background: color-mix(in srgb, var(--border) 45%, transparent);
-		height: 3px;
-		left: 0;
-		overflow: hidden;
-		position: absolute;
-		right: 0;
-		top: 0;
 	}
 
 	.hud-progress-fill {
@@ -89,97 +45,10 @@ const sections = [
 		}
 	}
 
-	.hud-inner {
-		align-items: center;
-		display: flex;
-		gap: 1rem;
-		height: var(--hud-height);
-		justify-content: space-between;
-		margin: 0 auto;
-		max-width: var(--container-max);
-		padding: 0 var(--container-padding);
-	}
-
-	.hud-sections {
-		align-items: center;
-		display: flex;
-		min-width: 0;
-	}
-
-	.hud-sections ul {
-		display: flex;
-		gap: 0.35rem 1rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	.hud-sections li {
-		max-width: none;
-	}
-
-	.hud-sections a {
-		border-bottom: 2px solid transparent;
-		color: var(--muted);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		padding: 0.35rem 0;
-		text-decoration: none;
-		transition:
-			color 150ms ease,
-			border-color 150ms ease;
-		white-space: nowrap;
-	}
-
-	.hud-sections a:hover,
-	.hud-sections a[aria-current='location'] {
-		border-bottom-color: var(--accent);
-		color: var(--text);
-	}
-
-	.hud-active-pill {
-		color: var(--text);
-		display: none;
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		font-weight: 500;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.hud-linkedin {
-		color: var(--accent);
-		flex-shrink: 0;
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-decoration: none;
-		white-space: nowrap;
-	}
-
-	.hud-linkedin:hover {
-		text-decoration: underline;
-	}
-
-	@media (max-width: 680px) {
-		.hud-sections ul {
-			display: none;
-		}
-
-		.hud-active-pill {
-			display: inline-block;
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.hud-progress-fill {
 			animation: none !important;
 			transform: scaleX(var(--scroll, 0));
-		}
-
-		.hud-sections a {
-			transition: none;
 		}
 	}
 

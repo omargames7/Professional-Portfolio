@@ -1,17 +1,15 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
 import ScrollHud from '../components/ScrollHud.astro';
 
 interface Props {
 	title: string;
 	description: string;
-	showHeader?: boolean;
 	showFooter?: boolean;
 }
 
-const { title, description, showHeader = true, showFooter = true } = Astro.props;
+const { title, description, showFooter = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -29,7 +27,6 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 		<a class="skip-link" href="#main-content">Skip to content</a>
 		<ScrollHud />
 		<div class:list={['page-curtain', { 'has-footer': showFooter }]} data-page-curtain>
-			{showHeader && <Header />}
 			<div id="main-content" class="page-body" tabindex="-1">
 				<slot />
 			</div>

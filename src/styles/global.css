@@ -36,7 +36,7 @@
 	--motion-range-exit: exit 0% exit 100%;
 	--scroll: 0;
 	--scroll-velocity: 0;
-	--hud-height: 44px;
+	--hud-height: 8px;
 	--cartridge-lift-duration: 200ms;
 	--cartridge-insert-duration: 450ms;
 	--console-boot-duration: 400ms;

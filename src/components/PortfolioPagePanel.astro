@@ -16,48 +16,45 @@ const { id, title, todo } = Astro.props;
 	tabindex="-1"
 >
 	<div class="panel-viewport-content" data-panel-viewport-content>
-		<header class="panel-topbar">
-			<a class="panel-wordmark" href="/#about-me" data-panel-link="about-me">
-				Omar Bahnasi<span>.</span>
-			</a>
-			<nav class="panel-controls" aria-label="Page controls">
-				<a href="https://www.linkedin.com/in/omar-bahnasi-351945429/" target="_blank" rel="noreferrer">
-					LinkedIn
-				</a>
-				<button
-					class="panel-theme-toggle"
-					type="button"
-					aria-label="Switch to dark mode"
-					data-theme-toggle
-				>
-					<svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-						<path
-							d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
-							stroke="currentColor"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="1.8"
-						/>
-					</svg>
-					<svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-						<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
-						<path
-							d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
-							stroke="currentColor"
-							stroke-linecap="round"
-							stroke-width="1.8"
-						/>
-					</svg>
-				</button>
-				<button class="panel-close" type="button" data-panel-close>Back to console</button>
-			</nav>
-		</header>
+		<button class="panel-close" type="button" data-panel-close>Back to console</button>
 		<div class="page-panel-content">
 			<h1 id={`${id}-heading`} tabindex="-1">{title}</h1>
 			<p>{todo}</p>
 		</div>
 	</div>
 </section>
+
+<script>
+	const setupPanelScrollReveals = () => {
+		if (CSS.supports?.('animation-timeline', 'view()')) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		const panels = document.querySelectorAll<HTMLElement>('[data-home-panel]');
+		panels.forEach((panel) => {
+			const targets = Array.from(
+				panel.querySelectorAll<HTMLElement>(
+					'.page-panel-content > h1, .page-panel-content > h2, .page-panel-content > p, .page-panel-content > section, .page-panel-content > article, .page-panel-content img',
+				),
+			);
+			if (targets.length === 0 || !('IntersectionObserver' in window)) return;
+
+			const observer = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (entry.isIntersecting) {
+							entry.target.classList.add('is-panel-item-visible');
+							observer.unobserve(entry.target);
+						}
+					}
+				},
+				{ root: panel, threshold: 0.08 },
+			);
+			targets.forEach((el) => observer.observe(el));
+		});
+	};
+
+	setupPanelScrollReveals();
+</script>
 
 <style>
 	.panel-viewport-content {
@@ -66,73 +63,26 @@ const { id, title, todo } = Astro.props;
 		transform-origin: center;
 	}
 
-	.panel-topbar {
-		align-items: center;
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-		display: flex;
-		gap: 1rem;
-		justify-content: space-between;
-		min-height: 64px;
-		padding: 0.65rem var(--container-padding);
-		position: sticky;
-		top: 0;
-		z-index: 2;
-	}
-
-	.panel-wordmark {
-		color: var(--text);
-		font-family: var(--font-title);
-		font-size: var(--text-lg);
-		font-weight: 600;
-		text-decoration: none;
-		white-space: nowrap;
-	}
-
-	.panel-wordmark span {
-		color: var(--accent);
-	}
-
-	.panel-controls {
-		align-items: center;
-		display: flex;
-		gap: clamp(0.5rem, 2vw, 1.25rem);
-	}
-
-	.panel-controls > a {
-		font-size: var(--text-sm);
-		white-space: nowrap;
-	}
-
-	.panel-theme-toggle {
-		align-items: center;
-		background: transparent;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		color: var(--text);
-		cursor: pointer;
-		display: inline-flex;
-		height: 40px;
-		justify-content: center;
-		padding: 0;
-		width: 40px;
-	}
-
-	.panel-theme-toggle svg {
-		height: 18px;
-		width: 18px;
-	}
-
 	.panel-close {
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-sm);
 		color: var(--text);
 		cursor: pointer;
 		font: 500 var(--text-sm) var(--font-body);
 		min-height: 40px;
-		padding: 0.45rem 0.8rem;
+		padding: 0.45rem 0.85rem;
+		position: fixed;
+		right: var(--container-padding);
+		top: 1rem;
 		white-space: nowrap;
+		z-index: 3;
+	}
+
+	.panel-close:hover {
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.page-panel-content {
@@ -149,27 +99,43 @@ const { id, title, todo } = Astro.props;
 		outline: none;
 	}
 
-	@media (max-width: 520px) {
-		.panel-topbar {
-			gap: 0.5rem;
+	@keyframes panel-item-reveal {
+		from {
+			opacity: 0.85;
+			transform: translate3d(0, var(--motion-dist-sm, 12px), 0);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			:global(html.motion-ready) .home-page-panel.is-panel-open .page-panel-content > *,
+			:global(html.motion-ready) .home-page-panel.is-panel-open .page-panel-content img {
+				animation: panel-item-reveal var(--motion-ease) both;
+				animation-range: entry 0% cover 28%;
+				animation-timeline: view(block);
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.motion-ready) .home-page-panel.is-panel-open .page-panel-content > * {
+			transition:
+				opacity 360ms var(--motion-ease),
+				transform 360ms var(--motion-ease);
 		}
 
-		.panel-controls {
-			gap: 0.4rem;
-		}
-
-		.panel-controls > a {
-			font-size: var(--text-xs);
-		}
-
-		.panel-close {
-			font-size: var(--text-xs);
-			padding-inline: 0.55rem;
+		:global(html.motion-ready) .home-page-panel.is-panel-open .page-panel-content > *.is-panel-item-visible {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
 		}
 	}
 
 	@media print {
-		.panel-topbar {
+		.panel-close {
 			display: none;
 		}
 

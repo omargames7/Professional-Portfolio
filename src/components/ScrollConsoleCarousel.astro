@@ -19,7 +19,7 @@ const pages = [
 const ownerName = SITE_TITLE.split(' | ')[0];
 ---
 
-<section class="scroll-carousel" id="page-select" aria-labelledby="page-select-heading" data-scroll-carousel>
+<section class="scroll-carousel" id="page-select" aria-labelledby="page-select-heading" data-scroll-carousel data-scroll-section="page-select">
 	{headingLevel === 'h1' ? (
 		<h1 class="sr-only" id="page-select-heading">Page Select</h1>
 	) : (
@@ -30,17 +30,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		<div class="carousel-ambient" aria-hidden="true"></div>
 
 		<div class="carousel-top-half">
-			<button
-				class="carousel-arrow carousel-arrow--prev"
-				type="button"
-				aria-label="Previous cartridge"
-				data-carousel-prev
-			>
-				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
-					<path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-				</svg>
-			</button>
-
 			<nav class="cartridge-nav" aria-label="Portfolio pages">
 				<ol class="cartridge-track" data-cartridge-track>
 					{pages.map((page, index) => (
@@ -88,17 +77,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 					))}
 				</ol>
 			</nav>
-
-			<button
-				class="carousel-arrow carousel-arrow--next"
-				type="button"
-				aria-label="Next cartridge"
-				data-carousel-next
-			>
-				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
-					<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-				</svg>
-			</button>
 		</div>
 
 		<div class="carousel-bottom-half">
@@ -391,8 +369,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		const nav = section?.querySelector<HTMLElement>('.cartridge-nav');
 		const track = section?.querySelector<HTMLElement>('[data-cartridge-track]');
 		const items = Array.from(section?.querySelectorAll<HTMLLIElement>('[data-cartridge-item]') ?? []);
-		const prevBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-prev]');
-		const nextBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-next]');
 		const links = Array.from(section?.querySelectorAll<HTMLAnchorElement>('[data-page-index]') ?? []);
 		const consoleFrame = section?.querySelector<HTMLElement>('[data-console-frame]');
 		const screenGlass = consoleFrame?.querySelector<SVGRectElement>('.ob-screen-glass');
@@ -457,38 +433,27 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			return el?.matches('[data-home-panel]') ? el : null;
 		};
 
-		const setIdleScreen = (link: HTMLAnchorElement | null) => {
-			if (link) {
-				idleNumber.textContent = link.dataset.pageNumber ?? '';
-				idleLabel.textContent = link.dataset.pageName ?? 'Select a page';
-				screenWindow.classList.add('has-hover-preview');
-			} else {
-				idleNumber.textContent = '';
-				idleLabel.textContent = 'Select a page';
-				screenWindow.classList.remove('has-hover-preview');
-			}
+		const setIdleScreen = () => {
+			idleNumber.textContent = '';
+			idleLabel.textContent = 'Select a page';
+			screenWindow.classList.remove('has-hover-preview');
 		};
 
-		const updateArrowStates = () => {
-			if (!prevBtn || !nextBtn) return;
-			const activeIdx = Math.round(targetProgress);
-			prevBtn.disabled = activeIdx <= 0;
-			nextBtn.disabled = activeIdx >= links.length - 1;
+		const scrollTrackBy = (direction: -1 | 1) => {
+			const currentIdx = Math.round(readScrollProgress());
+			const nextIdx = clamp(currentIdx + direction, 0, links.length - 1);
+			hasScrolledCarousel = true;
+			window.scrollTo({
+				top: sectionTop + nextIdx * stepSize,
+				behavior: reducedMotion.matches ? 'auto' : 'smooth',
+			});
+			links[nextIdx]?.focus({ preventScroll: true });
 		};
 
 		const readScrollProgress = () =>
 			stepSize > 0
 				? clamp((window.scrollY - sectionTop) / stepSize, 0, links.length - 1)
 				: 0;
-
-		const scrollTrackBy = (direction: -1 | 1) => {
-			const currentIdx = Math.round(readScrollProgress());
-			const nextIdx = clamp(currentIdx + direction, 0, links.length - 1);
-			window.scrollTo({
-				top: sectionTop + nextIdx * stepSize,
-				behavior: reducedMotion.matches ? 'auto' : 'smooth',
-			});
-		};
 
 		const renderOrbit = (now: number) => {
 			orbitRafId = 0;
@@ -532,14 +497,11 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			});
 
 			if (!activeSession && !closingPanel) {
-				if (hoveredOrFocusedLink) {
-					setIdleScreen(hoveredOrFocusedLink);
-				} else if (hasScrolledCarousel) {
-					setIdleScreen(links[selectedIndex] ?? null);
-				} else {
-					setIdleScreen(null);
-				}
+				setIdleScreen();
 			}
+
+			const normalizedProgress = links.length > 1 ? currentProgress / (links.length - 1) : 0;
+			section.style.setProperty('--carousel-progress', normalizedProgress.toFixed(4));
 
 			if (keepRunning) {
 				orbitRafId = window.requestAnimationFrame(renderOrbit);
@@ -564,7 +526,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			if (!hasScrolledCarousel && targetProgress > 0.05) {
 				hasScrolledCarousel = true;
 			}
-			updateArrowStates();
 			requestOrbitTick();
 		};
 
@@ -737,7 +698,7 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			delete document.documentElement.dataset.panelInitial;
 			unlockBackground();
 			clearConsoleAnimationClasses();
-			setIdleScreen(null);
+			setIdleScreen();
 			if (activeOpener?.isConnected) {
 				activeOpener.focus({ preventScroll: true });
 			}
@@ -1064,29 +1025,20 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		const onCartridgeEnterOrFocus = (event: Event) => {
 			if (activeSession || closingPanel) return;
 			const link = event.currentTarget;
-			if (link instanceof HTMLAnchorElement) {
-				hoveredOrFocusedLink = link;
-				setIdleScreen(link);
-				if (event.type === 'focus') {
-					const idx = Number(link.dataset.pageIndex);
-					const rect = section.getBoundingClientRect();
-					if (Number.isInteger(idx) && rect.top <= window.innerHeight && rect.bottom >= 0) {
-						hasScrolledCarousel = true;
-						window.scrollTo({
-							top: sectionTop + idx * stepSize,
-							behavior: reducedMotion.matches ? 'auto' : 'smooth',
-						});
-					}
+			if (link instanceof HTMLAnchorElement && event.type === 'focus') {
+				const idx = Number(link.dataset.pageIndex);
+				const rect = section.getBoundingClientRect();
+				if (Number.isInteger(idx) && rect.top <= window.innerHeight && rect.bottom >= 0) {
+					hasScrolledCarousel = true;
+					window.scrollTo({
+						top: sectionTop + idx * stepSize,
+						behavior: reducedMotion.matches ? 'auto' : 'smooth',
+					});
 				}
 			}
 		};
 
-		const onCartridgeLeaveOrBlur = () => {
-			if (activeSession || closingPanel) return;
-			const focused = track.querySelector<HTMLAnchorElement>('.page-cartridge:focus');
-			hoveredOrFocusedLink = focused ?? null;
-			requestOrbitTick();
-		};
+		const onCartridgeLeaveOrBlur = () => {};
 
 		const onTrackKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'ArrowLeft') {
@@ -1139,7 +1091,10 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			const id = location.hash.slice(1);
 			if (panelIds.has(id)) {
 				document.documentElement.dataset.panelInitial = id;
-				if (activePanel?.id !== id) openPanelInstantly(id);
+				if (activePanel?.id !== id) {
+					const matchingLink = links.find((l) => l.dataset.panelId === id) ?? null;
+					openPanelInstantly(id, matchingLink);
+				}
 			} else {
 				delete document.documentElement.dataset.panelInitial;
 				if (activePanel) closePanel(true);
@@ -1151,7 +1106,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			const nextProgress = readScrollProgress();
 			if (nextProgress > 0.05) hasScrolledCarousel = true;
 			targetProgress = nextProgress;
-			updateArrowStates();
 			requestOrbitTick();
 		};
 
@@ -1174,11 +1128,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			printPanelId = null;
 		};
 
-		const onPrevClick = () => scrollTrackBy(-1);
-		const onNextClick = () => scrollTrackBy(1);
-
-		prevBtn?.addEventListener('click', onPrevClick);
-		nextBtn?.addEventListener('click', onNextClick);
 		window.addEventListener('scroll', onScroll, { passive: true });
 		track.addEventListener('keydown', onTrackKeyDown);
 
@@ -1210,8 +1159,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			if (rafId) window.cancelAnimationFrame(rafId);
 			if (orbitRafId) window.cancelAnimationFrame(orbitRafId);
 			if (closeRafId) window.cancelAnimationFrame(closeRafId);
-			prevBtn?.removeEventListener('click', onPrevClick);
-			nextBtn?.removeEventListener('click', onNextClick);
 			window.removeEventListener('scroll', onScroll);
 			track.removeEventListener('keydown', onTrackKeyDown);
 			links.forEach((link) => {
@@ -1296,52 +1243,13 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 	/* ---- TOP HALF: Horizontal Scroll-Snap Cartridge Row ---- */
 	.carousel-top-half {
 		align-items: center;
-		display: grid;
-		gap: 0.75rem;
-		grid-template-columns: auto minmax(0, 1fr) auto;
+		display: flex;
+		justify-content: center;
 		margin: 0 auto;
 		max-width: var(--container-max);
 		position: relative;
 		width: 100%;
 		z-index: 3;
-	}
-
-	.carousel-arrow {
-		align-items: center;
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		box-shadow: var(--shadow-sm);
-		color: var(--text);
-		cursor: pointer;
-		display: inline-flex;
-		height: 44px;
-		justify-content: center;
-		padding: 0;
-		position: relative;
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease,
-			opacity 150ms ease;
-		width: 44px;
-		z-index: 10;
-	}
-
-	.carousel-arrow:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--accent);
-		transform: scale(1.05);
-	}
-
-	.carousel-arrow:disabled {
-		cursor: default;
-		opacity: 0.35;
-	}
-
-	.carousel-arrow svg {
-		height: 20px;
-		width: 20px;
 	}
 
 	.cartridge-nav {
@@ -1360,6 +1268,31 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		scroll-padding-inline: 0.5rem;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
+	}
+
+	@keyframes carousel-ambient-flow {
+		0% {
+			opacity: 0.35;
+			transform: translate3d(0, var(--motion-dist-sm, 12px), 0);
+		}
+		30%, 70% {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+		100% {
+			opacity: 0.35;
+			transform: translate3d(0, calc(var(--motion-dist-sm, 12px) * -1), 0);
+		}
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			:global(html.motion-ready) .scroll-carousel:not(.is-inserting):not(.is-zooming) .carousel-ambient {
+				animation: carousel-ambient-flow linear both;
+				animation-range: entry 0% exit 100%;
+				animation-timeline: view(block);
+			}
+		}
 	}
 
 	.scroll-carousel.is-scroll-carousel {
@@ -2048,11 +1981,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			padding-block: 1.5rem;
 		}
 
-		.carousel-arrow {
-			height: 36px;
-			width: 36px;
-		}
-
 		.page-cartridge {
 			height: 178px;
 			width: 140px;
@@ -2065,7 +1993,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		}
 
 		.page-cartridge,
-		.carousel-arrow,
 		.console-screen-idle {
 			transition: none;
 		}
