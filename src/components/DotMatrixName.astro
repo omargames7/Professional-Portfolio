@@ -122,11 +122,11 @@ const {
 				if (!width || !height) return;
 
 				pitch = Math.max(
-					requestedCellSize,
+					3.4,
 					width < 480
-						? requestedCellSize * 1.4
+						? Math.min(requestedCellSize, width / 95)
 						: width < 760
-							? requestedCellSize * 1.2
+							? Math.min(requestedCellSize, width / 100)
 							: requestedCellSize,
 				);
 				while (Math.ceil(width / pitch) * Math.ceil(height / pitch) > 32000) {

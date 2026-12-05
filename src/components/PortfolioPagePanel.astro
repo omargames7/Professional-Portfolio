@@ -145,6 +145,10 @@ const { id, title, todo } = Astro.props;
 		font-size: var(--text-display);
 	}
 
+	.page-panel-content h1:focus:not(:focus-visible) {
+		outline: none;
+	}
+
 	@media (max-width: 520px) {
 		.panel-topbar {
 			gap: 0.5rem;

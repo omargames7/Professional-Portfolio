@@ -2,16 +2,17 @@
 import { SITE_TITLE } from '../consts';
 
 const links = [
-	{ id: 'about-me', label: 'About me' },
-	{ id: 'learn-more', label: 'Learn more' },
-	{ id: 'what-i-learned', label: 'What I learned' },
-	{ id: 'industry-career', label: 'Industry' },
-	{ id: 'beyond-classroom', label: 'Beyond class' },
-	{ id: 'development', label: 'Development' },
-	{ id: 'next-steps', label: 'Next steps' },
+	{ id: 'about-me', label: 'About Me' },
+	{ id: 'learn-more', label: 'Learn More' },
+	{ id: 'what-i-learned', label: 'What I Learned From Others' },
+	{ id: 'industry-career', label: 'Professional & Industry' },
+	{ id: 'beyond-classroom', label: 'Beyond the Classroom' },
+	{ id: 'development', label: 'How I Developed This Year' },
+	{ id: 'next-steps', label: 'Where Am I Going Next' },
 	{ id: 'declarations', label: 'Declarations' },
 ];
 const panelHrefBase = Astro.url.pathname === '/' ? '#' : '/#';
+const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 ---
 
 <header class="site-header" data-site-header>
@@ -19,6 +20,14 @@ const panelHrefBase = Astro.url.pathname === '/' ? '#' : '/#';
 		<a class="wordmark" href="/" aria-label={`${SITE_TITLE} home`}>Omar Bahnasi<span>.</span></a>
 
 		<div class="header-actions">
+			<a
+				class="header-linkedin"
+				href={linkedinUrl}
+				target="_blank"
+				rel="noreferrer"
+			>
+				LinkedIn<span aria-hidden="true"> ↗</span>
+			</a>
 			<button
 				class="theme-toggle"
 				type="button"
@@ -183,7 +192,6 @@ const panelHrefBase = Astro.url.pathname === '/' ? '#' : '/#';
 	};
 
 	document.addEventListener('astro:after-swap', restoreSavedTheme);
-	document.addEventListener('astro:page-load', initializeHeader);
 	themePreference.addEventListener('change', () => {
 		if (!document.documentElement.dataset.theme) updateThemeLabel();
 	});
@@ -253,9 +261,22 @@ const panelHrefBase = Astro.url.pathname === '/' ? '#' : '/#';
 	.header-actions {
 		align-items: center;
 		display: flex;
-		gap: 0.5rem;
+		gap: 0.65rem;
 		grid-column: 3;
 		grid-row: 1;
+	}
+
+	.header-linkedin {
+		color: var(--accent);
+		font-family: var(--font-body);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.header-linkedin:hover {
+		text-decoration: underline;
 	}
 
 	.theme-toggle,
@@ -338,7 +359,7 @@ const panelHrefBase = Astro.url.pathname === '/' ? '#' : '/#';
 		transform: translateY(-3.4px) rotate(-45deg);
 	}
 
-	@media (max-width: 1020px) {
+	@media (max-width: 1280px) {
 		.header-inner {
 			grid-template-columns: 1fr auto;
 		}

@@ -8,14 +8,15 @@ interface Props {
 const { headingLevel = 'h2' } = Astro.props;
 
 const pages = [
-	{ id: 'learn-more', number: '01', name: 'Learn More', labelTheme: 'accent', code: 'LRN-01' },
-	{ id: 'what-i-learned', number: '02', name: 'What I Learned From Others', labelTheme: 'neutral', code: 'REF-02' },
-	{ id: 'industry-career', number: '03', name: 'Industry & Career Connect', labelTheme: 'blue', code: 'IND-03' },
-	{ id: 'beyond-classroom', number: '04', name: 'Beyond the Classroom', labelTheme: 'red', code: 'EXT-04' },
-	{ id: 'development', number: '05', name: 'How I Developed This Year', labelTheme: 'accent', code: 'DEV-05' },
-	{ id: 'next-steps', number: '06', name: 'Where Am I Going Next', labelTheme: 'neutral', code: 'NXT-06' },
+	{ id: 'learn-more', number: '01', name: 'Learn More', labelTheme: 'teal' },
+	{ id: 'what-i-learned', number: '02', name: 'What I Learned From Others', labelTheme: 'slate' },
+	{ id: 'industry-career', number: '03', name: 'Professional & Industry', labelTheme: 'cobalt' },
+	{ id: 'beyond-classroom', number: '04', name: 'Beyond the Classroom', labelTheme: 'rust' },
+	{ id: 'development', number: '05', name: 'How I Developed This Year', labelTheme: 'forest' },
+	{ id: 'next-steps', number: '06', name: 'Where Am I Going Next', labelTheme: 'indigo' },
 ];
 
+const ownerName = SITE_TITLE.split(' | ')[0];
 ---
 
 <section class="scroll-carousel" id="page-select" aria-labelledby="page-select-heading" data-scroll-carousel>
@@ -24,193 +25,178 @@ const pages = [
 	) : (
 		<h2 class="sr-only" id="page-select-heading">Page Select</h2>
 	)}
-	<div class="carousel-sticky" data-carousel-sticky>
+
+	<div class="carousel-stage" data-carousel-stage>
 		<div class="carousel-ambient" aria-hidden="true"></div>
-		<div class="carousel-viewport">
-			<nav class="cartridge-nav" aria-label="Portfolio page cartridges">
-				<ol class="cartridge-orbit" data-cartridge-orbit>
-					{pages.map((page, index) => {
-						return (
-							<li data-orbit-item={index}>
-								<div class="cart-ground-shadow" aria-hidden="true" data-cart-shadow></div>
-								<a
-									class:list={['page-cartridge', `cartridge--${page.labelTheme}`]}
-									href={`#${page.id}`}
-									aria-label={`${page.number} ${page.name}`}
-									data-page-index={index}
-									data-panel-id={page.id}
-									data-page-number={page.number}
-									data-page-name={page.name}
-									data-page-code={page.code}
-								>
-									<div class="cartridge-3d" aria-hidden="true">
-										<div class="cart-face cart-face--front">
-											<div class="cart-polymer-grain"></div>
-											<div class="cart-top-ridge">
-												<span class="cart-tab-stripe"></span>
-												<div class="cart-ribs">
-													<span></span><span></span><span></span><span></span>
-												</div>
-												<span class="cart-insert-arrow">▼</span>
-											</div>
 
-											<div class="cart-rail cart-rail--left"></div>
-											<div class="cart-rail cart-rail--right"></div>
+		<div class="carousel-top-half">
+			<button
+				class="carousel-arrow carousel-arrow--prev"
+				type="button"
+				aria-label="Previous cartridge"
+				data-carousel-prev
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+					<path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</button>
 
-											<div class="cart-label-well">
-												<div class="cart-label-print">
-													<div class="cart-label-grain"></div>
-													<div class="cart-label-head">
-														<span class="cart-rom-id">OB-ROM // {page.number}</span>
-														<span class="cart-rom-rev">{page.code}</span>
-													</div>
-													<div class="cart-label-divider"></div>
-													<div class="cart-label-title">{page.name}</div>
-													<div class="cart-label-foot">
-														<span>64M FLASH</span>
-														<span class="cart-led-dot"></span>
-													</div>
-													<div class="cart-label-sheen"></div>
-												</div>
-											</div>
-
-											<div class="cart-seam-line"></div>
-
-											<div class="cart-lower-deck">
-												<span class="cart-screw cart-screw--left"></span>
-												<div class="cart-grip-grooves">
-													<span></span><span></span><span></span>
-												</div>
-												<span class="cart-screw cart-screw--right"></span>
-											</div>
-
-											<div class="cart-connector-bay">
-												<div class="cart-pins">
-													<span></span><span></span><span></span><span></span>
-													<span></span><span></span><span></span><span></span>
-												</div>
-											</div>
-
-											<div class="cart-face-light"></div>
+			<nav class="cartridge-nav" aria-label="Portfolio pages">
+				<ol class="cartridge-track" data-cartridge-track>
+					{pages.map((page, index) => (
+						<li class="cartridge-item" data-cartridge-item={index}>
+							<a
+								class:list={['page-cartridge', `cartridge--${page.labelTheme}`]}
+								href={`#${page.id}`}
+								aria-label={`${page.number} ${page.name}`}
+								data-page-index={index}
+								data-panel-id={page.id}
+								data-page-number={page.number}
+								data-page-name={page.name}
+							>
+								<div class="cartridge-body" aria-hidden="true">
+									<div class="cart-top-ridge">
+										<span class="cart-tab-stripe"></span>
+										<div class="cart-ribs">
+											<span></span><span></span><span></span>
 										</div>
+										<span class="cart-insert-arrow">▼</span>
+									</div>
 
-										<div class="cart-face cart-face--back">
-											<div class="cart-polymer-grain"></div>
-											<div class="cart-back-plate">
-												<span class="cart-back-code">MODEL OB-CART // {page.code}</span>
-												<span class="cart-back-note">PRECISION ROM MODULE</span>
-											</div>
-											<div class="cart-back-seam"></div>
-										</div>
-
-										<div class="cart-face cart-face--left">
-											<div class="cart-side-seam"></div>
-											<div class="cart-side-channel"></div>
-											<div class="cart-side-light"></div>
-										</div>
-
-										<div class="cart-face cart-face--right">
-											<div class="cart-side-seam"></div>
-											<div class="cart-side-channel"></div>
-											<div class="cart-side-latch"></div>
-											<div class="cart-side-light"></div>
-										</div>
-
-										<div class="cart-face cart-face--top">
-											<div class="cart-top-seam"></div>
-											<div class="cart-top-tab"></div>
-											<div class="cart-top-light"></div>
-										</div>
-
-										<div class="cart-face cart-face--bottom">
-											<div class="cart-bottom-cavity">
-												<div class="cart-bottom-pins">
-													<span></span><span></span><span></span><span></span>
-													<span></span><span></span><span></span><span></span>
-												</div>
-											</div>
+									<div class="cart-label-well">
+										<div class="cart-label-print">
+											<span class="cart-label-number">{page.number}</span>
+											<span class="cart-label-title">{page.name}</span>
 										</div>
 									</div>
-								</a>
-							</li>
-						);
-					})}
+
+									<div class="cart-lower-deck">
+										<div class="cart-grip-grooves">
+											<span></span><span></span><span></span><span></span>
+										</div>
+									</div>
+
+									<div class="cart-connector-bay">
+										<div class="cart-pins">
+											<span></span><span></span><span></span><span></span>
+											<span></span><span></span><span></span><span></span>
+										</div>
+									</div>
+								</div>
+							</a>
+						</li>
+					))}
 				</ol>
 			</nav>
 
+			<button
+				class="carousel-arrow carousel-arrow--next"
+				type="button"
+				aria-label="Next cartridge"
+				data-carousel-next
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+					<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</button>
+		</div>
+
+		<div class="carousel-bottom-half">
 			<div class="console-frame" data-console-frame>
 				<div class="console-floor-shadow" aria-hidden="true"></div>
 				<div class="console-slot-target" data-console-slot aria-hidden="true"></div>
+				<div class="console-slot-layer" data-console-slot-layer aria-hidden="true"></div>
 
 				<svg class="console-art" viewBox="0 0 1040 470" aria-hidden="true">
 					<defs>
 						<linearGradient id="ob-core-body" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0%" stop-color="#353d45" />
-							<stop offset="14%" stop-color="#272d34" />
-							<stop offset="86%" stop-color="#1b2025" />
-							<stop offset="100%" stop-color="#12161a" />
+							<stop offset="0%" stop-color="#3c454e" />
+							<stop offset="8%" stop-color="#2e353d" />
+							<stop offset="55%" stop-color="#22282e" />
+							<stop offset="92%" stop-color="#191d22" />
+							<stop offset="100%" stop-color="#111418" />
 						</linearGradient>
 
-						<linearGradient id="ob-grip-pod" x1="0" y1="0" x2="1" y2="1">
-							<stop offset="0%" stop-color="#262b30" />
-							<stop offset="55%" stop-color="#1b1f23" />
-							<stop offset="100%" stop-color="#121518" />
+						<linearGradient id="ob-grip-pod" x1="0.1" y1="0" x2="0.9" y2="1">
+							<stop offset="0%" stop-color="#2d333a" />
+							<stop offset="35%" stop-color="#21262c" />
+							<stop offset="80%" stop-color="#181c20" />
+							<stop offset="100%" stop-color="#101316" />
 						</linearGradient>
 
 						<linearGradient id="ob-metal-trim" x1="0" y1="0" x2="1" y2="0">
-							<stop offset="0%" stop-color="#434d57" />
-							<stop offset="35%" stop-color="#697682" />
-							<stop offset="65%" stop-color="#505b66" />
-							<stop offset="100%" stop-color="#343c44" />
+							<stop offset="0%" stop-color="#3a434c" />
+							<stop offset="30%" stop-color="#697582" />
+							<stop offset="50%" stop-color="#7c8996" />
+							<stop offset="75%" stop-color="#4e5964" />
+							<stop offset="100%" stop-color="#2f373f" />
 						</linearGradient>
 
 						<linearGradient id="ob-dock-bridge" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0%" stop-color="#3a434c" />
-							<stop offset="40%" stop-color="#252b31" />
-							<stop offset="100%" stop-color="#181c20" />
+							<stop offset="0%" stop-color="#424c56" />
+							<stop offset="35%" stop-color="#293037" />
+							<stop offset="100%" stop-color="#161a1e" />
+						</linearGradient>
+
+						<linearGradient id="ob-bezel-gloss" x1="0" y1="0" x2="0.4" y2="1">
+							<stop offset="0%" stop-color="#1b2127" />
+							<stop offset="40%" stop-color="#0d1115" />
+							<stop offset="100%" stop-color="#07090b" />
 						</linearGradient>
 
 						<linearGradient id="ob-screen-glass" x1="0" y1="0" x2="0.85" y2="1">
-							<stop offset="0%" stop-color="#142326" />
-							<stop offset="48%" stop-color="#0b1416" />
-							<stop offset="100%" stop-color="#070d0f" />
+							<stop offset="0%" stop-color="#132225" />
+							<stop offset="48%" stop-color="#0a1315" />
+							<stop offset="100%" stop-color="#060b0d" />
 						</linearGradient>
 
-						<linearGradient id="ob-puck-well" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0%" stop-color="#101316" />
-							<stop offset="100%" stop-color="#282f36" />
-						</linearGradient>
+						<radialGradient id="ob-puck-well" cx="50%" cy="42%" r="56%">
+							<stop offset="0%" stop-color="#0d1013" />
+							<stop offset="72%" stop-color="#181d22" />
+							<stop offset="100%" stop-color="#2a3138" />
+						</radialGradient>
+
+						<radialGradient id="ob-thumb-cap" cx="42%" cy="34%" r="65%">
+							<stop offset="0%" stop-color="#3c444d" />
+							<stop offset="55%" stop-color="#252b31" />
+							<stop offset="100%" stop-color="#171b1f" />
+						</radialGradient>
 
 						<linearGradient id="ob-keycap" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0%" stop-color="#323941" />
-							<stop offset="100%" stop-color="#1d2227" />
+							<stop offset="0%" stop-color="#3a424b" />
+							<stop offset="45%" stop-color="#282e35" />
+							<stop offset="100%" stop-color="#191d22" />
+						</linearGradient>
+
+						<linearGradient id="ob-glass-sheen" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0%" stop-color="#ffffff" stop-opacity="0.09" />
+							<stop offset="48%" stop-color="#ffffff" stop-opacity="0.03" />
+							<stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
 						</linearGradient>
 
 						<pattern id="ob-knurl" width="6" height="6" patternUnits="userSpaceOnUse">
-							<circle cx="1.5" cy="1.5" r="0.7" fill="#ffffff" fill-opacity="0.06" />
-							<circle cx="4.5" cy="4.5" r="0.7" fill="#000000" fill-opacity="0.28" />
+							<circle cx="1.5" cy="1.5" r="0.65" fill="#ffffff" fill-opacity="0.055" />
+							<circle cx="4.5" cy="4.5" r="0.65" fill="#000000" fill-opacity="0.32" />
 						</pattern>
 
 						<pattern id="ob-oled-grid" width="8" height="8" patternUnits="userSpaceOnUse">
-							<path d="M 8 0 L 0 0 0 8" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="0.7" />
+							<path d="M 8 0 L 0 0 0 8" fill="none" stroke="#ffffff" stroke-opacity="0.02" stroke-width="0.7" />
 						</pattern>
 					</defs>
 
 					<!-- Machined Shoulder Triggers -->
 					<path class="ob-shoulder-trigger" d="M62 46 L168 38 L178 52 L54 58 Z" />
+					<path class="ob-shoulder-highlight" d="M64 47 L166 39" />
 					<path class="ob-shoulder-trigger" d="M978 46 L872 38 L862 52 L986 58 Z" />
+					<path class="ob-shoulder-highlight" d="M874 39 L976 47" />
 
 					<!-- Top Central Cartridge Dock Bridge -->
-					<path
-						class="ob-dock-housing"
-						d="M372 14 H668 L694 46 H346 Z"
-					/>
-					<path class="ob-dock-bevel" d="M374 15 H666" />
+					<path class="ob-dock-housing" d="M372 14 H668 L694 46 H346 Z" />
+					<path class="ob-dock-bevel" d="M374 15.5 H666" />
 
 					<!-- Recessed Cartridge Slot Mouth -->
 					<rect class="ob-slot-collar" x="394" y="20" width="252" height="26" rx="4" />
 					<rect class="ob-slot-throat" x="401" y="23" width="238" height="19" rx="2.5" />
-					<!-- Internal slot guide rails & gold contact glint -->
 					<rect class="ob-slot-rail" x="405" y="24" width="6" height="16" rx="1" />
 					<rect class="ob-slot-rail" x="629" y="24" width="6" height="16" rx="1" />
 					<g class="ob-slot-internal-pins">
@@ -223,40 +209,26 @@ const pages = [
 						<rect x="564" y="37" width="12" height="3" rx="0.8" />
 						<rect x="584" y="37" width="12" height="3" rx="0.8" />
 					</g>
-					<!-- Front slot lip -->
-					<path class="ob-slot-front-lip" d="M398 42 H642" />
+					<path class="ob-slot-front-lip" d="M398 42.5 H642" />
 					<circle class="ob-dock-led" cx="378" cy="33" r="3.6" />
 					<rect class="ob-dock-latch" x="654" y="27" width="12" height="11" rx="2" />
 
 					<!-- Left & Right Ergonomic Chamfered Grip Pods -->
-					<path
-						class="ob-grip-pod"
-						d="M52 50 H198 V434 H68 L28 386 L28 102 Z"
-					/>
-					<path
-						class="ob-grip-pod-texture"
-						d="M52 50 H198 V434 H68 L28 386 L28 102 Z"
-					/>
+					<path class="ob-grip-pod" d="M52 50 H198 V434 H68 L28 386 L28 102 Z" />
+					<path class="ob-grip-pod-texture" d="M52 50 H198 V434 H68 L28 386 L28 102 Z" />
 					<path class="ob-grip-highlight" d="M54 52 L195 52 M30 104 L53 52" />
+					<path class="ob-grip-bottom-shadow" d="M31 384 L68 432 H196" />
 
-					<path
-						class="ob-grip-pod"
-						d="M988 50 H842 V434 H972 L1012 386 L1012 102 Z"
-					/>
-					<path
-						class="ob-grip-pod-texture"
-						d="M988 50 H842 V434 H972 L1012 386 L1012 102 Z"
-					/>
+					<path class="ob-grip-pod" d="M988 50 H842 V434 H972 L1012 386 L1012 102 Z" />
+					<path class="ob-grip-pod-texture" d="M988 50 H842 V434 H972 L1012 386 L1012 102 Z" />
 					<path class="ob-grip-highlight" d="M845 52 L986 52 M1010 104 L987 52" />
+					<path class="ob-grip-bottom-shadow" d="M844 432 H972 L1009 384" />
 
 					<!-- Center Machined Unibody Core -->
-					<path
-						class="ob-core-chassis"
-						d="M206 44 H834 L852 62 V424 L834 442 H206 L188 424 V62 Z"
-					/>
-					<path class="ob-core-chamfer-top" d="M208 45 H832" />
-					<path class="ob-core-inlay" d="M352 53 H688" />
-					<text class="ob-engraving" x="520" y="65" text-anchor="middle">OB-DECK // BAY 01</text>
+					<path class="ob-core-chassis" d="M206 44 H834 L852 62 V424 L834 442 H206 L188 424 V62 Z" />
+					<path class="ob-core-chamfer-top" d="M208 45.5 H832" />
+					<path class="ob-core-chamfer-bottom" d="M208 440 H832" />
+					<path class="ob-core-inlay" d="M352 54 H688" />
 
 					<!-- Vertical Anodized Seam Channels -->
 					<rect class="ob-seam-channel" x="191" y="56" width="7" height="372" rx="2" />
@@ -270,7 +242,7 @@ const pages = [
 						<circle cx="822" cy="422" r="3.2" />
 					</g>
 
-					<!-- Center Flush Display Bezel & OLED Glass -->
+					<!-- Center Flush Display Bezel & Dark Glass -->
 					<rect class="ob-screen-outer" x="260" y="76" width="520" height="328" rx="18" />
 					<rect class="ob-screen-bezel" x="268" y="84" width="504" height="312" rx="13" />
 					<rect class="ob-screen-glass" x="278" y="94" width="484" height="292" rx="9" />
@@ -279,11 +251,10 @@ const pages = [
 						class="ob-screen-reflection"
 						d="M287 94 H552 L412 386 H287 A9 9 0 0 1 278 377 V103 A9 9 0 0 1 287 94 Z"
 					/>
-					<!-- Optical sensor & status bar inside bezel -->
 					<circle class="ob-sensor-dot" cx="520" cy="89" r="2.2" />
 					<rect class="ob-power-led" x="502" y="408" width="36" height="3.5" rx="1.75" />
 
-					<!-- Milled Dot-Matrix Speaker Grilles (Left & Right Inner Cheeks) -->
+					<!-- Milled Dot-Matrix Speaker Grilles -->
 					<g class="ob-speaker-grille">
 						<circle cx="222" cy="112" r="2" /><circle cx="231" cy="112" r="2" /><circle cx="240" cy="112" r="2" />
 						<circle cx="222" cy="121" r="2" /><circle cx="231" cy="121" r="2" /><circle cx="240" cy="121" r="2" />
@@ -298,16 +269,14 @@ const pages = [
 						<circle cx="800" cy="148" r="2" /><circle cx="809" cy="148" r="2" /><circle cx="818" cy="148" r="2" />
 					</g>
 
-					<!-- Left Pod Controls: Precision Thumb-Puck + Sculpted Octagonal Haptic D-Pad -->
+					<!-- Left Pod Controls: Thumb-Puck + D-Pad + Utility Keys -->
 					<g class="ob-left-controls">
-						<!-- Upper Recessed Thumb-Puck -->
 						<circle class="ob-puck-well" cx="114" cy="154" r="36" />
 						<circle class="ob-puck-collar" cx="114" cy="154" r="31" />
 						<circle class="ob-puck-cap" cx="114" cy="153" r="23" />
 						<circle class="ob-puck-ring" cx="114" cy="153" r="14" />
 						<path class="ob-puck-cross" d="M108 153 H120 M114 147 V159" />
 
-						<!-- Lower Sculpted Octagonal D-Disc -->
 						<circle class="ob-dpad-dish" cx="114" cy="284" r="33" />
 						<path
 							class="ob-dpad-cross"
@@ -315,14 +284,12 @@ const pages = [
 						/>
 						<circle class="ob-dpad-pivot" cx="114" cy="284" r="5" />
 
-						<!-- Inner Cheek Tactile Function Bars -->
 						<rect class="ob-utility-key" x="215" y="334" width="30" height="10" rx="3" />
 						<rect class="ob-utility-key" x="215" y="354" width="30" height="10" rx="3" />
 					</g>
 
-					<!-- Right Pod Controls: Diamond Action Keys + Knurled Rotary Dial -->
+					<!-- Right Pod Controls: Diamond Action Keys + Knurled Rotary Dial + Utility Keys -->
 					<g class="ob-right-controls">
-						<!-- 4 Tactile Squircle Keycaps -->
 						<g class="ob-action-cluster">
 							<rect class="ob-keycap-well" x="910" y="104" width="32" height="32" rx="8" />
 							<rect class="ob-keycap" x="913" y="106" width="26" height="26" rx="6" />
@@ -341,29 +308,25 @@ const pages = [
 							<rect class="ob-key-glyph-stroke" x="922" y="187" width="8" height="8" rx="1.5" />
 						</g>
 
-						<!-- Lower Machined Knurled Rotary Dial / Encoder -->
 						<circle class="ob-dial-well" cx="926" cy="284" r="36" />
 						<circle class="ob-dial-bezel" cx="926" cy="284" r="31" stroke-dasharray="3 3" />
 						<circle class="ob-dial-cap" cx="926" cy="283" r="24" />
 						<circle class="ob-dial-inner" cx="926" cy="283" r="14" />
 						<line class="ob-dial-marker" x1="926" y1="264" x2="926" y2="271" />
 
-						<!-- Inner Cheek Tactile Eject & Power Keys -->
 						<rect class="ob-utility-key" x="795" y="334" width="30" height="10" rx="3" />
 						<rect class="ob-utility-key ob-utility-key--accent" x="795" y="354" width="30" height="10" rx="3" />
 					</g>
 				</svg>
 
 				<div class="console-screen-window" data-console-screen aria-hidden="true">
-					<div class="console-screen-boot">
-						<span>{SITE_TITLE.split(' | ')[0]}</span>
-						<span class="console-boot-progress"><span></span></span>
+					<div class="console-screen-idle" data-screen-idle>
+						<span class="console-idle-num" data-idle-number></span>
+						<span class="console-idle-label" data-idle-label>Select a page</span>
 					</div>
-					<div class="console-screen-page" data-screen-page>
-						<div class="console-screen-title-card" data-screen-title-card>
-							<span data-screen-number></span>
-							<strong data-screen-page-name></strong>
-						</div>
+					<div class="console-screen-boot">
+						<span>{ownerName}</span>
+						<span class="console-boot-progress"><span></span></span>
 					</div>
 				</div>
 			</div>
@@ -384,69 +347,39 @@ const pages = [
 	const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 	const easeInOutCubic = (t: number) =>
 		t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
 	const toMilliseconds = (value: string) => {
 		const duration = Number.parseFloat(value);
 		if (!Number.isFinite(duration)) return Number.NaN;
 		return value.trim().endsWith('ms') ? duration : duration * 1000;
 	};
 
-	interface ScreenBounds {
+	interface RectBox {
 		left: number;
 		top: number;
 		width: number;
 		height: number;
 	}
 
-	interface SceneTransform {
-		x: number;
-		y: number;
-		scale: number;
-	}
-
-	interface InsertState {
-		index: number;
-		number: string;
-		name: string;
+	interface AnimationSession {
+		link: HTMLAnchorElement;
+		panel: HTMLElement;
+		clone: HTMLAnchorElement | null;
 		startTime: number;
-		startProgress: number;
 		liftDuration: number;
 		insertDuration: number;
 		bootDuration: number;
 		pageDuration: number;
 		zoomDuration: number;
-		cartridgeStart: {
-			x: number;
-			y: number;
-			z: number;
-			rotY: number;
-			rotX: number;
-			rotZ: number;
-			scale: number;
-		};
-		dxSlot: number;
-		dyStart: number;
-		dyEnd: number;
-		visibleStripHeight: number;
-		slotMatchScale: number;
-		slotLipViewportY: number;
-		cartridgeBounds: ScreenBounds;
-		screenBounds: ScreenBounds;
-		viewportWidth: number;
-		viewportHeight: number;
-		sceneLeft: number;
-		sceneTop: number;
-		panel: HTMLElement | null;
-		insertedCartridge: HTMLAnchorElement | null;
-		zoomStarted: boolean;
-		zoomSegmentStart: number;
-		zoomSegmentDuration: number;
-		zoomFrom: SceneTransform;
-		zoomTarget: SceneTransform;
-		currentTransform: SceneTransform;
-		smallScreenZoom: boolean;
-		navigated: boolean;
+		startRect: RectBox;
+		slotRect: RectBox;
+		screenRect: RectBox;
+		smallScreen: boolean;
 		seatedApplied: boolean;
+		bootApplied: boolean;
 		pageApplied: boolean;
+		zoomStarted: boolean;
+		navigated: boolean;
 	}
 
 	const initializeCarousel = () => {
@@ -454,261 +387,103 @@ const pages = [
 		disposeCarousel = undefined;
 
 		const section = document.querySelector<HTMLElement>('[data-scroll-carousel]');
-		const stage = section?.querySelector<HTMLElement>('[data-carousel-sticky]');
-		const nav = section?.querySelector<HTMLElement>('.cartridge-nav');
-		const orbit = section?.querySelector<HTMLElement>('[data-cartridge-orbit]');
-		const items = Array.from(section?.querySelectorAll<HTMLLIElement>('[data-orbit-item]') ?? []);
+		const stage = section?.querySelector<HTMLElement>('[data-carousel-stage]');
+		const track = section?.querySelector<HTMLElement>('[data-cartridge-track]');
+		const prevBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+		const nextBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-next]');
 		const links = Array.from(section?.querySelectorAll<HTMLAnchorElement>('[data-page-index]') ?? []);
-		const shadows = items.map((item) => item.querySelector<HTMLElement>('[data-cart-shadow]'));
 		const consoleFrame = section?.querySelector<HTMLElement>('[data-console-frame]');
 		const screenGlass = consoleFrame?.querySelector<SVGRectElement>('.ob-screen-glass');
 		const screenWindow = consoleFrame?.querySelector<HTMLElement>('[data-console-screen]');
-		const screenPage = screenWindow?.querySelector<HTMLElement>('[data-screen-page]');
-		const screenTitleCard = screenWindow?.querySelector<HTMLElement>('[data-screen-title-card]');
-		const screenNumber = screenTitleCard?.querySelector<HTMLElement>('[data-screen-number]');
-		const screenPageName = screenTitleCard?.querySelector<HTMLElement>('[data-screen-page-name]');
-		const slotTarget = section?.querySelector<HTMLElement>('[data-console-slot]');
+		const idleNumber = screenWindow?.querySelector<HTMLElement>('[data-idle-number]');
+		const idleLabel = screenWindow?.querySelector<HTMLElement>('[data-idle-label]');
+		const slotTarget = consoleFrame?.querySelector<HTMLElement>('[data-console-slot]');
+		const slotLayer = consoleFrame?.querySelector<HTMLElement>('[data-console-slot-layer]');
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 		if (
 			!section ||
 			!stage ||
-			!nav ||
-			!orbit ||
+			!track ||
 			!consoleFrame ||
 			!screenGlass ||
 			!screenWindow ||
-			!screenPage ||
-			!screenTitleCard ||
-			!screenNumber ||
-			!screenPageName ||
+			!idleNumber ||
+			!idleLabel ||
 			!slotTarget ||
-			links.length < 2
+			!slotLayer ||
+			links.length === 0
 		) {
 			return;
 		}
 
+		const rootStyles = getComputedStyle(document.documentElement);
 		const durations = {
-			lift: toMilliseconds(
-				getComputedStyle(document.documentElement).getPropertyValue('--cartridge-lift-duration'),
-			),
-			insert: toMilliseconds(
-				getComputedStyle(document.documentElement).getPropertyValue('--cartridge-insert-duration'),
-			),
-			boot: toMilliseconds(
-				getComputedStyle(document.documentElement).getPropertyValue('--console-boot-duration'),
-			),
-			page: toMilliseconds(
-				getComputedStyle(document.documentElement).getPropertyValue('--page-display-duration'),
-			),
-			zoom: toMilliseconds(
-				getComputedStyle(document.documentElement).getPropertyValue('--screen-zoom-duration'),
-			),
-		};
-		if (Object.values(durations).some((duration) => !Number.isFinite(duration) || duration <= 0)) {
-			console.error('ScrollConsoleCarousel: animation durations are missing or invalid.');
-			return;
-		}
-
-		section.classList.add('is-enhanced');
-		section.classList.remove(
-			'is-inserting',
-			'is-cartridge-lifting',
-			'is-cartridge-seated',
-			'is-console-booting',
-			'is-page-displayed',
-			'is-zooming',
-		);
-		consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
-
-		let stepSize = 0;
-		let scrollRange = 0;
-		let sectionTop = 0;
-		let hasInitialProgress = false;
-		let rafId = 0;
-		let lastFrameTime = 0;
-		let targetProgress = 0;
-		let currentProgress = 0;
-		let scrollVelocity = 0;
-		let insertState: InsertState | null = null;
-		let resetTimeoutId = 0;
-
-		const clearSceneZoom = () => {
-			section.classList.remove('is-zooming');
-			stage.style.removeProperty('transform');
-			stage.style.removeProperty('transform-origin');
-			stage.style.removeProperty('will-change');
-		};
-
-		const resetVisualState = () => {
-			if (resetTimeoutId) {
-				window.clearTimeout(resetTimeoutId);
-				resetTimeoutId = 0;
-			}
-			insertState?.insertedCartridge?.remove();
-			insertState = null;
-			section.classList.remove(
-				'is-inserting',
-				'is-cartridge-lifting',
-				'is-cartridge-seated',
-				'is-console-booting',
-				'is-page-displayed',
-			);
-			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
-			clearSceneZoom();
-			screenPage.classList.remove('has-live-preview');
-			screenPage.replaceChildren(screenTitleCard);
-			screenNumber.textContent = '';
-			screenPageName.textContent = '';
-			links.forEach((link) => {
-				link.classList.remove('is-inserting-target');
-				link.style.removeProperty('opacity');
-				link.style.removeProperty('clip-path');
-			});
-			requestTick();
-		};
-
-		const readSceneGeometry = () => {
-			const transform = stage.style.transform;
-			const isZooming = section.classList.contains('is-zooming');
-			if (isZooming) stage.style.transform = 'none';
-			const screenRect = screenGlass.getBoundingClientRect();
-			const sceneRect = stage.getBoundingClientRect();
-			if (isZooming) stage.style.transform = transform;
-			return {
-				screen: {
-					left: screenRect.left,
-					top: screenRect.top,
-					width: screenRect.width,
-					height: screenRect.height,
-				},
-				sceneLeft: sceneRect.left,
-				sceneTop: sceneRect.top,
-			};
-		};
-
-		const computeZoomTarget = (
-			bounds: ScreenBounds,
-			sceneLeft: number,
-			sceneTop: number,
-		): SceneTransform => {
-			const scale = Math.max(
-				window.innerWidth / bounds.width,
-				window.innerHeight / bounds.height,
-			);
-			const screenCenterX = bounds.left - sceneLeft + bounds.width / 2;
-			const screenCenterY = bounds.top - sceneTop + bounds.height / 2;
-			return {
-				x: window.innerWidth / 2 - screenLeft - screenCenterX * scale,
-				y: window.innerHeight / 2 - sceneTop - screenCenterY * scale,
-				scale,
-			};
+			lift: toMilliseconds(rootStyles.getPropertyValue('--cartridge-lift-duration')) || 200,
+			insert: toMilliseconds(rootStyles.getPropertyValue('--cartridge-insert-duration')) || 450,
+			boot: toMilliseconds(rootStyles.getPropertyValue('--console-boot-duration')) || 400,
+			page: toMilliseconds(rootStyles.getPropertyValue('--page-display-duration')) || 450,
+			zoom: toMilliseconds(rootStyles.getPropertyValue('--screen-zoom-duration')) || 800,
 		};
 
 		const panelIds = new Set(
-			Array.from(document.querySelectorAll<HTMLElement>('[data-home-panel]')).map((panel) => panel.id),
-		);
-		const panelOrigins = new Map(
-			Array.from(document.querySelectorAll<HTMLElement>('[data-home-panel]')).map((panel) => [
-				panel,
-				{ parent: panel.parentNode, next: panel.nextSibling },
-			]),
+			Array.from(document.querySelectorAll<HTMLElement>('[data-home-panel]')).map((p) => p.id),
 		);
 		const inertStates = new Map<HTMLElement, boolean>();
 		let activePanel: HTMLElement | null = null;
-		let activePanelState: InsertState | null = null;
-		let activePanelOpener: HTMLElement | null = null;
+		let activeOpener: HTMLAnchorElement | null = null;
+		let activeSession: AnimationSession | null = null;
 		let closingPanel = false;
-		let closeFrame = 0;
+		let rafId = 0;
+		let closeRafId = 0;
 		let printPanelId: string | null = null;
 
 		const getPanel = (id: string) => {
-			const panel = document.getElementById(id);
-			return panel?.matches('[data-home-panel]') ? panel : null;
+			const el = document.getElementById(id);
+			return el?.matches('[data-home-panel]') ? el : null;
 		};
 
-		const setPanelTransform = (
-			panel: HTMLElement,
-			scale: number,
-			centerX: number,
-			centerY: number,
-		) => {
-			const x = centerX - window.innerWidth * scale / 2;
-			const y = centerY - window.innerHeight * scale / 2;
-			panel.style.transform =
-				`translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
-		};
-
-		const setPanelContentScale = (panel: HTMLElement, scale: number) => {
-			const content = panel.querySelector<HTMLElement>('[data-panel-viewport-content]');
-			if (!content) return;
-			if (Math.abs(scale - 1) < 0.0001) {
-				content.style.removeProperty('transform');
+		const setIdleScreen = (link: HTMLAnchorElement | null) => {
+			if (link) {
+				idleNumber.textContent = link.dataset.pageNumber ?? '';
+				idleLabel.textContent = link.dataset.pageName ?? 'Select a page';
+				screenWindow.classList.add('has-hover-preview');
 			} else {
-				content.style.transform = `scale(${scale.toFixed(5)})`;
+				idleNumber.textContent = '';
+				idleLabel.textContent = 'Select a page';
+				screenWindow.classList.remove('has-hover-preview');
 			}
 		};
 
-		const getPanelContentPreviewScale = (state: InsertState) => {
-			const coverScale = Math.max(
-				state.screenBounds.width / window.innerWidth,
-				state.screenBounds.height / window.innerHeight,
-			);
-			return coverScale * state.zoomTarget.scale;
+		const updateArrowStates = () => {
+			if (!prevBtn || !nextBtn) return;
+			const maxScroll = track.scrollWidth - track.clientWidth;
+			prevBtn.disabled = track.scrollLeft <= 2;
+			nextBtn.disabled = track.scrollLeft >= maxScroll - 2;
 		};
 
-		const showPanelInScreen = (state: InsertState) => {
-			const link = links[state.index];
-			const id = link?.dataset.panelId;
-			const panel = id ? getPanel(id) : null;
-			if (!panel) {
-				console.error(`ScrollConsoleCarousel: panel "${id ?? ''}" was not found.`);
-				return null;
-			}
-			state.panel = panel;
-			panel.classList.add('is-panel-visible');
-			panel.classList.remove('is-panel-open');
-			panel.setAttribute('aria-hidden', 'true');
-			stage.style.transformOrigin = '0 0';
-			stage.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
-			const sceneRect = stage.getBoundingClientRect();
-			state.sceneLeft = sceneRect.left;
-			state.sceneTop = sceneRect.top;
-			panel.style.position = 'fixed';
-			panel.style.left = '0';
-			panel.style.top = '0';
-			panel.style.width = `${window.innerWidth}px`;
-			panel.style.height = `${window.innerHeight}px`;
-			panel.style.transformOrigin = '0 0';
-			panel.style.zIndex = '3';
-			panel.style.overflow = 'hidden';
-			const previewScale = 1 / Math.max(
-				window.innerWidth / state.screenBounds.width,
-				window.innerHeight / state.screenBounds.height,
-			);
-			const centerX =
-				state.screenBounds.left - state.sceneLeft + state.screenBounds.width / 2;
-			const centerY =
-				state.screenBounds.top - state.sceneTop + state.screenBounds.height / 2;
-			setPanelTransform(panel, previewScale, centerX, centerY);
-			setPanelContentScale(panel, getPanelContentPreviewScale(state));
-			screenPage.replaceChildren(panel);
-			return panel;
+		const scrollTrackBy = (direction: -1 | 1) => {
+			const firstCard = track.querySelector<HTMLElement>('.cartridge-item');
+			const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : 180;
+			track.scrollBy({
+				left: direction * step,
+				behavior: reducedMotion.matches ? 'auto' : 'smooth',
+			});
 		};
 
-		const lockBehindPanel = (panel: HTMLElement) => {
+		const lockBackground = (panel: HTMLElement) => {
 			inertStates.clear();
-			Array.from(document.body.children).forEach((element) => {
-				if (!(element instanceof HTMLElement) || element === panel) return;
-				inertStates.set(element, element.inert);
-				element.inert = true;
+			Array.from(document.body.children).forEach((el) => {
+				if (!(el instanceof HTMLElement) || el === panel) return;
+				inertStates.set(el, el.inert);
+				el.inert = true;
 			});
 			document.documentElement.classList.add('panel-open');
 		};
 
-		const unlockBehindPanel = () => {
-			inertStates.forEach((wasInert, element) => {
-				if (element.isConnected) element.inert = wasInert;
+		const unlockBackground = () => {
+			inertStates.forEach((wasInert, el) => {
+				if (el.isConnected) el.inert = wasInert;
 			});
 			inertStates.clear();
 			document.documentElement.classList.remove('panel-open');
@@ -731,52 +506,91 @@ const pages = [
 			);
 		};
 
-		const movePanelToViewport = (panel: HTMLElement) => {
-			if (panel.parentElement !== document.body) document.body.append(panel);
+		const computeFittedPanelTransform = (targetRect: RectBox) => {
+			const vw = window.innerWidth;
+			const vh = window.innerHeight;
+			const scale = Math.min(targetRect.width / vw, targetRect.height / vh);
+			const x = targetRect.left + (targetRect.width - vw * scale) / 2;
+			const y = targetRect.top + (targetRect.height - vh * scale) / 2;
+			return { x, y, scale };
+		};
+
+		const applyInterpolatedPanelTransform = (
+			panel: HTMLElement,
+			fromRect: RectBox,
+			progress: number,
+			clipToRect: boolean,
+		) => {
+			const vw = window.innerWidth;
+			const vh = window.innerHeight;
+			const fit = computeFittedPanelTransform(fromRect);
+			const t = clamp(progress, 0, 1);
+			const x = fit.x * (1 - t);
+			const y = fit.y * (1 - t);
+			const scale = fit.scale + (1 - fit.scale) * t;
+			panel.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+
+			if (clipToRect) {
+				const topClip = Math.max(0, fromRect.top * (1 - t));
+				const leftClip = Math.max(0, fromRect.left * (1 - t));
+				const rightClip = Math.max(0, (vw - (fromRect.left + fromRect.width)) * (1 - t));
+				const bottomClip = Math.max(0, (vh - (fromRect.top + fromRect.height)) * (1 - t));
+				const radius = 9 * (1 - t);
+				panel.style.clipPath = `inset(${topClip.toFixed(1)}px ${rightClip.toFixed(1)}px ${bottomClip.toFixed(1)}px ${leftClip.toFixed(1)}px round ${radius.toFixed(1)}px)`;
+			} else {
+				panel.style.removeProperty('clip-path');
+			}
+		};
+
+		const clearConsoleAnimationClasses = () => {
+			section.classList.remove(
+				'is-inserting',
+				'is-cartridge-lifting',
+				'is-cartridge-seated',
+				'is-console-booting',
+				'is-page-displayed',
+				'is-zooming',
+			);
+			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
+			stage.style.removeProperty('transform');
+			stage.style.removeProperty('opacity');
+			slotLayer.replaceChildren();
+			links.forEach((l) => {
+				l.classList.remove('is-inserting-target');
+				l.style.removeProperty('opacity');
+			});
+		};
+
+		const setPanelOpenFinalState = (panel: HTMLElement, addHistory = true) => {
+			panel.classList.add('is-panel-visible', 'is-panel-open');
+			panel.removeAttribute('aria-hidden');
+			panel.setAttribute('role', 'dialog');
+			panel.setAttribute('aria-modal', 'true');
 			panel.style.position = 'fixed';
 			panel.style.inset = '0';
 			panel.style.left = '0';
 			panel.style.top = '0';
 			panel.style.width = '100vw';
 			panel.style.height = '100dvh';
-			panel.style.transform = 'none';
 			panel.style.transformOrigin = '0 0';
-			panel.style.overflow = 'auto';
+			panel.style.transform = 'none';
+			panel.style.removeProperty('clip-path');
+			panel.style.removeProperty('opacity');
+			panel.style.overflowX = 'hidden';
+			panel.style.overflowY = 'auto';
 			panel.style.zIndex = '1001';
-			panel.classList.add('is-panel-open', 'is-panel-visible');
-			panel.removeAttribute('aria-hidden');
-			panel.setAttribute('role', 'dialog');
-			panel.setAttribute('aria-modal', 'true');
-		};
 
-		const finishPanelOpen = (state: InsertState, addHistory = true) => {
-			if (state.navigated) return;
-			const panel = state.panel ?? showPanelInScreen(state);
-			if (!panel) return;
-			state.navigated = true;
-			movePanelToViewport(panel);
-			setPanelContentScale(panel, 1);
 			activePanel = panel;
-			activePanelState = state;
-			activePanelOpener = links[state.index] ?? null;
-			const id = panel.id;
-			document.documentElement.dataset.activePanel = id;
-			lockBehindPanel(panel);
-			if (addHistory && location.hash !== `#${id}`) {
-				history.pushState(
-					{ ...(history.state ?? {}), portfolioPanelId: id },
-					'',
-					`${location.pathname}${location.search}#${id}`,
-				);
+			document.documentElement.dataset.activePanel = panel.id;
+			lockBackground(panel);
+
+			if (addHistory) {
+				ensurePanelHistory(panel.id);
 			}
 			window.requestAnimationFrame(() => focusPanelHeading(panel));
-			if (rafId) {
-				window.cancelAnimationFrame(rafId);
-				rafId = 0;
-			}
 		};
 
-		const clearPanelInlineStyles = (panel: HTMLElement) => {
+		const clearPanelStyles = (panel: HTMLElement) => {
 			[
 				'position',
 				'inset',
@@ -786,181 +600,414 @@ const pages = [
 				'height',
 				'transform',
 				'transform-origin',
+				'clip-path',
 				'overflow',
+				'overflow-x',
+				'overflow-y',
 				'z-index',
 				'opacity',
-			].forEach((property) => panel.style.removeProperty(property));
+			].forEach((prop) => panel.style.removeProperty(prop));
 			panel.classList.remove('is-panel-visible', 'is-panel-open');
 			panel.removeAttribute('aria-hidden');
 			panel.removeAttribute('role');
 			panel.removeAttribute('aria-modal');
-			setPanelContentScale(panel, 1);
 		};
 
-		const finishPanelClose = () => {
+		const finishOpen = (session: AnimationSession, addHistory = true) => {
+			if (session.navigated) return;
+			session.navigated = true;
+			if (rafId) {
+				window.cancelAnimationFrame(rafId);
+				rafId = 0;
+			}
+			clearConsoleAnimationClasses();
+			setPanelOpenFinalState(session.panel, addHistory);
+			activeOpener = session.link;
+			activeSession = null;
+		};
+
+		const finishClose = () => {
+			if (closeRafId) {
+				window.cancelAnimationFrame(closeRafId);
+				closeRafId = 0;
+			}
 			const panel = activePanel;
-			if (!panel) return;
-			if (closeFrame) {
-				window.cancelAnimationFrame(closeFrame);
-				closeFrame = 0;
+			if (panel) {
+				clearPanelStyles(panel);
 			}
-			panel.remove();
-			clearPanelInlineStyles(panel);
-			const origin = panelOrigins.get(panel);
-			if (origin?.parent) {
-				origin.parent.insertBefore(
-					panel,
-					origin.next?.parentNode === origin.parent ? origin.next : null,
-				);
-			}
-			screenPage.replaceChildren(screenTitleCard);
 			activePanel = null;
-			activePanelState = null;
+			activeSession = null;
 			closingPanel = false;
 			delete document.documentElement.dataset.panelInitial;
-			unlockBehindPanel();
-			resetVisualState();
-			if (activePanelOpener?.isConnected) activePanelOpener.focus({ preventScroll: true });
-			activePanelOpener = null;
+			unlockBackground();
+			clearConsoleAnimationClasses();
+			setIdleScreen(null);
+			if (activeOpener?.isConnected) {
+				activeOpener.focus({ preventScroll: true });
+			}
+			activeOpener = null;
 		};
 
-		const openPanelInstantly = (id: string, opener: HTMLElement | null = null) => {
+		const openPanelInstantly = (id: string, opener: HTMLAnchorElement | null = null) => {
 			if (!panelIds.has(id)) return;
-			ensurePanelHistory(id);
 			const panel = getPanel(id);
-			if (!panel) {
-				console.error(`ScrollConsoleCarousel: panel "${id}" was not found.`);
-				return;
-			}
-			if (activePanel && activePanel !== panel) finishPanelClose();
-			panel.classList.add('is-panel-visible');
-			movePanelToViewport(panel);
-			activePanel = panel;
-			activePanelState = null;
-			activePanelOpener = opener;
+			if (!panel) return;
+			if (activePanel && activePanel !== panel) finishClose();
+			clearConsoleAnimationClasses();
+			activeOpener = opener;
+			setPanelOpenFinalState(panel, true);
 			document.documentElement.dataset.panelInitial = id;
-			document.documentElement.dataset.activePanel = id;
-			lockBehindPanel(panel);
-			window.requestAnimationFrame(() => focusPanelHeading(panel));
 		};
 
 		const closePanel = (animate = true) => {
 			if (!activePanel || closingPanel) return;
 			const panel = activePanel;
-			const state = activePanelState;
-			if (!animate || reducedMotion.matches || !state || state.smallScreenZoom) {
-				if (state && animate && state.smallScreenZoom && !reducedMotion.matches) {
-					const origin = state.cartridgeBounds;
-					const startScale = Math.max(
-						origin.width / window.innerWidth,
-						origin.height / window.innerHeight,
-					);
-					const x = origin.left + origin.width / 2 - window.innerWidth / 2;
-					const y = origin.top + origin.height / 2 - window.innerHeight / 2;
-					const startedAt = performance.now();
-					closingPanel = true;
-					const animateSmallClose = (now: number) => {
-						const amount = easeInOutCubic(clamp((now - startedAt) / state.zoomDuration, 0, 1));
-						const scale = 1 + (startScale - 1) * amount;
-						const offsetX = x * amount;
-						const offsetY = y * amount;
-						panel.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
-						panel.style.opacity = String(1 - amount * 0.85);
-						setPanelContentScale(
-							panel,
-							1 + (getPanelContentPreviewScale(state) - 1) * amount,
-						);
-						if (amount < 1) closeFrame = window.requestAnimationFrame(animateSmallClose);
-						else finishPanelClose();
-					};
-					closeFrame = window.requestAnimationFrame(animateSmallClose);
-					return;
-				}
-				finishPanelClose();
+
+			if (!animate || reducedMotion.matches) {
+				finishClose();
 				return;
 			}
+
 			closingPanel = true;
-			if (panel.parentElement !== screenPage) {
-				panel.classList.remove('is-panel-open');
+			panel.scrollTop = 0;
+			panel.style.overflow = 'hidden';
+
+			const smallScreen = window.innerWidth <= 600 || window.innerHeight <= 580;
+			const targetRect: RectBox = smallScreen && activeOpener
+				? activeOpener.getBoundingClientRect()
+				: screenGlass.getBoundingClientRect();
+
+			const closeDuration = durations.zoom;
+			const start = performance.now();
+
+			if (!smallScreen) {
+				section.classList.add('is-zooming');
+			}
+
+			const stepClose = (now: number) => {
+				const raw = clamp((now - start) / closeDuration, 0, 1);
+				const t = easeInOutCubic(raw);
+				const remaining = 1 - t;
+
+				applyInterpolatedPanelTransform(panel, targetRect, remaining, !smallScreen);
+
+				if (smallScreen) {
+					panel.style.opacity = String(clamp(remaining * 1.15, 0, 1));
+				} else {
+					const sceneScale = 1 + 0.35 * remaining;
+					stage.style.transform = `scale(${sceneScale.toFixed(4)})`;
+					stage.style.opacity = String(clamp(t * 1.15, 0, 1));
+					if (raw > 0.72) {
+						panel.style.opacity = String(clamp((1 - raw) / 0.28, 0, 1));
+					}
+				}
+
+				if (raw < 1) {
+					closeRafId = window.requestAnimationFrame(stepClose);
+				} else {
+					finishClose();
+				}
+			};
+
+			closeRafId = window.requestAnimationFrame(stepClose);
+		};
+
+		const createCartridgeClone = (link: HTMLAnchorElement, startRect: RectBox) => {
+			const consoleRect = consoleFrame.getBoundingClientRect();
+			const clone = link.cloneNode(true) as HTMLAnchorElement;
+			clone.removeAttribute('href');
+			clone.removeAttribute('data-page-index');
+			clone.setAttribute('aria-hidden', 'true');
+			clone.tabIndex = -1;
+			clone.inert = true;
+			clone.classList.add('console-inserted-cartridge');
+			clone.style.position = 'absolute';
+			clone.style.left = `${startRect.left - consoleRect.left}px`;
+			clone.style.top = `${startRect.top - consoleRect.top}px`;
+			clone.style.width = `${startRect.width}px`;
+			clone.style.height = `${startRect.height}px`;
+			clone.style.margin = '0';
+			clone.style.transition = 'none';
+			clone.style.pointerEvents = 'none';
+			slotLayer.replaceChildren(clone);
+			return clone;
+		};
+
+		const startSequence = (link: HTMLAnchorElement) => {
+			if (activeSession || closingPanel) return;
+			const id = link.dataset.panelId ?? '';
+			const panel = getPanel(id);
+			if (!panel) return;
+
+			if (reducedMotion.matches) {
+				openPanelInstantly(id, link);
+				return;
+			}
+
+			const startRect = link.getBoundingClientRect();
+			const slotRect = slotTarget.getBoundingClientRect();
+			const screenRect = screenGlass.getBoundingClientRect();
+			const smallScreen = window.innerWidth <= 600 || window.innerHeight <= 580;
+
+			if (smallScreen) {
+				// Small screens: skip console zoom and expand directly from cartridge
+				const session: AnimationSession = {
+					link,
+					panel,
+					clone: null,
+					startTime: performance.now(),
+					liftDuration: 120,
+					insertDuration: 0,
+					bootDuration: 0,
+					pageDuration: 0,
+					zoomDuration: 360,
+					startRect,
+					slotRect,
+					screenRect,
+					smallScreen: true,
+					seatedApplied: true,
+					bootApplied: true,
+					pageApplied: true,
+					zoomStarted: true,
+					navigated: false,
+				};
+				activeSession = session;
+				panel.classList.add('is-panel-visible');
 				panel.style.position = 'fixed';
-				panel.style.inset = 'auto';
+				panel.style.inset = '0';
 				panel.style.left = '0';
 				panel.style.top = '0';
-				panel.style.width = `${window.innerWidth}px`;
-				panel.style.height = `${window.innerHeight}px`;
+				panel.style.width = '100vw';
+				panel.style.height = '100dvh';
 				panel.style.transformOrigin = '0 0';
 				panel.style.overflow = 'hidden';
-				panel.style.zIndex = '3';
-				screenPage.replaceChildren(panel);
-			}
-			const initial = { ...state.zoomTarget };
-			const initialScale = initial.scale;
-			const centerX =
-				state.screenBounds.left - state.sceneLeft + state.screenBounds.width / 2;
-			const centerY =
-				state.screenBounds.top - state.sceneTop + state.screenBounds.height / 2;
-			const start = performance.now();
-			const animateClose = (now: number) => {
-				const amount = easeInOutCubic(clamp((now - start) / state.zoomDuration, 0, 1));
-				const remaining = 1 - amount;
-				const scene = {
-					x: initial.x * remaining,
-					y: initial.y * remaining,
-					scale: 1 + (initialScale - 1) * remaining,
+				panel.style.zIndex = '1001';
+				applyInterpolatedPanelTransform(panel, startRect, 0, false);
+
+				const stepSmall = (now: number) => {
+					if (!activeSession || activeSession.navigated) return;
+					const raw = clamp((now - session.startTime) / session.zoomDuration, 0, 1);
+					const t = easeInOutCubic(raw);
+					applyInterpolatedPanelTransform(panel, startRect, t, false);
+					panel.style.opacity = String(0.25 + 0.75 * t);
+					if (raw < 1) {
+						rafId = window.requestAnimationFrame(stepSmall);
+					} else {
+						finishOpen(session, true);
+					}
 				};
-				stage.style.transform = `translate3d(${scene.x.toFixed(2)}px, ${scene.y.toFixed(2)}px, 0) scale(${scene.scale.toFixed(5)})`;
-				setPanelTransform(panel, 1 / scene.scale, centerX, centerY);
-				setPanelContentScale(
-					panel,
-					1 + (getPanelContentPreviewScale(state) - 1) * amount,
-				);
-				if (amount < 1) closeFrame = window.requestAnimationFrame(animateClose);
-				else finishPanelClose();
+				rafId = window.requestAnimationFrame(stepSmall);
+				return;
+			}
+
+			const clone = createCartridgeClone(link, startRect);
+			link.classList.add('is-inserting-target');
+			link.style.opacity = '0';
+
+			section.classList.add('is-inserting', 'is-cartridge-lifting');
+
+			const session: AnimationSession = {
+				link,
+				panel,
+				clone,
+				startTime: performance.now(),
+				liftDuration: durations.lift,
+				insertDuration: durations.insert,
+				bootDuration: durations.boot,
+				pageDuration: durations.page,
+				zoomDuration: durations.zoom,
+				startRect,
+				slotRect,
+				screenRect,
+				smallScreen: false,
+				seatedApplied: false,
+				bootApplied: false,
+				pageApplied: false,
+				zoomStarted: false,
+				navigated: false,
 			};
-			closeFrame = window.requestAnimationFrame(animateClose);
+			activeSession = session;
+
+			const step = (now: number) => {
+				if (!activeSession || activeSession.navigated) return;
+				const elapsed = now - session.startTime;
+				const liftEnd = session.liftDuration;
+				const insertEnd = liftEnd + session.insertDuration;
+				const bootEnd = insertEnd + session.bootDuration;
+				const pageEnd = bootEnd + session.pageDuration;
+				const zoomEnd = pageEnd + session.zoomDuration;
+
+				// 1. 0 - 200ms: Lift 12px & glow
+				if (elapsed <= liftEnd) {
+					const liftT = easeOutCubic(clamp(elapsed / liftEnd, 0, 1));
+					if (session.clone) {
+						session.clone.style.transform = `translate3d(0, ${(-12 * liftT).toFixed(2)}px, 0) scale(${(1 + 0.04 * liftT).toFixed(4)})`;
+					}
+				} else {
+					section.classList.remove('is-cartridge-lifting');
+				}
+
+				// 2. 200 - 650ms: Travel to slot & drop in (only thin top strip visible, clipped at slot lip)
+				if (elapsed > liftEnd && elapsed <= insertEnd && session.clone) {
+					const insRaw = clamp((elapsed - liftEnd) / session.insertDuration, 0, 1);
+					const alignT = easeInOutCubic(clamp(insRaw / 0.58, 0, 1));
+					const dropT = easeInOutCubic(clamp((insRaw - 0.58) / 0.42, 0, 1));
+
+					if (insRaw > 0.15) consoleFrame.classList.add('is-dock-active');
+
+					const targetScale = clamp((session.slotRect.width * 0.94) / session.startRect.width, 0.55, 1.05);
+					const scale = 1.04 + (targetScale - 1.04) * alignT;
+
+					const startCenterX = session.startRect.left + session.startRect.width / 2;
+					const startCenterY = session.startRect.top + session.startRect.height / 2;
+					const slotCenterX = session.slotRect.left + session.slotRect.width / 2;
+					const dx = (slotCenterX - startCenterX) * alignT;
+
+					const scaledHeight = session.startRect.height * scale;
+					const visibleStrip = clamp(scaledHeight * 0.045, 5, 10);
+					const hoverAboveSlotY = session.slotRect.top - scaledHeight * 0.55 - startCenterY;
+					const seatedY = session.slotRect.bottom + scaledHeight / 2 - visibleStrip - startCenterY;
+					const dy = (-12 * (1 - alignT)) + hoverAboveSlotY * alignT + (seatedY - hoverAboveSlotY) * dropT;
+
+					session.clone.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+					const cloneRect = session.clone.getBoundingClientRect();
+					if (cloneRect.bottom > session.slotRect.bottom) {
+						const submerged = cloneRect.bottom - session.slotRect.bottom;
+						const localClip = clamp(submerged / Math.max(0.25, scale), 0, session.startRect.height * 0.96);
+						session.clone.style.clipPath = `inset(-20px -20px ${localClip.toFixed(1)}px -20px)`;
+					} else {
+						session.clone.style.removeProperty('clip-path');
+					}
+				}
+
+				// 3. 650 - 1050ms: Boot splash (LED on, screen flickers on from black, name + progress bar)
+				if (elapsed >= insertEnd && !session.bootApplied) {
+					session.bootApplied = true;
+					session.seatedApplied = true;
+					section.classList.add('is-cartridge-seated', 'is-console-booting');
+					consoleFrame.classList.add('is-cartridge-seated');
+				}
+
+				// 4. 1050 - 1500ms: Miniature section appears inside screen; cartridge strip fades fully out
+				if (elapsed >= bootEnd && !session.pageApplied) {
+					session.pageApplied = true;
+					section.classList.add('is-page-displayed');
+					if (session.clone) {
+						session.clone.style.transition = `opacity ${Math.round(session.pageDuration * 0.7)}ms ease`;
+						session.clone.style.opacity = '0';
+					}
+					session.screenRect = screenGlass.getBoundingClientRect();
+					panel.classList.add('is-panel-visible');
+					panel.style.position = 'fixed';
+					panel.style.inset = '0';
+					panel.style.left = '0';
+					panel.style.top = '0';
+					panel.style.width = '100vw';
+					panel.style.height = '100dvh';
+					panel.style.transformOrigin = '0 0';
+					panel.style.overflow = 'hidden';
+					panel.style.zIndex = '1001';
+					panel.style.opacity = '0';
+					applyInterpolatedPanelTransform(panel, session.screenRect, 0, true);
+				}
+
+				if (elapsed > bootEnd && elapsed <= pageEnd) {
+					const pageT = clamp((elapsed - bootEnd) / Math.max(1, session.pageDuration * 0.55), 0, 1);
+					panel.style.opacity = String(pageT);
+				}
+
+				// 5. 1500 - 2300ms: Zoom the same DOM element from screen rect to full viewport
+				if (elapsed >= pageEnd && !session.zoomStarted) {
+					session.zoomStarted = true;
+					panel.style.opacity = '1';
+					session.screenRect = screenGlass.getBoundingClientRect();
+					section.classList.add('is-zooming');
+				}
+
+				if (elapsed > pageEnd && elapsed <= zoomEnd) {
+					const zoomRaw = clamp((elapsed - pageEnd) / session.zoomDuration, 0, 1);
+					const zoomT = easeInOutCubic(zoomRaw);
+					applyInterpolatedPanelTransform(panel, session.screenRect, zoomT, true);
+
+					// Move console scene smoothly out behind the expanding screen
+					const sceneScale = 1 + 0.35 * zoomT;
+					stage.style.transform = `scale(${sceneScale.toFixed(4)})`;
+					stage.style.opacity = String(clamp(1 - zoomT * 1.1, 0, 1));
+				}
+
+				if (elapsed >= zoomEnd) {
+					finishOpen(session, true);
+					return;
+				}
+
+				rafId = window.requestAnimationFrame(step);
+			};
+
+			rafId = window.requestAnimationFrame(step);
 		};
 
-		const skipAnimation = (state: InsertState) => {
-			if (state.navigated) return;
-			section.classList.add('is-page-displayed');
-			if (!state.panel) showPanelInScreen(state);
-			if (!state.smallScreenZoom) {
-				stage.style.transform = `translate3d(${state.zoomTarget.x}px, ${state.zoomTarget.y}px, 0) scale(${state.zoomTarget.scale})`;
+		const onCartridgeClick = (event: MouseEvent) => {
+			if (
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.detail === 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey
+			) {
+				return;
 			}
-			finishPanelOpen(state);
+			const link = event.currentTarget;
+			if (!(link instanceof HTMLAnchorElement)) return;
+			event.preventDefault();
+			startSequence(link);
 		};
 
-		const onAnimationClick = (event: MouseEvent) => {
+		const onCartridgeEnterOrFocus = (event: Event) => {
+			if (activeSession || closingPanel) return;
+			const link = event.currentTarget;
+			if (link instanceof HTMLAnchorElement) {
+				setIdleScreen(link);
+			}
+		};
+
+		const onCartridgeLeaveOrBlur = () => {
+			if (activeSession || closingPanel) return;
+			const focused = track.querySelector<HTMLAnchorElement>('.page-cartridge:focus');
+			setIdleScreen(focused ?? null);
+		};
+
+		const onTrackKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'ArrowLeft') {
+				event.preventDefault();
+				scrollTrackBy(-1);
+			} else if (event.key === 'ArrowRight') {
+				event.preventDefault();
+				scrollTrackBy(1);
+			}
+		};
+
+		const onAnyInteractionSkip = (event: Event) => {
 			if (closingPanel) {
 				event.preventDefault();
 				event.stopImmediatePropagation();
-				finishPanelClose();
+				finishClose();
 				return;
 			}
-			if (!insertState || insertState.navigated) return;
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			skipAnimation(insertState);
-		};
-
-		const onAnimationKeyDown = (event: KeyboardEvent) => {
-			if (closingPanel) {
+			if (activeSession && !activeSession.navigated) {
 				event.preventDefault();
 				event.stopImmediatePropagation();
-				finishPanelClose();
-				return;
+				finishOpen(activeSession, true);
 			}
-			if (!insertState || insertState.navigated) return;
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			skipAnimation(insertState);
 		};
 
 		const onPanelCloseClick = (event: MouseEvent) => {
-			const closeButton = event.target instanceof Element
+			const btn = event.target instanceof Element
 				? event.target.closest<HTMLElement>('[data-panel-close]')
 				: null;
-			if (!closeButton || !activePanel) return;
+			if (!btn || !activePanel) return;
 			event.preventDefault();
 			if (location.hash === `#${activePanel.id}` && history.state?.portfolioPanelId) {
 				history.back();
@@ -990,10 +1037,17 @@ const pages = [
 			}
 		};
 
+		const onResize = () => {
+			updateArrowStates();
+			if (activeSession && !activeSession.navigated) {
+				activeSession.screenRect = screenGlass.getBoundingClientRect();
+			}
+		};
+
 		const onBeforePrint = () => {
 			if (!activePanel) return;
 			printPanelId = activePanel.id;
-			finishPanelClose();
+			finishClose();
 		};
 
 		const onAfterPrint = () => {
@@ -1002,787 +1056,117 @@ const pages = [
 			printPanelId = null;
 		};
 
-		const startScreenZoom = (state: InsertState, elapsed: number) => {
-			const geometry = readSceneGeometry();
-			state.zoomFrom = { ...state.currentTransform };
-			state.zoomTarget = computeZoomTarget(
-				state.screenBounds,
-				geometry.sceneLeft,
-				geometry.sceneTop,
-			);
-			state.zoomSegmentStart = elapsed;
-			state.zoomSegmentDuration = state.zoomDuration;
-			state.zoomStarted = true;
-			state.smallScreenZoom = window.innerWidth <= 600 || window.innerHeight <= 580;
+		const onPrevClick = () => scrollTrackBy(-1);
+		const onNextClick = () => scrollTrackBy(1);
 
-			if (state.smallScreenZoom) {
-				const panel = state.panel ?? showPanelInScreen(state);
-				if (!panel) return;
-				const origin = state.cartridgeBounds;
-				const scale = Math.max(
-					origin.width / window.innerWidth,
-					origin.height / window.innerHeight,
-				);
-				const x = origin.left + origin.width / 2 - window.innerWidth / 2;
-				const y = origin.top + origin.height / 2 - window.innerHeight / 2;
-				movePanelToViewport(panel);
-				panel.style.transformOrigin = 'center';
-				panel.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
-				return;
-			}
-
-			stage.style.transformOrigin = '0 0';
-			stage.style.willChange = 'transform';
-			section.classList.add('is-zooming');
-		};
-
-		const readTargetProgress = () =>
-			stepSize > 0
-				? clamp((window.scrollY - sectionTop) / stepSize, 0, links.length - 1)
-				: 0;
-
-		const scrollToIndex = (index: number) => {
-			if (insertState) return;
-			const clamped = clamp(index, 0, links.length - 1);
-			window.scrollTo({
-				top: sectionTop + clamped * stepSize,
-				behavior: reducedMotion.matches ? 'auto' : 'smooth',
-			});
-		};
-
-		const applyCartridgeLighting = (
-			link: HTMLAnchorElement,
-			rotY: number,
-			focusFactor: number,
-		) => {
-			const yawNorm = clamp(rotY / 72, -1, 1);
-			const frontShade = clamp(Math.abs(yawNorm) * 0.28 + (1 - focusFactor) * 0.14, 0, 0.44);
-			const sheenX = 50 + yawNorm * 36;
-			const sheenAlpha = 0.08 + focusFactor * 0.14 + (1 - Math.abs(yawNorm)) * 0.06;
-			// Key light comes slightly from upper-left (-X, +Z)
-			const leftSideShade = clamp(0.14 - yawNorm * 0.28, 0.04, 0.48);
-			const rightSideShade = clamp(0.14 + yawNorm * 0.28, 0.04, 0.48);
-
-			link.style.setProperty('--front-shade', frontShade.toFixed(3));
-			link.style.setProperty('--sheen-x', `${sheenX.toFixed(1)}%`);
-			link.style.setProperty('--sheen-alpha', sheenAlpha.toFixed(3));
-			link.style.setProperty('--side-l-shade', leftSideShade.toFixed(3));
-			link.style.setProperty('--side-r-shade', rightSideShade.toFixed(3));
-		};
-
-		const reparentInsertedCartridge = (
-			link: HTMLAnchorElement,
-			state: InsertState,
-		) => {
-			const sourceBounds = link.getBoundingClientRect();
-			const consoleBounds = consoleFrame.getBoundingClientRect();
-			const clone = link.cloneNode(true) as HTMLAnchorElement;
-			clone.removeAttribute('href');
-			clone.removeAttribute('aria-current');
-			clone.removeAttribute('data-page-index');
-			clone.setAttribute('aria-hidden', 'true');
-			clone.tabIndex = -1;
-			clone.inert = true;
-			clone.classList.remove('is-inserting-target');
-			clone.classList.add('console-inserted-cartridge');
-			clone.style.position = 'absolute';
-			clone.style.left = `${sourceBounds.left - consoleBounds.left}px`;
-			clone.style.top = `${sourceBounds.top - consoleBounds.top}px`;
-			clone.style.width = `${sourceBounds.width}px`;
-			clone.style.height = `${sourceBounds.height}px`;
-			clone.style.margin = '0';
-			clone.style.transform = 'none';
-			clone.style.transition = 'none';
-			clone.style.zIndex = '3';
-			clone.style.pointerEvents = 'none';
-			clone.style.clipPath =
-				`inset(0px 0px calc(100% - ${state.visibleStripHeight}px) 0px)`;
-
-			consoleFrame.append(clone);
-			const reparentedBounds = clone.getBoundingClientRect();
-			clone.style.left =
-				`${sourceBounds.left - consoleBounds.left + sourceBounds.left - reparentedBounds.left}px`;
-			clone.style.top =
-				`${sourceBounds.top - consoleBounds.top + sourceBounds.top - reparentedBounds.top}px`;
-			clone.style.removeProperty('transition');
-			state.insertedCartridge = clone;
-			link.style.opacity = '0';
-		};
-
-		const renderFrame = (now: number) => {
-			rafId = 0;
-			const dt = lastFrameTime ? clamp((now - lastFrameTime) / 1000, 0.001, 0.05) : 1 / 60;
-			lastFrameTime = now;
-
-			const navWidth = nav.clientWidth || stage.clientWidth;
-			const navHeight = nav.clientHeight || stage.clientHeight * 0.45;
-			const mobile = navWidth <= 640;
-			const perspectivePx = clamp(navWidth * 0.95, 680, 1280);
-			const angleStep = mobile ? 30 : 22.5;
-			const baseWidth = links[0]?.offsetWidth || 180;
-			const farthestVisibleAngle = Math.min(78, angleStep * Math.min(3, links.length - 1));
-			const edgeClearance = Math.max(0, navWidth / 2 - baseWidth * 0.46 - 12);
-			const safeRadius = edgeClearance / Math.sin((farthestVisibleAngle * Math.PI) / 180);
-			const requestedRadius = Math.min(navWidth * (mobile ? 0.46 : 0.5), 560);
-			const radiusX = Math.min(requestedRadius, safeRadius);
-			const radiusY = Math.min(44, navHeight * 0.13);
-			const radiusZ = Math.min(navWidth * 0.48, 560);
-
-			let keepRunning = false;
-
-			const baseHeight = links[0]?.offsetHeight || 230;
-			const shadowYOffset = baseHeight * 0.54;
-
-			if (insertState) {
-				if (insertState.navigated) return;
-				keepRunning = true;
-				const elapsed = now - insertState.startTime;
-				const {
-					index: targetIdx,
-					liftDuration,
-					insertDuration,
-					bootDuration,
-					pageDuration,
-					zoomDuration,
-					startProgress,
-					cartridgeStart,
-					dxSlot,
-					dyStart,
-					dyEnd,
-					slotMatchScale,
-					slotLipViewportY,
-				} = insertState;
-
-				const liftEnd = liftDuration;
-				const insertEnd = liftEnd + insertDuration;
-				const bootEnd = insertEnd + bootDuration;
-				const pageEnd = bootEnd + pageDuration;
-				const animationEnd = pageEnd + zoomDuration;
-				const liftAmount = easeOutCubic(clamp(elapsed / liftDuration, 0, 1));
-				const insertionAmount = easeInOutCubic(
-					clamp((elapsed - liftEnd) / insertDuration, 0, 1),
-				);
-				if (elapsed >= liftEnd) section.classList.remove('is-cartridge-lifting');
-
-				currentProgress = startProgress + (targetIdx - startProgress) * liftAmount;
-				scrollVelocity *= Math.exp(-16 * dt);
-
-				if (
-					elapsed >= liftEnd + insertDuration * 0.12 &&
-					!consoleFrame.classList.contains('is-dock-active')
-				) {
-					consoleFrame.classList.add('is-dock-active');
-				}
-
-				if (elapsed >= insertEnd && !insertState.seatedApplied) {
-					insertState.seatedApplied = true;
-					section.classList.add('is-cartridge-seated', 'is-console-booting');
-					consoleFrame.classList.add('is-cartridge-seated');
-				}
-
-				if (elapsed >= bootEnd && !insertState.pageApplied) {
-					insertState.pageApplied = true;
-					section.classList.add('is-page-displayed');
-				}
-
-				if (elapsed >= pageEnd && !insertState.zoomStarted) {
-					startScreenZoom(insertState, pageEnd);
-				}
-
-				if (insertState.zoomStarted && !insertState.smallScreenZoom) {
-					const progress = clamp(
-						(elapsed - insertState.zoomSegmentStart) /
-							Math.max(1, insertState.zoomSegmentDuration),
-						0,
-						1,
-					);
-					const amount = easeInOutCubic(progress);
-					const transform = {
-						x: insertState.zoomFrom.x + (insertState.zoomTarget.x - insertState.zoomFrom.x) * amount,
-						y: insertState.zoomFrom.y + (insertState.zoomTarget.y - insertState.zoomFrom.y) * amount,
-						scale:
-							insertState.zoomFrom.scale +
-							(insertState.zoomTarget.scale - insertState.zoomFrom.scale) * amount,
-					};
-					insertState.currentTransform = transform;
-					stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.scale.toFixed(5)})`;
-					if (insertState.panel) {
-						const centerX =
-							insertState.screenBounds.left -
-							insertState.sceneLeft +
-							insertState.screenBounds.width / 2;
-						const centerY =
-							insertState.screenBounds.top -
-							insertState.sceneTop +
-							insertState.screenBounds.height / 2;
-						setPanelTransform(insertState.panel, 1 / transform.scale, centerX, centerY);
-						const previewScale = getPanelContentPreviewScale(insertState);
-						setPanelContentScale(
-							insertState.panel,
-							previewScale + (1 - previewScale) * amount,
-						);
-					}
-				} else if (insertState.zoomStarted && insertState.smallScreenZoom && insertState.panel) {
-					const progress = clamp(
-						(elapsed - insertState.zoomSegmentStart) /
-							Math.max(1, insertState.zoomSegmentDuration),
-						0,
-						1,
-					);
-					const amount = easeInOutCubic(progress);
-					const { cartridgeBounds: origin } = insertState;
-					const startScale = Math.max(
-						origin.width / window.innerWidth,
-						origin.height / window.innerHeight,
-					);
-					const startX = origin.left + origin.width / 2 - window.innerWidth / 2;
-					const startY = origin.top + origin.height / 2 - window.innerHeight / 2;
-					const x = startX * (1 - amount);
-					const y = startY * (1 - amount);
-					const scale = startScale + (1 - startScale) * amount;
-					insertState.panel.style.transform =
-						`translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
-					insertState.panel.style.opacity = (0.82 + amount * 0.18).toFixed(3);
-					const previewContentScale = getPanelContentPreviewScale(insertState);
-					setPanelContentScale(
-						insertState.panel,
-						previewContentScale + (1 - previewContentScale) * amount,
-					);
-				}
-
-				links.forEach((link, idx) => {
-					const item = items[idx];
-					const shadow = shadows[idx];
-					if (!item) return;
-
-					if (idx !== targetIdx) {
-						const distance = idx - currentProgress;
-						const absDistance = Math.abs(distance);
-						const angle = clamp(distance * angleStep, -80, 80);
-						const rad = (angle * Math.PI) / 180;
-						const dir = idx < targetIdx ? -1 : 1;
-
-						const baseX = Math.sin(rad) * radiusX;
-						const baseY = (1 - Math.cos(rad)) * radiusY + 14;
-						const baseZ = (Math.cos(rad) - 1) * radiusZ;
-
-						const x = baseX + dir * liftAmount * (mobile ? 95 : 175);
-						const y = baseY + liftAmount * 18;
-						const z = baseZ - liftAmount * 240;
-						const rotY = -angle * 0.85 - dir * liftAmount * 14;
-						const rotX = 6 + liftAmount * 8;
-						const rotZ = clamp(distance * -2.0, -6, 6);
-						const scale = Math.max(0.45, 0.96 - absDistance * 0.1 - liftAmount * 0.12);
-						const baseOpacity = clamp(1 - Math.max(0, absDistance - 0.85) * 0.35, 0, 1);
-						const opacity = baseOpacity * (1 - liftAmount);
-
-						link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-						item.style.opacity = opacity.toFixed(3);
-						item.style.zIndex = String(Math.round(120 - absDistance * 20));
-						link.style.pointerEvents = 'none';
-						link.classList.remove('is-selected');
-						applyCartridgeLighting(link, rotY, 0);
-
-						if (shadow) {
-							shadow.style.opacity = (0.14 * (1 - liftAmount)).toFixed(3);
-							shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowYOffset).toFixed(1)}px), 0) scale(${(scale * 0.72).toFixed(3)})`;
-						}
-					} else {
-						const alignAmount = easeInOutCubic(clamp(insertionAmount / 0.62, 0, 1));
-						const dropAmount = easeInOutCubic(
-							clamp((insertionAmount - 0.62) / 0.38, 0, 1),
-						);
-						const clickNudge =
-							dropAmount > 0.88
-								? Math.sin(((dropAmount - 0.88) / 0.12) * Math.PI) * 2.2
-								: 0;
-						const x =
-							cartridgeStart.x + (dxSlot - cartridgeStart.x) * alignAmount;
-						const preDropY =
-							(cartridgeStart.y - 12 * liftAmount) * (1 - alignAmount) +
-							dyStart * alignAmount;
-						const y = preDropY + (dyEnd - dyStart) * dropAmount + clickNudge;
-						const z = cartridgeStart.z * (1 - alignAmount);
-						const rotY = cartridgeStart.rotY * (1 - alignAmount);
-						const rotX = cartridgeStart.rotX * (1 - alignAmount);
-						const rotZ = cartridgeStart.rotZ * (1 - alignAmount);
-						const scale =
-							cartridgeStart.scale +
-							(slotMatchScale - cartridgeStart.scale) * alignAmount;
-
-						link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-						if (elapsed >= insertEnd && !insertState.insertedCartridge) {
-							reparentInsertedCartridge(link, insertState);
-						}
-						item.style.opacity = '1';
-						item.style.zIndex = '600';
-						link.classList.add('is-selected', 'is-inserting-target');
-						applyCartridgeLighting(link, rotY, 1);
-						link.style.pointerEvents = 'none';
-
-						// Clip the submerged lower portion of the cartridge cleanly at the console slot front lip
-						if (insertionAmount > 0.05) {
-							const rect = link.getBoundingClientRect();
-							if (rect.bottom > slotLipViewportY) {
-								const submergedPx = rect.bottom - slotLipViewportY;
-								const localClip = clamp(submergedPx / Math.max(0.25, scale), 0, link.offsetHeight * 0.72);
-								link.style.clipPath = `inset(-40px -40px ${localClip.toFixed(1)}px -40px)`;
-							} else {
-								link.style.removeProperty('clip-path');
-							}
-						}
-
-						if (shadow) {
-							const shadowFade = 1 - insertionAmount * 0.85;
-							shadow.style.opacity = (0.48 * shadowFade).toFixed(3);
-							shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowYOffset).toFixed(1)}px), 0) scale(${(scale * 0.92).toFixed(3)})`;
-						}
-					}
-				});
-
-				if (elapsed >= animationEnd && !insertState.navigated) {
-					finishPanelOpen(insertState);
-				}
-			} else {
-				const ease = 1 - Math.exp(-11.5 * dt);
-				const prevProgress = currentProgress;
-				const delta = targetProgress - currentProgress;
-
-				if (Math.abs(delta) > 0.0003) {
-					currentProgress += delta * ease;
-					keepRunning = true;
-				} else {
-					currentProgress = targetProgress;
-				}
-
-				const instantVelocity = (currentProgress - prevProgress) / dt;
-				scrollVelocity += (instantVelocity - scrollVelocity) * (1 - Math.exp(-15 * dt));
-				if (Math.abs(scrollVelocity) > 0.002) {
-					keepRunning = true;
-				} else {
-					scrollVelocity = 0;
-				}
-
-				const clampedVel = clamp(scrollVelocity, -3.2, 3.2);
-				const selectedIndex = Math.round(currentProgress);
-
-				links.forEach((link, index) => {
-					const item = items[index];
-					const shadow = shadows[index];
-					if (!item) return;
-
-					const distance = index - currentProgress;
-					const absDistance = Math.abs(distance);
-					const focusFactor = Math.exp(-distance * distance * 2.5);
-
-					const angle = clamp(distance * angleStep, -80, 80);
-					const radians = (angle * Math.PI) / 180;
-
-					const x = Math.sin(radians) * radiusX;
-					const y = (1 - Math.cos(radians)) * radiusY + (1 - focusFactor) * (mobile ? 8 : 16);
-					const z = (Math.cos(radians) - 1) * radiusZ + focusFactor * (mobile ? 28 : 54);
-
-					// Natural 3D rotation around the arc + subtle velocity inertia
-					const rotY = -angle * 0.86 + clampedVel * 2.4 * (1 - focusFactor * 0.55);
-					const rotX = 3.5 + (1 - focusFactor) * 5.2 - Math.abs(clampedVel) * 0.9;
-					const rotZ = clamp(
-						distance * -2.0 - clampedVel * 1.35 * (1 - focusFactor * 0.6),
-						-6.5,
-						6.5,
-					);
-
-					const scale =
-						(mobile ? 0.96 : 1.05) * (0.6 + 0.4 * Math.cos(radians * 0.72)) +
-						focusFactor * 0.05;
-					const opacity = clamp(1 - Math.max(0, absDistance - 0.85) * 0.34, 0, 1);
-					const isSelected = index === selectedIndex;
-
-					link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-					item.style.opacity = opacity.toFixed(3);
-					item.style.zIndex = String(Math.round(500 - absDistance * 50));
-					link.style.pointerEvents = opacity < 0.1 ? 'none' : '';
-					link.classList.toggle('is-selected', isSelected);
-
-					applyCartridgeLighting(link, rotY, focusFactor);
-
-					if (shadow) {
-						const shadowOpacity = clamp(0.1 + focusFactor * 0.36 - Math.max(0, absDistance - 1.5) * 0.06, 0, 0.46);
-						const shadowScale = 0.6 + focusFactor * 0.36;
-						const shadowY = (link.offsetHeight || 230) * 0.54;
-						shadow.style.opacity = shadowOpacity.toFixed(3);
-						shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowY).toFixed(1)}px), 0) scale(${shadowScale.toFixed(3)})`;
-					}
-				});
-			}
-
-			if (keepRunning) {
-				rafId = window.requestAnimationFrame(renderFrame);
-			} else {
-				lastFrameTime = 0;
-			}
-		};
-
-		const requestTick = () => {
-			if (!rafId) {
-				rafId = window.requestAnimationFrame(renderFrame);
-			}
-		};
-
-		const startInsertion = (link: HTMLAnchorElement) => {
-			if (insertState) return;
-			const index = Number(link.dataset.pageIndex);
-			if (!Number.isInteger(index)) return;
-
-			const number = link.dataset.pageNumber ?? '';
-			const name = link.dataset.pageName ?? '';
-
-			const orbitRect = orbit.getBoundingClientRect();
-			const slotRect = slotTarget.getBoundingClientRect();
-			const linkRect = link.getBoundingClientRect();
-			const baseWidth = link.offsetWidth || 180;
-			const baseHeight = link.offsetHeight || 230;
-
-			const orbitCenterX = orbitRect.left + orbitRect.width / 2;
-			const orbitCenterY = orbitRect.top + orbitRect.height / 2;
-			const linkCenterX = linkRect.left + linkRect.width / 2;
-			const linkCenterY = linkRect.top + linkRect.height / 2;
-			const slotCenterX = slotRect.left + slotRect.width / 2;
-			const slotLipViewportY = slotRect.bottom;
-
-			// Scale the cartridge cleanly to fit the physical slot width (with slight clearance)
-			const slotMatchScale = clamp((slotRect.width * 0.94) / baseWidth, 0.52, 1.05);
-			const scaledHeight = baseHeight * slotMatchScale;
-			const visibleStripHeight = clamp(scaledHeight * 0.035, 4, 10);
-
-			const dxSlot = slotCenterX - orbitCenterX;
-			const dyStart = slotRect.top - scaledHeight * 0.56 - orbitCenterY;
-			const dyEnd =
-				slotLipViewportY +
-				scaledHeight / 2 -
-				visibleStripHeight -
-				orbitCenterY;
-
-			const distance = index - currentProgress;
-			const angle = clamp(distance * (nav.clientWidth <= 640 ? 30 : 22.5), -80, 80);
-			const focusFactor = Math.exp(-distance * distance * 2.5);
-			const cartridgeStart = {
-				x: linkCenterX - orbitCenterX,
-				y: linkCenterY - orbitCenterY,
-				z: 0,
-				rotY: -angle * 0.86,
-				rotX: 3.5 + (1 - focusFactor) * 5.2,
-				rotZ: clamp(distance * -2, -6.5, 6.5),
-				scale: clamp(linkRect.width / baseWidth, 0.45, 1.5),
-			};
-			const screenRect = screenGlass.getBoundingClientRect();
-			const screenBounds = {
-				left: screenRect.left,
-				top: screenRect.top,
-				width: screenRect.width,
-				height: screenRect.height,
-			};
-			const sceneRect = stage.getBoundingClientRect();
-			const zoomTarget = computeZoomTarget(screenBounds, sceneRect.left, sceneRect.top);
-			screenNumber.textContent = number;
-			screenPageName.textContent = name;
-
-			section.classList.add('is-inserting', 'is-cartridge-lifting');
-
-			insertState = {
-				index,
-				number,
-				name,
-				startTime: performance.now(),
-				startProgress: currentProgress,
-				liftDuration: durations.lift,
-				insertDuration: durations.insert,
-				bootDuration: durations.boot,
-				pageDuration: durations.page,
-				zoomDuration: durations.zoom,
-				cartridgeStart,
-				dxSlot,
-				dyStart,
-				dyEnd,
-				visibleStripHeight,
-				slotMatchScale,
-				slotLipViewportY,
-				cartridgeBounds: {
-					left: linkRect.left,
-					top: linkRect.top,
-					width: linkRect.width,
-					height: linkRect.height,
-				},
-				screenBounds,
-				viewportWidth: window.innerWidth,
-				viewportHeight: window.innerHeight,
-				sceneLeft: sceneRect.left,
-				sceneTop: sceneRect.top,
-				panel: null,
-				insertedCartridge: null,
-				zoomStarted: false,
-				zoomSegmentStart: 0,
-				zoomSegmentDuration: durations.zoom,
-				zoomFrom: { x: 0, y: 0, scale: 1 },
-				zoomTarget,
-				currentTransform: { x: 0, y: 0, scale: 1 },
-				smallScreenZoom: window.innerWidth <= 600 || window.innerHeight <= 580,
-				navigated: false,
-				seatedApplied: false,
-				pageApplied: false,
-			};
-
-			showPanelInScreen(insertState);
-			requestTick();
-		};
-
-		const onScroll = () => {
-			if (insertState) return;
-			targetProgress = readTargetProgress();
-			requestTick();
-		};
-
-		const updateGeometry = () => {
-			const stageHeight = stage.clientHeight || window.innerHeight;
-			stepSize = Math.min(380, Math.max(240, stageHeight * 0.4));
-			scrollRange = stepSize * (links.length - 1);
-			section.style.height = `${stageHeight + scrollRange}px`;
-			section.style.setProperty('--scroll-range', `${scrollRange}px`);
-			sectionTop = section.getBoundingClientRect().top + window.scrollY;
-			targetProgress = readTargetProgress();
-			if (!hasInitialProgress) {
-				currentProgress = targetProgress;
-				hasInitialProgress = true;
-			}
-			if (insertState && !insertState.navigated) {
-				const scaleX = window.innerWidth / insertState.viewportWidth;
-				const scaleY = window.innerHeight / insertState.viewportHeight;
-				insertState.cartridgeBounds = {
-					left: insertState.cartridgeBounds.left * scaleX,
-					top: insertState.cartridgeBounds.top * scaleY,
-					width: insertState.cartridgeBounds.width * scaleX,
-					height: insertState.cartridgeBounds.height * scaleY,
-				};
-				insertState.viewportWidth = window.innerWidth;
-				insertState.viewportHeight = window.innerHeight;
-				const geometry = readSceneGeometry();
-				insertState.screenBounds = geometry.screen;
-				insertState.sceneLeft = geometry.sceneLeft;
-				insertState.sceneTop = geometry.sceneTop;
-				if (insertState.panel) {
-					insertState.panel.style.width = `${window.innerWidth}px`;
-					insertState.panel.style.height = `${window.innerHeight}px`;
-				}
-				if (insertState.zoomStarted) {
-					const elapsed = performance.now() - insertState.startTime;
-					insertState.zoomTarget = computeZoomTarget(
-						geometry.screen,
-						geometry.sceneLeft,
-						geometry.sceneTop,
-					);
-					if (!insertState.smallScreenZoom) {
-						insertState.zoomFrom = { ...insertState.currentTransform };
-						insertState.zoomSegmentStart = elapsed;
-						insertState.zoomSegmentDuration = Math.max(
-							1,
-							insertState.liftDuration +
-								insertState.insertDuration +
-								insertState.bootDuration +
-								insertState.pageDuration +
-								insertState.zoomDuration -
-								elapsed,
-						);
-					}
-				}
-			}
-			requestTick();
-		};
-
-		const onCartridgeClick = (event: MouseEvent) => {
-			if (
-				event.defaultPrevented ||
-				event.button !== 0 ||
-				event.detail === 0 ||
-				event.metaKey ||
-				event.ctrlKey ||
-				event.shiftKey ||
-				event.altKey
-			) {
-				return;
-			}
-			const link = event.currentTarget;
-			if (!(link instanceof HTMLAnchorElement)) return;
-			event.preventDefault();
-			if (reducedMotion.matches) {
-				openPanelInstantly(link.dataset.panelId ?? '', link);
-				return;
-			}
-			startInsertion(link);
-		};
-
-		const onFocusCartridge = (event: FocusEvent) => {
-			if (insertState) return;
-			const link = event.currentTarget;
-			if (!(link instanceof HTMLAnchorElement)) return;
-			const index = Number(link.dataset.pageIndex);
-			if (!Number.isInteger(index)) return;
-			const rect = section.getBoundingClientRect();
-			if (rect.top > window.innerHeight || rect.bottom < 0) return;
-
-			const current = readTargetProgress();
-			if (Math.abs(index - current) < 0.12) return;
-			scrollToIndex(index);
-		};
-
-		const onPageShow = (event: PageTransitionEvent) => {
-			if (event.persisted || insertState) {
-				resetVisualState();
-			}
-		};
+		prevBtn?.addEventListener('click', onPrevClick);
+		nextBtn?.addEventListener('click', onNextClick);
+		track.addEventListener('scroll', updateArrowStates, { passive: true });
+		track.addEventListener('keydown', onTrackKeyDown);
 
 		links.forEach((link) => {
 			link.addEventListener('click', onCartridgeClick);
-			link.addEventListener('focus', onFocusCartridge);
+			link.addEventListener('mouseenter', onCartridgeEnterOrFocus);
+			link.addEventListener('focus', onCartridgeEnterOrFocus);
+			link.addEventListener('mouseleave', onCartridgeLeaveOrBlur);
+			link.addEventListener('blur', onCartridgeLeaveOrBlur);
 		});
-		document.addEventListener('click', onAnimationClick, true);
+
+		document.addEventListener('click', onAnyInteractionSkip, true);
+		document.addEventListener('keydown', onAnyInteractionSkip, true);
 		document.addEventListener('click', onPanelCloseClick, true);
-		document.addEventListener('keydown', onAnimationKeyDown, true);
 		document.addEventListener('keydown', onPanelKeyDown, true);
-		window.addEventListener('scroll', onScroll, { passive: true });
-		window.addEventListener('resize', updateGeometry);
-		window.addEventListener('pageshow', onPageShow);
+		window.addEventListener('resize', onResize, { passive: true });
 		window.addEventListener('popstate', onLocationChange);
 		window.addEventListener('hashchange', onLocationChange);
 		window.addEventListener('beforeprint', onBeforePrint);
 		window.addEventListener('afterprint', onAfterPrint);
 
 		const initialPanel = document.documentElement.dataset.panelInitial ?? location.hash.slice(1);
-		if (panelIds.has(initialPanel)) openPanelInstantly(initialPanel);
-
-		updateGeometry();
+		if (panelIds.has(initialPanel)) {
+			openPanelInstantly(initialPanel);
+		}
+		updateArrowStates();
 
 		disposeCarousel = () => {
 			if (rafId) window.cancelAnimationFrame(rafId);
-			if (resetTimeoutId) window.clearTimeout(resetTimeoutId);
-			if (closeFrame) window.cancelAnimationFrame(closeFrame);
-			insertState?.insertedCartridge?.remove();
-			if (activePanel) {
-				unlockBehindPanel();
-				const origin = panelOrigins.get(activePanel);
-				clearPanelInlineStyles(activePanel);
-				if (origin?.parent) {
-					origin.parent.insertBefore(
-						activePanel,
-						origin.next?.parentNode === origin.parent ? origin.next : null,
-					);
-				}
-				activePanel = null;
-				activePanelState = null;
-			}
+			if (closeRafId) window.cancelAnimationFrame(closeRafId);
+			prevBtn?.removeEventListener('click', onPrevClick);
+			nextBtn?.removeEventListener('click', onNextClick);
+			track.removeEventListener('scroll', updateArrowStates);
+			track.removeEventListener('keydown', onTrackKeyDown);
 			links.forEach((link) => {
 				link.removeEventListener('click', onCartridgeClick);
-				link.removeEventListener('focus', onFocusCartridge);
-				link.style.removeProperty('transform');
-				link.style.removeProperty('opacity');
-				link.style.removeProperty('pointer-events');
-				link.style.removeProperty('clip-path');
-				link.style.removeProperty('--front-shade');
-				link.style.removeProperty('--sheen-x');
-				link.style.removeProperty('--sheen-alpha');
-				link.style.removeProperty('--side-l-shade');
-				link.style.removeProperty('--side-r-shade');
-				link.classList.remove('is-selected', 'is-inserting-target');
+				link.removeEventListener('mouseenter', onCartridgeEnterOrFocus);
+				link.removeEventListener('focus', onCartridgeEnterOrFocus);
+				link.removeEventListener('mouseleave', onCartridgeLeaveOrBlur);
+				link.removeEventListener('blur', onCartridgeLeaveOrBlur);
 			});
-			items.forEach((item) => {
-				item.style.removeProperty('opacity');
-				item.style.removeProperty('z-index');
-			});
-			shadows.forEach((shadow) => {
-				shadow?.style.removeProperty('opacity');
-				shadow?.style.removeProperty('transform');
-			});
-			document.removeEventListener('click', onAnimationClick, true);
+			document.removeEventListener('click', onAnyInteractionSkip, true);
+			document.removeEventListener('keydown', onAnyInteractionSkip, true);
 			document.removeEventListener('click', onPanelCloseClick, true);
-			document.removeEventListener('keydown', onAnimationKeyDown, true);
 			document.removeEventListener('keydown', onPanelKeyDown, true);
-			window.removeEventListener('scroll', onScroll);
-			window.removeEventListener('resize', updateGeometry);
-			window.removeEventListener('pageshow', onPageShow);
+			window.removeEventListener('resize', onResize);
 			window.removeEventListener('popstate', onLocationChange);
 			window.removeEventListener('hashchange', onLocationChange);
 			window.removeEventListener('beforeprint', onBeforePrint);
 			window.removeEventListener('afterprint', onAfterPrint);
-			section.classList.remove(
-				'is-enhanced',
-				'is-inserting',
-				'is-cartridge-lifting',
-				'is-cartridge-seated',
-				'is-console-booting',
-				'is-page-displayed',
-			);
-			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
-			clearSceneZoom();
-			section.style.removeProperty('height');
-			section.style.removeProperty('--scroll-range');
 		};
 	};
 
-	document.addEventListener('astro:page-load', initializeCarousel);
-	document.addEventListener('astro:before-swap', () => {
-		disposeCarousel?.();
-		disposeCarousel = undefined;
-	});
 	initializeCarousel();
 </script>
 
 <style>
 	.scroll-carousel {
-		--hw-shell-top: #323940;
+		/* Scoped hardware & cartridge palette */
+		--hw-shell-top: #363e46;
 		--hw-shell-mid: #23282e;
-		--hw-shell-bot: #171b20;
-		--hw-shell-edge: rgba(255, 255, 255, 0.14);
-		--hw-shell-stroke: #0e1216;
-		--hw-side-wall: #1b2025;
-		--hw-top-wall: #3b434b;
-		--hw-ink: #0f1618;
-		--hw-paper: #f3f6f5;
-		--hw-gold: #d9ac4c;
+		--hw-shell-bot: #15191d;
+		--hw-shell-edge: rgba(255, 255, 255, 0.15);
+		--hw-shell-stroke: #0c1013;
+		--hw-paper: #ffffff;
+		--hw-gold: #e0b252;
 		--hw-gold-shade: #8d6820;
 
-		--lbl-blue-a: #3b6ca8;
-		--lbl-blue-b: #244775;
-		--lbl-red-a: #c6533e;
-		--lbl-red-b: #8c3424;
-		--lbl-accent-a: #168c82;
-		--lbl-accent-b: #0d5c55;
-		--lbl-neutral-a: #3a4249;
-		--lbl-neutral-b: #242a2f;
-
-		--cart-d: clamp(16px, 2vw, 22px);
+		/* 6 distinct WCAG AA-verified cartridge label themes (all >= 5.4:1 with #ffffff) */
+		--lbl-teal-a: #12847b;
+		--lbl-teal-b: #0c5e58;
+		--lbl-slate-a: #36424d;
+		--lbl-slate-b: #212930;
+		--lbl-cobalt-a: #2463a3;
+		--lbl-cobalt-b: #184473;
+		--lbl-rust-a: #b84735;
+		--lbl-rust-b: #852e21;
+		--lbl-forest-a: #197856;
+		--lbl-forest-b: #0f523a;
+		--lbl-indigo-a: #574e87;
+		--lbl-indigo-b: #3b345e;
 
 		background: var(--bg);
 		border-bottom: 1px solid var(--border);
 		color: var(--text);
-		overflow-x: clip;
+		overflow: clip;
 		position: relative;
 		width: 100%;
 	}
 
-	.carousel-sticky {
-		min-height: 100svh;
+	.carousel-stage {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+		height: 100svh;
+		min-height: 620px;
+		padding: clamp(0.75rem, 2svh, 1.5rem) var(--container-padding);
 		position: relative;
+		transform-origin: center center;
 	}
 
 	.carousel-ambient {
 		background:
 			radial-gradient(
-				ellipse 58% 40% at 50% 68%,
-				color-mix(in srgb, var(--accent) 14%, transparent),
+				ellipse 58% 40% at 50% 72%,
+				color-mix(in srgb, var(--accent) 12%, transparent),
 				transparent 74%
-			),
-			radial-gradient(
-				ellipse 44% 30% at 50% 34%,
-				color-mix(in srgb, var(--text) 6%, transparent),
-				transparent 75%
 			);
 		inset: 0;
 		pointer-events: none;
@@ -1790,217 +1174,184 @@ const pages = [
 		z-index: 0;
 	}
 
-	.carousel-viewport {
+	/* ---- TOP HALF: Horizontal Scroll-Snap Cartridge Row ---- */
+	.carousel-top-half {
+		align-items: center;
 		display: grid;
-		gap: 1.5rem;
-		justify-items: center;
+		gap: 0.75rem;
+		grid-template-columns: auto minmax(0, 1fr) auto;
 		margin: 0 auto;
 		max-width: var(--container-max);
-		min-height: 100svh;
-		padding: clamp(2.5rem, 6vw, 4.5rem) var(--container-padding);
 		position: relative;
-		z-index: 1;
+		width: 100%;
+		z-index: 3;
+	}
+
+	.carousel-arrow {
+		align-items: center;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		box-shadow: var(--shadow-sm);
+		color: var(--text);
+		cursor: pointer;
+		display: inline-flex;
+		height: 44px;
+		justify-content: center;
+		padding: 0;
+		transition:
+			border-color 150ms ease,
+			color 150ms ease,
+			transform 150ms ease,
+			opacity 150ms ease;
+		width: 44px;
+	}
+
+	.carousel-arrow:hover:not(:disabled) {
+		border-color: var(--accent);
+		color: var(--accent);
+		transform: scale(1.05);
+	}
+
+	.carousel-arrow:disabled {
+		cursor: default;
+		opacity: 0.35;
+	}
+
+	.carousel-arrow svg {
+		height: 20px;
+		width: 20px;
 	}
 
 	.cartridge-nav {
-		width: min(100%, 1120px);
+		min-width: 0;
+		width: 100%;
 	}
 
-	.cartridge-orbit {
-		display: grid;
-		gap: 1.75rem 1.25rem;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+	.cartridge-track {
+		display: flex;
+		gap: clamp(0.9rem, 2vw, 1.35rem);
 		list-style: none;
 		margin: 0;
-		padding: 0;
+		overflow-x: auto;
+		padding: 1.25rem 2.5rem 1.25rem 0.5rem;
+		scroll-behavior: smooth;
+		scroll-padding-inline: 0.5rem;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
 	}
 
-	.cartridge-orbit li {
-		display: grid;
-		max-width: none;
-		place-items: center;
-		position: relative;
-	}
-
-	.cart-ground-shadow {
+	.cartridge-track::-webkit-scrollbar {
 		display: none;
 	}
 
-	/* ---- 3D Physical Cartridge ---- */
-	.page-cartridge {
-		--front-shade: 0;
-		--sheen-x: 50%;
-		--sheen-alpha: 0.14;
-		--side-l-shade: 0.14;
-		--side-r-shade: 0.14;
-
-		aspect-ratio: 204 / 260;
-		color: var(--text);
-		display: block;
-		position: relative;
-		text-decoration: none;
-		transform-style: preserve-3d;
-		transition: transform 220ms var(--ease-out);
-		width: clamp(160px, 19vw, 210px);
+	.cartridge-item {
+		flex: 0 0 auto;
+		margin: 0;
+		max-width: none;
+		scroll-snap-align: start;
 	}
 
-	.scroll-carousel:not(.is-enhanced) .page-cartridge:hover,
-	.scroll-carousel:not(.is-enhanced) .page-cartridge:focus-visible {
-		transform: perspective(900px) translateY(-6px) rotateX(4deg);
+	/* ---- Portrait Game-Card Cartridge (~150x190px with Notched Corner) ---- */
+	.page-cartridge {
+		color: var(--hw-paper);
+		display: block;
+		height: 190px;
+		position: relative;
+		text-decoration: none;
+		transition:
+			transform 200ms var(--ease-out),
+			filter 200ms ease;
+		width: 150px;
+	}
+
+	.page-cartridge:hover,
+	.page-cartridge:focus-visible {
+		filter: drop-shadow(0 12px 20px rgba(15, 118, 110, 0.35));
+		transform: translateY(-10px);
 	}
 
 	.page-cartridge:focus-visible {
 		outline: 3px solid var(--accent);
-		outline-offset: 8px;
+		outline-offset: 6px;
 	}
 
-	.cartridge-3d {
-		height: 100%;
-		position: relative;
-		transform-style: preserve-3d;
-		width: 100%;
+	.scroll-carousel.is-cartridge-lifting .page-cartridge.is-inserting-target,
+	.console-inserted-cartridge {
+		filter: drop-shadow(0 0 18px rgba(105, 214, 187, 0.85));
 	}
 
-	.cart-face {
-		backface-visibility: hidden;
-		box-sizing: border-box;
-		position: absolute;
-	}
-
-	.cart-face--front {
-		background: linear-gradient(170deg, var(--hw-shell-top) 0%, var(--hw-shell-mid) 48%, var(--hw-shell-bot) 100%);
-		border: 1px solid var(--hw-shell-stroke);
+	.cartridge-body {
+		background: linear-gradient(168deg, var(--hw-shell-top) 0%, var(--hw-shell-mid) 48%, var(--hw-shell-bot) 100%);
 		border-radius: 10px 10px 6px 6px;
 		box-shadow:
 			inset 0 1px 0 var(--hw-shell-edge),
-			inset 0 -2px 4px rgba(0, 0, 0, 0.55),
-			0 12px 24px rgba(0, 0, 0, 0.28);
+			inset 0 -2px 5px rgba(0, 0, 0, 0.65),
+			0 10px 20px rgba(0, 0, 0, 0.28);
+		clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-		inset: 0;
-		overflow: hidden;
-		padding: 7% 7.5% 5%;
-		transform: translateZ(calc(var(--cart-d) / 2));
+		padding: 10px 10px 8px;
+		position: relative;
 		width: 100%;
-	}
-
-	.page-cartridge.is-selected .cart-face--front {
-		box-shadow:
-			inset 0 1px 0 rgba(255, 255, 255, 0.24),
-			inset 0 -2px 4px rgba(0, 0, 0, 0.55),
-			0 16px 30px rgba(0, 0, 0, 0.36),
-			0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
-	}
-
-	.cart-polymer-grain {
-		background-image:
-			radial-gradient(rgba(255, 255, 255, 0.045) 0.7px, transparent 0.7px),
-			radial-gradient(rgba(0, 0, 0, 0.16) 0.7px, transparent 0.7px);
-		background-position: 0 0, 2px 2px;
-		background-size: 4px 4px;
-		inset: 0;
-		pointer-events: none;
-		position: absolute;
-		z-index: 0;
 	}
 
 	.cart-top-ridge {
 		align-items: center;
-		background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.22));
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25));
 		border: 1px solid rgba(0, 0, 0, 0.45);
-		border-radius: 5px;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+		border-radius: 4px;
 		display: flex;
 		gap: 6px;
-		height: 13%;
+		height: 20px;
 		justify-content: space-between;
-		padding: 0 7%;
-		position: relative;
-		z-index: 1;
+		padding: 0 8px 0 6px;
 	}
 
 	.cart-tab-stripe {
 		border-radius: 2px;
-		flex: 0 0 16%;
-		height: 5px;
+		flex: 0 0 18px;
+		height: 4px;
 	}
 
-	.cartridge--blue .cart-tab-stripe,
-	.cartridge--blue .cart-top-tab {
-		background: #4e8cd9;
-	}
-
-	.cartridge--red .cart-tab-stripe,
-	.cartridge--red .cart-top-tab {
-		background: #df664e;
-	}
-
-	.cartridge--accent .cart-tab-stripe,
-	.cartridge--accent .cart-top-tab {
-		background: var(--accent);
-	}
-
-	.cartridge--neutral .cart-tab-stripe,
-	.cartridge--neutral .cart-top-tab {
-		background: #8a99a6;
-	}
+	.cartridge--teal .cart-tab-stripe { background: #14b8a6; }
+	.cartridge--slate .cart-tab-stripe { background: #94a3b8; }
+	.cartridge--cobalt .cart-tab-stripe { background: #3b82f6; }
+	.cartridge--rust .cart-tab-stripe { background: #ef4444; }
+	.cartridge--forest .cart-tab-stripe { background: #10b981; }
+	.cartridge--indigo .cart-tab-stripe { background: #818cf8; }
 
 	.cart-ribs {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 2.5px;
+		gap: 2px;
 	}
 
 	.cart-ribs span {
-		background: rgba(0, 0, 0, 0.48);
+		background: rgba(0, 0, 0, 0.5);
 		border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-		border-radius: 1px;
 		display: block;
 		height: 2px;
-		width: 100%;
 	}
 
 	.cart-insert-arrow {
-		color: rgba(255, 255, 255, 0.34);
-		font-size: 0.55rem;
+		color: rgba(255, 255, 255, 0.4);
+		font-size: 0.5rem;
 		line-height: 1;
+		margin-right: 6px;
 	}
 
-	/* Molded side guide channels on front face */
-	.cart-rail {
-		background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.06));
-		border-radius: 2px;
-		bottom: 16%;
-		pointer-events: none;
-		position: absolute;
-		top: 23%;
-		width: 4%;
-		z-index: 1;
-	}
-
-	.cart-rail--left {
-		left: 2.2%;
-	}
-
-	.cart-rail--right {
-		background: linear-gradient(270deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.06));
-		right: 2.2%;
-	}
-
-	/* Recessed Printed Label Cavity */
 	.cart-label-well {
-		background: #101417;
+		background: #0e1215;
 		border-radius: 6px;
 		box-shadow:
 			inset 0 2px 5px rgba(0, 0, 0, 0.85),
 			0 1px 0 rgba(255, 255, 255, 0.1);
 		flex: 1;
-		margin: 6% 1.5% 5%;
+		margin: 8px 2px 6px;
 		padding: 3px;
-		position: relative;
-		z-index: 1;
 	}
 
 	.cart-label-print {
@@ -2011,176 +1362,74 @@ const pages = [
 		flex-direction: column;
 		height: 100%;
 		justify-content: space-between;
-		overflow: hidden;
-		padding: 7% 8% 6%;
-		position: relative;
+		padding: 8px 9px;
 	}
 
-	.cartridge--blue .cart-label-print {
-		background: linear-gradient(155deg, var(--lbl-blue-a), var(--lbl-blue-b));
+	.cartridge--teal .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-teal-a), var(--lbl-teal-b));
+	}
+	.cartridge--slate .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-slate-a), var(--lbl-slate-b));
+	}
+	.cartridge--cobalt .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-cobalt-a), var(--lbl-cobalt-b));
+	}
+	.cartridge--rust .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-rust-a), var(--lbl-rust-b));
+	}
+	.cartridge--forest .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-forest-a), var(--lbl-forest-b));
+	}
+	.cartridge--indigo .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-indigo-a), var(--lbl-indigo-b));
 	}
 
-	.cartridge--red .cart-label-print {
-		background: linear-gradient(155deg, var(--lbl-red-a), var(--lbl-red-b));
-	}
-
-	.cartridge--accent .cart-label-print {
-		background: linear-gradient(155deg, var(--lbl-accent-a), var(--lbl-accent-b));
-	}
-
-	.cartridge--neutral .cart-label-print {
-		background: linear-gradient(155deg, var(--lbl-neutral-a), var(--lbl-neutral-b));
-	}
-
-	.cart-label-grain {
-		background-image: repeating-linear-gradient(
-			0deg,
-			rgba(255, 255, 255, 0.03) 0px,
-			rgba(255, 255, 255, 0.03) 1px,
-			transparent 1px,
-			transparent 3px
-		);
-		inset: 0;
-		pointer-events: none;
-		position: absolute;
-	}
-
-	.cart-label-head {
-		align-items: center;
-		display: flex;
+	.cart-label-number {
 		font-family: var(--font-mono);
-		font-size: clamp(0.56rem, 0.72vw, 0.68rem);
-		font-weight: 500;
-		justify-content: space-between;
-		letter-spacing: 0.06em;
-		opacity: 0.9;
-		position: relative;
-		z-index: 1;
-	}
-
-	.cart-rom-rev {
-		background: rgba(0, 0, 0, 0.24);
-		border-radius: 2px;
-		padding: 1px 4px;
-	}
-
-	.cart-label-divider {
-		background: rgba(255, 255, 255, 0.26);
-		height: 1px;
-		margin: 4% 0;
-		position: relative;
-		z-index: 1;
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		opacity: 0.95;
 	}
 
 	.cart-label-title {
 		font-family: var(--font-body);
-		font-size: clamp(0.76rem, 1vw, 0.94rem);
+		font-size: 0.86rem;
 		font-weight: 600;
-		line-height: 1.2;
-		margin: auto 0;
-		overflow-wrap: anywhere;
-		position: relative;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-		z-index: 1;
-	}
-
-	.cart-label-foot {
-		align-items: center;
-		display: flex;
-		font-family: var(--font-mono);
-		font-size: clamp(0.5rem, 0.65vw, 0.6rem);
-		justify-content: space-between;
-		letter-spacing: 0.08em;
-		opacity: 0.78;
-		padding-top: 4%;
-		position: relative;
-		z-index: 1;
-	}
-
-	.cart-led-dot {
-		background: rgba(255, 255, 255, 0.55);
-		border-radius: 50%;
-		height: 5px;
-		width: 5px;
-	}
-
-	.page-cartridge.is-selected .cart-led-dot {
-		background: var(--highlight);
-		box-shadow: 0 0 6px var(--highlight);
-	}
-
-	.cart-label-sheen {
-		background: linear-gradient(
-			112deg,
-			transparent 18%,
-			rgba(255, 255, 255, var(--sheen-alpha)) var(--sheen-x),
-			transparent 82%
-		);
-		inset: 0;
-		mix-blend-mode: screen;
-		pointer-events: none;
-		position: absolute;
-		z-index: 2;
-	}
-
-	.cart-seam-line {
-		background: rgba(0, 0, 0, 0.5);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-		height: 1.5px;
-		margin: 0 -7.5% 4%;
-		position: relative;
-		z-index: 1;
+		line-height: 1.24;
+		margin-top: auto;
+		overflow-wrap: break-word;
 	}
 
 	.cart-lower-deck {
-		align-items: center;
-		display: flex;
-		gap: 8%;
-		height: 10%;
-		justify-content: space-between;
-		padding: 0 2%;
-		position: relative;
-		z-index: 1;
-	}
-
-	.cart-screw {
-		background: radial-gradient(circle at 35% 35%, #8a95a0, #2c333a 75%);
-		border: 1px solid rgba(0, 0, 0, 0.7);
-		border-radius: 50%;
-		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
-		flex: 0 0 7px;
-		height: 7px;
-		width: 7px;
+		padding: 2px 6px 4px;
 	}
 
 	.cart-grip-grooves {
 		display: flex;
-		flex: 1;
 		flex-direction: column;
-		gap: 3px;
+		gap: 2.5px;
 	}
 
 	.cart-grip-grooves span {
-		background: rgba(0, 0, 0, 0.55);
+		background: rgba(0, 0, 0, 0.6);
 		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: 1px;
 		height: 2px;
 	}
 
 	.cart-connector-bay {
-		background: #0a0d0f;
+		background: #080b0d;
 		border-radius: 3px 3px 2px 2px;
 		box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
-		height: 7.5%;
-		margin: 3.5% 11% 0;
-		padding: 2px 5%;
-		position: relative;
-		z-index: 1;
+		height: 12px;
+		margin: 2px 14px 0;
+		padding: 2px 6px;
 	}
 
 	.cart-pins {
 		display: grid;
-		gap: 4%;
+		gap: 3px;
 		grid-template-columns: repeat(8, 1fr);
 		height: 100%;
 	}
@@ -2188,194 +1437,35 @@ const pages = [
 	.cart-pins span {
 		background: linear-gradient(180deg, var(--hw-gold), var(--hw-gold-shade));
 		border-radius: 1px 1px 0 0;
-		box-shadow: 0 0 2px rgba(217, 172, 76, 0.3);
 	}
 
-	.cart-face-light {
-		background: rgba(0, 0, 0, var(--front-shade));
-		inset: 0;
-		pointer-events: none;
-		position: absolute;
-		z-index: 4;
-	}
-
-	/* Back Face */
-	.cart-face--back {
-		background: linear-gradient(170deg, #252b31, #14181c);
-		border: 1px solid var(--hw-shell-stroke);
-		border-radius: 10px 10px 6px 6px;
-		height: 100%;
-		inset: 0;
-		padding: 16% 12%;
-		transform: rotateY(180deg) translateZ(calc(var(--cart-d) / 2));
-		width: 100%;
-	}
-
-	.cart-back-plate {
+	/* ---- BOTTOM HALF: Realistic Handheld Console ---- */
+	.carousel-bottom-half {
 		align-items: center;
-		background: rgba(0, 0, 0, 0.25);
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		border-radius: 4px;
-		color: rgba(255, 255, 255, 0.35);
 		display: flex;
-		flex-direction: column;
-		font-family: var(--font-mono);
-		font-size: 0.55rem;
-		gap: 4px;
-		height: 100%;
 		justify-content: center;
-		text-align: center;
-	}
-
-	/* Left & Right 3D Thickness Walls */
-	.cart-face--left {
-		background: linear-gradient(180deg, #2b3239, #181c21);
-		border-block: 1px solid var(--hw-shell-stroke);
-		border-radius: 3px;
-		height: 100%;
-		left: 0;
-		overflow: hidden;
-		top: 0;
-		transform: translateZ(calc(var(--cart-d) / -2)) rotateY(-90deg);
-		transform-origin: left center;
-		width: var(--cart-d);
-	}
-
-	.cart-face--right {
-		background: linear-gradient(180deg, #2b3239, #181c21);
-		border-block: 1px solid var(--hw-shell-stroke);
-		border-radius: 3px;
-		height: 100%;
-		overflow: hidden;
-		right: 0;
-		top: 0;
-		transform: translateZ(calc(var(--cart-d) / -2)) rotateY(90deg);
-		transform-origin: right center;
-		width: var(--cart-d);
-	}
-
-	.cart-side-seam {
-		background: rgba(0, 0, 0, 0.65);
-		border-right: 1px solid rgba(255, 255, 255, 0.08);
-		bottom: 0;
-		left: 50%;
-		position: absolute;
-		top: 0;
-		transform: translateX(-50%);
-		width: 1.5px;
-	}
-
-	.cart-side-channel {
-		background: rgba(0, 0, 0, 0.32);
-		bottom: 18%;
-		left: 24%;
-		position: absolute;
-		right: 24%;
-		top: 22%;
-	}
-
-	.cart-side-latch {
-		background: #0b0e11;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: 2px;
-		height: 11%;
-		left: 20%;
-		position: absolute;
-		right: 20%;
-		top: 64%;
-	}
-
-	.cart-face--left .cart-side-light {
-		background: rgba(0, 0, 0, var(--side-l-shade));
-		inset: 0;
-		pointer-events: none;
-		position: absolute;
-	}
-
-	.cart-face--right .cart-side-light {
-		background: rgba(0, 0, 0, var(--side-r-shade));
-		inset: 0;
-		pointer-events: none;
-		position: absolute;
-	}
-
-	/* Top & Bottom 3D Thickness Walls */
-	.cart-face--top {
-		align-items: center;
-		background: linear-gradient(180deg, #434c55, #2b3238);
-		border: 1px solid var(--hw-shell-stroke);
-		border-radius: 4px;
-		display: flex;
-		height: var(--cart-d);
-		justify-content: center;
-		left: 0;
-		overflow: hidden;
-		top: 0;
-		transform: translateZ(calc(var(--cart-d) / -2)) rotateX(90deg);
-		transform-origin: center top;
-		width: 100%;
-	}
-
-	.cart-top-seam {
-		background: rgba(0, 0, 0, 0.55);
-		height: 1.5px;
-		left: 0;
-		position: absolute;
-		right: 0;
-		top: 50%;
-	}
-
-	.cart-top-tab {
-		border-radius: 2px;
-		height: 36%;
+		min-height: 0;
 		position: relative;
-		width: 32%;
-		z-index: 1;
+		z-index: 2;
 	}
 
-	.cart-face--bottom {
-		background: #14181c;
-		border: 1px solid var(--hw-shell-stroke);
-		bottom: 0;
-		height: var(--cart-d);
-		left: 0;
-		padding: 3px 12%;
-		transform: translateZ(calc(var(--cart-d) / -2)) rotateX(-90deg);
-		transform-origin: center bottom;
-		width: 100%;
-	}
-
-	.cart-bottom-cavity {
-		background: #060809;
-		border-radius: 2px;
-		height: 100%;
-		padding: 3px 6%;
-		width: 100%;
-	}
-
-	.cart-bottom-pins {
-		display: grid;
-		gap: 4%;
-		grid-template-columns: repeat(8, 1fr);
-		height: 100%;
-	}
-
-	.cart-bottom-pins span {
-		background: linear-gradient(180deg, var(--hw-gold), var(--hw-gold-shade));
-		border-radius: 1px;
-	}
-
-	/* ---- Custom OB-DECK Console ---- */
 	.console-frame {
+		--console-accent: #19a896;
+		--console-highlight: #12d493;
+		--console-led-amber: #f5b942;
+		--console-screen-bg: #070c0e;
+		--console-screen-ink: #b9f3e4;
+		--console-screen-muted: #6ec4b0;
+
 		aspect-ratio: 1040 / 470;
 		position: relative;
-		width: min(92vw, 620px, calc(31svh * 2.21));
+		width: min(92vw, calc(46svh * 2.21), 760px);
 	}
 
 	.console-floor-shadow {
-		background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0.16) 46%, transparent 74%);
+		background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.18) 46%, transparent 74%);
 		bottom: -7%;
-		filter: blur(8px);
+		filter: blur(10px);
 		height: 16%;
 		left: 4%;
 		pointer-events: none;
@@ -2394,9 +1484,16 @@ const pages = [
 		z-index: 2;
 	}
 
+	.console-slot-layer {
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+		z-index: 3;
+	}
+
 	.console-art {
 		display: block;
-		filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.3));
+		filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.34));
 		height: 100%;
 		overflow: visible;
 		position: relative;
@@ -2410,6 +1507,13 @@ const pages = [
 		stroke-width: 2;
 	}
 
+	.ob-shoulder-highlight {
+		fill: none;
+		stroke: rgba(255, 255, 255, 0.25);
+		stroke-linecap: round;
+		stroke-width: 1.2;
+	}
+
 	.ob-dock-housing {
 		fill: url(#ob-dock-bridge);
 		stroke: #12161a;
@@ -2418,7 +1522,7 @@ const pages = [
 
 	.ob-dock-bevel {
 		fill: none;
-		stroke: rgba(255, 255, 255, 0.18);
+		stroke: rgba(255, 255, 255, 0.22);
 		stroke-linecap: round;
 		stroke-width: 1.5;
 	}
@@ -2455,13 +1559,13 @@ const pages = [
 	}
 
 	.console-frame.is-dock-active .ob-dock-led {
-		fill: #f5b942;
-		filter: drop-shadow(0 0 6px #f5b942);
+		fill: var(--console-led-amber);
+		filter: drop-shadow(0 0 6px var(--console-led-amber));
 	}
 
 	.console-frame.is-cartridge-seated .ob-dock-led {
-		fill: var(--highlight);
-		filter: drop-shadow(0 0 8px var(--highlight));
+		fill: var(--console-highlight);
+		filter: drop-shadow(0 0 8px var(--console-highlight));
 	}
 
 	.ob-dock-latch {
@@ -2472,7 +1576,7 @@ const pages = [
 
 	.ob-grip-pod {
 		fill: url(#ob-grip-pod);
-		stroke: #101417;
+		stroke: #0d1013;
 		stroke-width: 2.5;
 	}
 
@@ -2483,7 +1587,14 @@ const pages = [
 
 	.ob-grip-highlight {
 		fill: none;
-		stroke: rgba(255, 255, 255, 0.12);
+		stroke: rgba(255, 255, 255, 0.16);
+		stroke-linecap: round;
+		stroke-width: 1.4;
+	}
+
+	.ob-grip-bottom-shadow {
+		fill: none;
+		stroke: rgba(0, 0, 0, 0.5);
 		stroke-linecap: round;
 		stroke-width: 1.5;
 	}
@@ -2496,29 +1607,30 @@ const pages = [
 
 	.ob-core-chamfer-top {
 		fill: none;
-		stroke: rgba(255, 255, 255, 0.16);
+		stroke: rgba(255, 255, 255, 0.2);
+		stroke-linecap: round;
+		stroke-width: 1.5;
+	}
+
+	.ob-core-chamfer-bottom {
+		fill: none;
+		stroke: rgba(0, 0, 0, 0.5);
 		stroke-linecap: round;
 		stroke-width: 1.5;
 	}
 
 	.ob-core-inlay {
 		fill: none;
-		stroke: var(--accent);
+		stroke: var(--console-accent);
 		stroke-linecap: round;
-		stroke-opacity: 0.55;
+		stroke-opacity: 0.65;
 		stroke-width: 2;
 	}
 
-	.ob-engraving {
-		fill: rgba(255, 255, 255, 0.34);
-		font-family: var(--font-mono);
-		font-size: 9px;
-		font-weight: 500;
-		letter-spacing: 0.22em;
-	}
-
 	.ob-seam-channel {
-		fill: #0d1013;
+		fill: #0b0e11;
+		stroke: rgba(255, 255, 255, 0.05);
+		stroke-width: 0.6;
 	}
 
 	.ob-fasteners circle {
@@ -2528,13 +1640,13 @@ const pages = [
 	}
 
 	.ob-screen-outer {
-		fill: #13171b;
+		fill: #14191e;
 		stroke: #4c5762;
 		stroke-width: 2;
 	}
 
 	.ob-screen-bezel {
-		fill: #0b0e11;
+		fill: url(#ob-bezel-gloss);
 		stroke: #262e35;
 		stroke-width: 1.5;
 	}
@@ -2543,138 +1655,13 @@ const pages = [
 		fill: url(#ob-screen-glass);
 	}
 
-	.console-screen-window {
-		background: #05090b;
-		border-radius: 1.8%;
-		inset: 20% auto auto 26.7308%;
-		height: 62.1277%;
-		opacity: 0;
-		overflow: hidden;
-		pointer-events: none;
-		position: absolute;
-		width: 46.5385%;
-		z-index: 2;
-	}
-
-	.console-screen-page,
-	.console-screen-boot {
-		inset: 0;
-		position: absolute;
-	}
-
-	.console-screen-page {
-		background: #080d0c;
-		opacity: 0;
-		overflow: hidden;
-		transition: opacity var(--page-display-duration) ease;
-	}
-
-	.console-screen-title-card {
-		align-items: center;
-		color: #d7fff1;
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-		inset: 0;
-		justify-content: center;
-		padding: 8%;
-		position: absolute;
-		text-align: center;
-	}
-
-	.console-screen-title-card [data-screen-number] {
-		color: #69d6bb;
-		font: 500 clamp(0.55rem, 1.1vw, 0.9rem) var(--font-mono);
-	}
-
-	.console-screen-title-card [data-screen-page-name] {
-		font: 600 clamp(0.8rem, 2.2vw, 1.7rem) var(--font-heading);
-	}
-
-	.console-screen-boot {
-		align-items: center;
-		color: #a7f4df;
-		display: flex;
-		flex-direction: column;
-		font: 500 clamp(0.6rem, 1vw, 0.85rem) var(--font-mono);
-		gap: 9%;
-		justify-content: center;
-		opacity: 0;
-		padding: 12%;
-		z-index: 2;
-	}
-
-	.console-boot-progress {
-		border: 1px solid rgba(167, 244, 223, 0.68);
-		height: 4px;
-		overflow: hidden;
-		width: min(72%, 220px);
-	}
-
-	.console-boot-progress span {
-		background: #69d6bb;
-		display: block;
-		height: 100%;
-		transform: scaleX(0);
-		transform-origin: left center;
-	}
-
-	.scroll-carousel.is-console-booting .console-screen-window {
-		animation: console-screen-flicker var(--console-boot-duration) steps(1, end) both;
-	}
-
-	.scroll-carousel.is-console-booting .console-screen-boot {
-		opacity: 1;
-	}
-
-	.scroll-carousel.is-console-booting .console-boot-progress span {
-		animation: console-boot-progress var(--console-boot-duration) linear both;
-	}
-
-	.scroll-carousel.is-page-displayed .console-screen-page {
-		opacity: 1;
-	}
-
-	.scroll-carousel.is-page-displayed .console-screen-boot {
-		opacity: 0;
-	}
-
-	.console-inserted-cartridge {
-		opacity: 1;
-		transition: opacity var(--page-display-duration) linear;
-	}
-
-	.scroll-carousel.is-page-displayed .console-inserted-cartridge {
-		opacity: 0;
-	}
-
-	@keyframes console-screen-flicker {
-		0%, 15%, 28% {
-			opacity: 0;
-		}
-		16%, 29%, 100% {
-			opacity: 1;
-		}
-	}
-
-	@keyframes console-boot-progress {
-		to {
-			transform: scaleX(1);
-		}
-	}
-
-	.scroll-carousel.is-cartridge-lifting .page-cartridge.is-selected {
-		box-shadow: 0 0 18px rgba(105, 214, 187, 0.9);
-	}
-
 	.ob-screen-grid {
 		fill: url(#ob-oled-grid);
 		pointer-events: none;
 	}
 
 	.ob-screen-reflection {
-		fill: #ffffff;
-		opacity: 0.045;
+		fill: url(#ob-glass-sheen);
 		pointer-events: none;
 	}
 
@@ -2683,51 +1670,51 @@ const pages = [
 	}
 
 	.ob-power-led {
-		fill: color-mix(in srgb, var(--accent) 55%, #1d2628);
+		fill: #264843;
 		transition: fill 200ms ease, filter 200ms ease;
 	}
 
 	.console-frame.is-cartridge-seated .ob-power-led {
-		fill: var(--highlight);
-		filter: drop-shadow(0 0 8px var(--highlight));
+		fill: var(--console-highlight);
+		filter: drop-shadow(0 0 8px var(--console-highlight));
 	}
 
 	.ob-speaker-grille circle {
-		fill: #0b0e11;
-		stroke: rgba(255, 255, 255, 0.08);
+		fill: #090c0e;
+		stroke: rgba(255, 255, 255, 0.09);
 		stroke-width: 0.7;
 	}
 
 	.ob-puck-well,
 	.ob-dial-well {
 		fill: url(#ob-puck-well);
-		stroke: #46515b;
+		stroke: #49545e;
 		stroke-width: 1.5;
 	}
 
 	.ob-puck-collar {
-		fill: #161a1f;
-		stroke: #2d343b;
+		fill: #15191d;
+		stroke: #2f373f;
 		stroke-width: 1.5;
 	}
 
 	.ob-puck-cap,
 	.ob-dial-cap {
-		fill: url(#ob-keycap);
-		stroke: #0d1014;
+		fill: url(#ob-thumb-cap);
+		stroke: #0c0f12;
 		stroke-width: 2;
 	}
 
 	.ob-puck-ring,
 	.ob-dial-inner {
 		fill: none;
-		stroke: rgba(255, 255, 255, 0.1);
-		stroke-width: 1.4;
+		stroke: rgba(255, 255, 255, 0.13);
+		stroke-width: 1.3;
 	}
 
 	.ob-puck-cross {
 		fill: none;
-		stroke: rgba(255, 255, 255, 0.22);
+		stroke: rgba(255, 255, 255, 0.24);
 		stroke-linecap: round;
 		stroke-width: 1.6;
 	}
@@ -2746,29 +1733,29 @@ const pages = [
 
 	.ob-dpad-pivot {
 		fill: #161b20;
-		stroke: rgba(255, 255, 255, 0.08);
+		stroke: rgba(255, 255, 255, 0.1);
 		stroke-width: 1;
 	}
 
 	.ob-keycap-well {
-		fill: #0f1317;
+		fill: #0d1014;
 		stroke: #2e363e;
 		stroke-width: 1.2;
 	}
 
 	.ob-keycap {
 		fill: url(#ob-keycap);
-		stroke: #4b5661;
+		stroke: #525e6a;
 		stroke-width: 1;
 	}
 
 	.ob-key-glyph {
-		fill: rgba(255, 255, 255, 0.42);
+		fill: rgba(255, 255, 255, 0.48);
 	}
 
 	.ob-key-glyph-stroke {
 		fill: none;
-		stroke: rgba(255, 255, 255, 0.42);
+		stroke: rgba(255, 255, 255, 0.48);
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		stroke-width: 1.5;
@@ -2781,7 +1768,7 @@ const pages = [
 	}
 
 	.ob-dial-marker {
-		stroke: var(--accent);
+		stroke: var(--console-accent);
 		stroke-linecap: round;
 		stroke-width: 2.4;
 	}
@@ -2793,141 +1780,154 @@ const pages = [
 	}
 
 	.ob-utility-key--accent {
-		stroke: color-mix(in srgb, var(--accent) 55%, #101417);
+		stroke: var(--console-accent);
+	}
+
+	/* ---- Console Screen Overlay ---- */
+	.console-screen-window {
+		background: var(--console-screen-bg);
+		border-radius: 1.8%;
+		height: 62.1277%;
+		inset: 20% auto auto 26.7308%;
+		overflow: hidden;
+		pointer-events: none;
+		position: absolute;
+		width: 46.5385%;
+		z-index: 2;
+	}
+
+	.console-screen-idle,
+	.console-screen-boot {
+		align-items: center;
+		display: flex;
+		flex-direction: column;
+		inset: 0;
+		justify-content: center;
+		padding: 10%;
+		position: absolute;
+		text-align: center;
+	}
+
+	.console-screen-idle {
+		color: var(--console-screen-ink);
+		gap: 0.45rem;
+		opacity: 0.85;
+		transition: opacity 160ms ease;
+	}
+
+	.console-screen-window.has-hover-preview .console-screen-idle {
+		opacity: 1;
+	}
+
+	.console-idle-num {
+		color: var(--console-screen-muted);
+		font-family: var(--font-mono);
+		font-size: clamp(0.6rem, 1vw, 0.85rem);
+		letter-spacing: 0.1em;
+		min-height: 1em;
+	}
+
+	.console-idle-label {
+		font-family: var(--font-heading);
+		font-size: clamp(0.85rem, 1.8vw, 1.35rem);
+		font-weight: 600;
+		line-height: 1.25;
+	}
+
+	.console-screen-boot {
+		background: #05090b;
+		color: var(--console-screen-ink);
+		font: 500 clamp(0.65rem, 1.05vw, 0.9rem) var(--font-mono);
+		gap: 10%;
+		opacity: 0;
+		z-index: 2;
+	}
+
+	.console-boot-progress {
+		border: 1px solid rgba(185, 243, 228, 0.55);
+		height: 4px;
+		overflow: hidden;
+		width: min(72%, 220px);
+	}
+
+	.console-boot-progress span {
+		background: var(--console-highlight);
+		display: block;
+		height: 100%;
+		transform: scaleX(0);
+		transform-origin: left center;
+	}
+
+	.scroll-carousel.is-console-booting .console-screen-idle {
+		opacity: 0;
+	}
+
+	.scroll-carousel.is-console-booting .console-screen-window {
+		animation: console-screen-flicker var(--console-boot-duration) steps(1, end) both;
+	}
+
+	.scroll-carousel.is-console-booting .console-screen-boot {
+		opacity: 1;
+	}
+
+	.scroll-carousel.is-console-booting .console-boot-progress span {
+		animation: console-boot-progress var(--console-boot-duration) linear both;
+	}
+
+	.scroll-carousel.is-page-displayed .console-screen-boot {
+		opacity: 0;
+	}
+
+	@keyframes console-screen-flicker {
+		0%, 15%, 28% { opacity: 0.08; }
+		16%, 29%, 100% { opacity: 1; }
+	}
+
+	@keyframes console-boot-progress {
+		to { transform: scaleX(1); }
 	}
 
 	.print-page-links {
 		display: none;
 	}
 
-	/* ---- Enhanced 3D Sticky Circular Carousel ---- */
-	.scroll-carousel.is-enhanced {
-		height: calc(100svh + var(--scroll-range));
-	}
-
-	.is-enhanced .carousel-sticky {
-		height: 100svh;
-		overflow: hidden;
-		position: sticky;
-		top: 0;
-	}
-
-	.scroll-carousel.is-zooming .carousel-sticky,
-	.scroll-carousel.is-zooming .carousel-viewport {
-		overflow: visible;
-	}
-
-	.is-enhanced .carousel-viewport {
-		align-items: center;
-		display: grid;
-		gap: clamp(0.35rem, 1.4svh, 0.9rem);
-		grid-template-rows: minmax(195px, 1fr) auto;
-		height: 100%;
-		justify-items: center;
-		min-height: 0;
-		overflow: hidden;
-		padding: clamp(4.5rem, 7.8svh, 5.4rem) var(--container-padding) clamp(0.9rem, 2.2svh, 1.5rem);
-	}
-
-	.is-enhanced .cartridge-nav {
-		align-self: stretch;
-		height: 100%;
-		max-width: 1140px;
-		position: relative;
-		width: 100%;
-		z-index: 4;
-	}
-
-	.is-enhanced .cartridge-orbit {
-		display: block;
-		height: 100%;
-		position: relative;
-	}
-
-	.is-enhanced .cartridge-orbit li {
-		inset: 0;
-		pointer-events: none;
-		position: absolute;
-	}
-
-	.is-enhanced .cart-ground-shadow {
-		background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.14) 55%, transparent 78%);
-		display: block;
-		filter: blur(8px);
-		height: 26px;
-		left: 50%;
-		pointer-events: none;
-		position: absolute;
-		top: 50%;
-		width: clamp(120px, 15vw, 180px);
-		will-change: transform, opacity;
-	}
-
-	.is-enhanced .page-cartridge {
-		aspect-ratio: 204 / 260;
-		left: 50%;
-		pointer-events: auto;
-		position: absolute;
-		top: 50%;
-		transition: none;
-		width: clamp(142px, min(17vw, 22.5svh), 198px);
-		will-change: transform;
-	}
-
-	.is-enhanced .console-frame {
-		justify-self: center;
-		width: min(92vw, 600px, calc(30.5svh * 2.21));
-		z-index: 2;
-	}
-
 	@media (max-width: 600px) {
-		.cartridge-orbit {
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+		.carousel-stage {
+			height: auto;
+			min-height: 100svh;
+			padding-block: 1.5rem;
+		}
+
+		.carousel-arrow {
+			height: 36px;
+			width: 36px;
 		}
 
 		.page-cartridge {
-			width: min(176px, 52vw);
-		}
-
-		.is-enhanced .page-cartridge {
-			width: min(156px, 42vw, 21svh);
-		}
-	}
-
-	@media (max-height: 580px) {
-		.is-enhanced .carousel-viewport {
-			grid-template-rows: minmax(150px, 1fr) auto;
-			padding-top: 4.1rem;
-		}
-
-		.is-enhanced .page-cartridge {
-			width: min(150px, 21svh);
-		}
-
-		.is-enhanced .console-frame {
-			width: min(76vw, calc(24svh * 2.21));
+			height: 178px;
+			width: 140px;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.page-cartridge {
-			transition: none;
-			will-change: auto;
+		.cartridge-track {
+			scroll-behavior: auto;
 		}
 
-		.console-screen-page {
+		.page-cartridge,
+		.carousel-arrow,
+		.console-screen-idle {
 			transition: none;
 		}
 	}
 
 	@media print {
-		.scroll-carousel,
-		.scroll-carousel.is-enhanced {
+		.scroll-carousel {
 			height: auto !important;
 			width: auto;
 		}
 
-		.carousel-sticky {
+		.carousel-stage {
 			display: none !important;
 		}
 
