@@ -98,53 +98,71 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 					<div class="hero-copy">
 						<div class="hero-name-wrap">
 							<div class="hero-dot-accent" aria-hidden="true"></div>
-							<h1 id="about-heading">Omar Bahnasi</h1>
+							<h1 id="about-heading" data-text="Omar Bahnasi">Omar Bahnasi</h1>
+							<div class="hero-name-rule" aria-hidden="true"></div>
 						</div>
-						<p class="intro">
-							TODO: Add a short introduction.
-						</p>
-						<p class="hero-bio">
-							TODO: Write your short bio (150-250 words).
-						</p>
+						<div class="hero-bio-card">
+							<p class="intro">
+								TODO: Add a short introduction.
+							</p>
+							<p class="hero-bio">
+								TODO: Write your professional biography (150–250 words).
+							</p>
+						</div>
 						<div class="hero-actions" aria-label="Links">
 							<a class="primary-link" href={linkedinUrl} target="_blank" rel="noreferrer">
 								LinkedIn <span aria-hidden="true">↗</span>
 							</a>
+							<a class="secondary-link" href="#about-me">
+								About Me <span aria-hidden="true">↓</span>
+							</a>
 						</div>
 					</div>
 
-					<div class="portrait-frame">
-						{portraitAsset ? (
-							<Image
-								class="portrait-photo"
-								src={portraitAsset}
-								alt="Omar Bahnasi"
-								widths={[400, 768]}
-								sizes="(max-width: 560px) 92vw, (max-width: 900px) 42vw, 380px"
-								loading="eager"
-								fetchpriority="high"
-							/>
-						) : hasPublicPortrait ? (
-							<img
-								class="portrait-photo"
-								src="/images/omar-bahnasi.jpg"
-								alt="Omar Bahnasi"
-								width="768"
-								height="1024"
-								loading="eager"
-								fetchpriority="high"
-							/>
-						) : (
-							<div
-								class="portrait-placeholder"
-								role="img"
-								aria-label="TODO: Add portrait photo"
-							>
-								<div class="portrait-grid" aria-hidden="true"></div>
-								<span class="portrait-initials" aria-hidden="true">OB</span>
-								<p class="portrait-caption">TODO: Add portrait photo</p>
-							</div>
-						)}
+					<div class="portrait-stage">
+						<div class="portrait-backdrop" aria-hidden="true"></div>
+						<div class="portrait-frame" data-portrait-frame>
+							{portraitAsset ? (
+								<Image
+									class="portrait-photo"
+									src={portraitAsset}
+									alt="Omar Bahnasi"
+									widths={[400, 768]}
+									sizes="(max-width: 560px) 92vw, (max-width: 900px) 42vw, 380px"
+									loading="eager"
+									fetchpriority="high"
+									data-portrait-img
+								/>
+							) : hasPublicPortrait ? (
+								<img
+									class="portrait-photo"
+									src="/images/omar-bahnasi.jpg"
+									alt="Omar Bahnasi"
+									width="768"
+									height="1024"
+									loading="eager"
+									fetchpriority="high"
+									data-portrait-img
+								/>
+							) : (
+								<div
+									class="portrait-placeholder"
+									role="img"
+									aria-label="TODO: Add professional photograph"
+								>
+									<div class="portrait-grid" aria-hidden="true"></div>
+									<span class="portrait-initials" aria-hidden="true">OB</span>
+									<p class="portrait-caption">TODO: Add professional photograph</p>
+								</div>
+							)}
+							{(portraitAsset || hasPublicPortrait) && (
+								<canvas
+									class="portrait-pixel-canvas"
+									aria-hidden="true"
+									data-portrait-pixel
+								></canvas>
+							)}
+						</div>
 						<span class="portrait-corner portrait-corner-top" aria-hidden="true"></span>
 						<span class="portrait-corner portrait-corner-bottom" aria-hidden="true"></span>
 					</div>
@@ -166,20 +184,24 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 				</div>
 				<div class="profile-details">
 					<article class="profile-block" data-reveal style="--reveal-delay: 0ms; --card-index: 0;">
-						<h3>Key skills</h3>
-						<p class="todo-placeholder">TODO: Add key skills.</p>
+						<span class="card-index">01</span>
+						<h3>Key Skills</h3>
+						<p class="todo-placeholder">TODO: Add your key skills.</p>
 					</article>
 					<article class="profile-block" data-reveal style="--reveal-delay: 60ms; --card-index: 1;">
-						<h3>Career interests</h3>
-						<p class="todo-placeholder">TODO: Add career interests.</p>
+						<span class="card-index">02</span>
+						<h3>Career Interests</h3>
+						<p class="todo-placeholder">TODO: Add your career interests.</p>
 					</article>
 					<article class="profile-block" data-reveal style="--reveal-delay: 120ms; --card-index: 2;">
-						<h3>CV</h3>
-						<p class="todo-placeholder">TODO: Add CV link.</p>
+						<span class="card-index">03</span>
+						<h3>CV / Resumé</h3>
+						<p class="todo-placeholder">TODO: Add CV / resumé link.</p>
 					</article>
 					<article class="profile-block" data-reveal style="--reveal-delay: 180ms; --card-index: 3;">
+						<span class="card-index">04</span>
 						<h3>Contact</h3>
-						<p class="todo-placeholder">TODO: Add contact details.</p>
+						<p class="todo-placeholder">TODO: Add contact information.</p>
 						<p class="contact-links">
 							<a href={linkedinUrl} target="_blank" rel="noreferrer">
 								LinkedIn <span aria-hidden="true">↗</span>
@@ -207,6 +229,167 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 	</main>
 </BaseLayout>
 
+<script>
+	const setupPortraitPixelResolve = () => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		const heroBand = document.querySelector<HTMLElement>('[data-scroll-section="intro"]');
+		const frame = document.querySelector<HTMLElement>('[data-portrait-frame]');
+		const img = document.querySelector<HTMLImageElement>('[data-portrait-img]');
+		const canvas = document.querySelector<HTMLCanvasElement>('[data-portrait-pixel]');
+		if (!heroBand || !frame || !img || !canvas) return;
+
+		const ctx = canvas.getContext('2d');
+		const offscreen = document.createElement('canvas');
+		const offCtx = offscreen.getContext('2d');
+		if (!ctx || !offCtx) return;
+
+		// Starts sharp (0) at top of page, then pixelates in discrete steps as you scroll
+		const blockSizes = [4, 8, 12, 16, 24, 32, 48];
+		let pointer: { x: number; y: number } | null = null;
+		let rafId = 0;
+
+		const getCoverCrop = (w: number, h: number) => {
+			const imgRatio = img.naturalWidth / img.naturalHeight;
+			const boxRatio = w / h;
+			let sx = 0;
+			let sy = 0;
+			let sw = img.naturalWidth;
+			let sh = img.naturalHeight;
+			if (imgRatio > boxRatio) {
+				sw = img.naturalHeight * boxRatio;
+				sx = (img.naturalWidth - sw) * 0.5;
+			} else {
+				sh = img.naturalWidth / boxRatio;
+				sy = (img.naturalHeight - sh) * 0.5;
+			}
+			return { sx, sy, sw, sh };
+		};
+
+		const drawPixelatedLayer = (
+			w: number,
+			h: number,
+			blockSize: number,
+			crop: { sx: number; sy: number; sw: number; sh: number },
+		) => {
+			const cols = Math.max(1, Math.ceil(w / blockSize));
+			const rows = Math.max(1, Math.ceil(h / blockSize));
+			const drawW = cols * blockSize;
+			const drawH = rows * blockSize;
+			// Scale source crop slightly to match drawW/drawH so every block is square with zero stretching
+			const padRatioX = drawW / w;
+			const padRatioY = drawH / h;
+			const sw = Math.min(img.naturalWidth, crop.sw * padRatioX);
+			const sh = Math.min(img.naturalHeight, crop.sh * padRatioY);
+			const sx = Math.max(0, crop.sx - (sw - crop.sw) * 0.5);
+			const sy = Math.max(0, crop.sy - (sh - crop.sh) * 0.5);
+
+			offscreen.width = cols;
+			offscreen.height = rows;
+			offCtx.imageSmoothingEnabled = true;
+			offCtx.clearRect(0, 0, cols, rows);
+			offCtx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+
+			ctx.imageSmoothingEnabled = false;
+			ctx.drawImage(offscreen, 0, 0, cols, rows, 0, 0, drawW, drawH);
+		};
+
+		const renderFrame = () => {
+			rafId = 0;
+			if (!img.complete || img.naturalWidth === 0 || img.naturalHeight === 0) return;
+
+			const rect = frame.getBoundingClientRect();
+			const w = Math.max(1, Math.round(rect.width));
+			const h = Math.max(1, Math.round(rect.height));
+			if (w === 0 || h === 0) return;
+
+			const raw = Number.parseFloat(heroBand.style.getPropertyValue('--section-progress') || '0.39');
+			const p = Math.max(0, Math.min(1, (raw - 0.44) / 0.46));
+			const stepIndex = Math.floor(p * (blockSizes.length + 1));
+			const scrollBlock = stepIndex <= 0 ? 0 : blockSizes[Math.min(blockSizes.length - 1, stepIndex - 1)];
+
+			if (scrollBlock === 0 && !pointer) {
+				ctx.clearRect(0, 0, canvas.width, canvas.height);
+				canvas.classList.remove('is-active');
+				return;
+			}
+
+			if (canvas.width !== w || canvas.height !== h) {
+				canvas.width = w;
+				canvas.height = h;
+			}
+
+			const crop = getCoverCrop(w, h);
+			ctx.clearRect(0, 0, w, h);
+
+			if (scrollBlock > 0) {
+				drawPixelatedLayer(w, h, scrollBlock, crop);
+			}
+
+			if (pointer) {
+				const outerRadius = Math.max(54, Math.min(108, Math.min(w, h) * 0.28));
+				const innerRadius = outerRadius * 0.56;
+				const outerBlock = scrollBlock >= 20 ? Math.min(48, scrollBlock + 12) : 12;
+				const innerBlock = scrollBlock >= 24 ? 48 : 24;
+
+				ctx.save();
+				ctx.beginPath();
+				ctx.arc(pointer.x, pointer.y, outerRadius, 0, Math.PI * 2);
+				ctx.clip();
+				drawPixelatedLayer(w, h, outerBlock, crop);
+				ctx.restore();
+
+				ctx.save();
+				ctx.beginPath();
+				ctx.arc(pointer.x, pointer.y, innerRadius, 0, Math.PI * 2);
+				ctx.clip();
+				drawPixelatedLayer(w, h, innerBlock, crop);
+				ctx.restore();
+			}
+
+			canvas.classList.add('is-active');
+		};
+
+		const scheduleRender = () => {
+			if (!rafId) rafId = window.requestAnimationFrame(renderFrame);
+		};
+
+		const updatePointer = (event: PointerEvent) => {
+			const rect = frame.getBoundingClientRect();
+			pointer = {
+				x: event.clientX - rect.left,
+				y: event.clientY - rect.top,
+			};
+			scheduleRender();
+		};
+
+		const clearPointer = () => {
+			pointer = null;
+			scheduleRender();
+		};
+
+		if (img.complete && img.naturalWidth > 0) {
+			scheduleRender();
+		} else {
+			img.addEventListener('load', scheduleRender, { once: true });
+		}
+
+		frame.addEventListener('pointerenter', updatePointer);
+		frame.addEventListener('pointermove', updatePointer);
+		frame.addEventListener('pointerdown', updatePointer);
+		frame.addEventListener('pointerleave', clearPointer);
+		frame.addEventListener('pointercancel', clearPointer);
+		window.addEventListener('scroll', scheduleRender, { passive: true });
+		if ('ResizeObserver' in window) {
+			new ResizeObserver(scheduleRender).observe(frame);
+		} else {
+			window.addEventListener('resize', scheduleRender, { passive: true });
+		}
+	};
+
+	setupPortraitPixelResolve();
+</script>
+
 <style>
 	.portfolio-main {
 		width: 100%;
@@ -221,7 +404,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 
 	.hero-band {
 		border-bottom: 1px solid var(--border);
-		--intro-p: clamp(0, calc((var(--section-progress, 0.42) - 0.42) / 0.58), 1);
+		--intro-p: clamp(0, calc((var(--section-progress, 0.39) - 0.39) / 0.61), 1);
 	}
 
 	.hero-sticky {
@@ -235,13 +418,90 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		position: relative;
 	}
 
+	.hero-name-wrap h1 {
+		position: relative;
+	}
+
+	@keyframes name-glitch-in {
+		0% {
+			clip-path: inset(0 0 82% 0);
+			opacity: 0;
+			transform: translate3d(-6px, 0, 0) skewX(-6deg);
+		}
+		18% {
+			clip-path: inset(38% 0 22% 0);
+			opacity: 1;
+			text-shadow: 3px 0 var(--accent), -3px 0 var(--highlight);
+			transform: translate3d(5px, 0, 0) skewX(4deg);
+		}
+		36% {
+			clip-path: inset(12% 0 54% 0);
+			text-shadow: -3px 0 var(--accent), 2px 0 var(--highlight);
+			transform: translate3d(-4px, 0, 0) skewX(-3deg);
+		}
+		56% {
+			clip-path: inset(0 0 8% 0);
+			text-shadow: 2px 0 var(--accent);
+			transform: translate3d(2px, 0, 0);
+		}
+		78% {
+			clip-path: inset(0 0 0 0);
+			text-shadow: -1px 0 var(--accent);
+			transform: translate3d(-1px, 0, 0);
+		}
+		100% {
+			clip-path: inset(0 0 0 0);
+			opacity: 1;
+			text-shadow: none;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.intro-animating) .hero-name-wrap h1 {
+			animation: name-glitch-in 620ms steps(2, end) both;
+		}
+	}
+
+	.hero-name-rule {
+		background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
+		border-radius: 2px;
+		height: 3px;
+		margin-bottom: 1.5rem;
+		transform: scaleX(calc(0.28 + var(--intro-p, 0) * 0.72));
+		transform-origin: left center;
+		width: min(220px, 55%);
+	}
+
+	.hero-bio-card {
+		border-left: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+		margin-bottom: 1.75rem;
+		padding-left: 1.15rem;
+	}
+
 	.hero-dot-accent {
-		background-image: radial-gradient(color-mix(in srgb, var(--accent) 26%, transparent) 1.5px, transparent 1.5px);
+		background-image: radial-gradient(color-mix(in srgb, var(--accent) 28%, transparent) 1.5px, transparent 1.5px);
 		background-size: 12px 12px;
-		height: 100%;
-		inset: -0.5rem -0.75rem;
+		height: 110%;
+		inset: -0.75rem -1rem;
 		mask-image: linear-gradient(90deg, #000 0%, transparent 72%);
-		opacity: 0;
+		opacity: 0.25;
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
+
+	.portrait-stage {
+		position: relative;
+	}
+
+	.portrait-backdrop {
+		background: radial-gradient(
+			circle at 50% 45%,
+			color-mix(in srgb, var(--accent) 18%, transparent),
+			transparent 70%
+		);
+		inset: -10%;
 		pointer-events: none;
 		position: absolute;
 		z-index: -1;
@@ -255,7 +515,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		color: var(--accent);
 		display: inline-flex;
 		font-size: 1rem;
-		height: 36px;
+		height: 38px;
 		justify-content: center;
 		margin-bottom: 1.25rem;
 		text-decoration: none;
@@ -263,7 +523,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 			opacity 180ms ease,
 			border-color 150ms ease,
 			transform 150ms ease;
-		width: 36px;
+		width: 38px;
 	}
 
 	.hero-scroll-cue:hover {
@@ -273,7 +533,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 
 	@media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
 		:global(html.motion-ready) .hero-band {
-			min-height: 138svh;
+			min-height: 152svh;
 		}
 
 		:global(html.motion-ready) .hero-sticky {
@@ -283,26 +543,38 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		}
 
 		:global(html.motion-ready) .hero-name-wrap {
-			transform: translate3d(0, calc(var(--intro-p) * -28px), 0);
+			transform: translate3d(0, calc(var(--intro-p) * -32px), 0) scale(calc(1 - var(--intro-p) * 0.03));
+			transform-origin: left center;
 		}
 
 		:global(html.motion-ready) .hero-dot-accent {
-			opacity: clamp(0, calc(var(--intro-p) * 1.4), 0.9);
-			transform: translate3d(calc(var(--intro-p) * 14px), 0, 0);
+			opacity: clamp(0.25, calc(0.25 + var(--intro-p) * 0.75), 0.95);
+			transform: translate3d(calc(var(--intro-p) * 18px), calc(var(--intro-p) * -8px), 0);
 		}
 
-		:global(html.motion-ready) .hero .intro,
-		:global(html.motion-ready) .hero .hero-bio {
-			transform: translate3d(0, calc(var(--intro-p) * -14px), 0);
+		:global(html.motion-ready) .hero-bio-card {
+			border-left-color: color-mix(in srgb, var(--accent) calc(45% + var(--intro-p) * 55%), var(--border));
+			transform: translate3d(0, calc(var(--intro-p) * -16px), 0);
 		}
 
-		:global(html.motion-ready) .hero .portrait-frame {
-			clip-path: inset(calc(var(--intro-p) * 3%) round var(--radius-lg));
-			transform: translate3d(0, calc(var(--intro-p) * 18px), 0);
+		:global(html.motion-ready) .hero-actions {
+			transform: translate3d(0, calc(var(--intro-p) * -8px), 0);
+		}
+
+		:global(html.motion-ready) .portrait-stage {
+			transform: translate3d(0, calc(var(--intro-p) * 20px), 0);
+		}
+
+		:global(html.motion-ready) .portrait-corner-top {
+			transform: translate3d(calc(var(--intro-p) * -6px), calc(var(--intro-p) * -6px), 0);
+		}
+
+		:global(html.motion-ready) .portrait-corner-bottom {
+			transform: translate3d(calc(var(--intro-p) * 6px), calc(var(--intro-p) * 6px), 0);
 		}
 
 		:global(html.motion-ready) .hero-scroll-cue {
-			opacity: clamp(0, calc(1 - var(--intro-p) * 5), 1);
+			opacity: clamp(0, calc(1 - var(--intro-p) * 6), 1);
 			pointer-events: auto;
 		}
 	}
@@ -565,7 +837,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 	}
 
 	.portrait-frame {
-		aspect-ratio: 4 / 5;
+		aspect-ratio: 3 / 4;
 		background:
 			radial-gradient(
 				ellipse at 50% 42%,
@@ -578,6 +850,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		box-shadow: var(--shadow-md);
 		overflow: hidden;
 		position: relative;
+		touch-action: pan-y;
 	}
 
 	.portrait-photo {
@@ -585,8 +858,26 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		height: 100%;
 		inset: 0;
 		object-fit: cover;
+		object-position: 50% 50%;
 		position: absolute;
 		width: 100%;
+	}
+
+	.portrait-pixel-canvas {
+		height: 100%;
+		image-rendering: pixelated;
+		inset: 0;
+		opacity: 0;
+		pointer-events: none;
+		position: absolute;
+		width: 100%;
+		z-index: 1;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.motion-ready) .portrait-pixel-canvas.is-active {
+			opacity: 1;
+		}
 	}
 
 	.portrait-placeholder {
@@ -747,6 +1038,16 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		box-shadow: var(--shadow-md);
 	}
 
+	.card-index {
+		color: var(--accent);
+		display: block;
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		margin-bottom: 0.45rem;
+	}
+
 	.profile-block h3 {
 		font-size: var(--text-lg);
 		margin-bottom: 0.5rem;
@@ -813,7 +1114,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 		}
 
 		.portrait-frame {
-			aspect-ratio: 4 / 3;
+			aspect-ratio: 3 / 4;
 			max-width: 380px;
 			width: 100%;
 		}
@@ -826,10 +1127,14 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 	@media (prefers-reduced-motion: reduce) {
 		.hero,
 		.hero-name-wrap,
+		.hero-name-rule,
 		.hero-dot-accent,
-		.hero .intro,
-		.hero .hero-bio,
-		.hero .portrait-frame {
+		.hero-bio-card,
+		.hero-actions,
+		.portrait-stage,
+		.portrait-frame,
+		.portrait-corner-top,
+		.portrait-corner-bottom {
 			animation: none !important;
 			clip-path: none !important;
 			transform: none !important;
@@ -861,7 +1166,8 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 
 		.hero-scroll-cue,
 		.hero-dot-accent,
-		.hero-top-bar {
+		.hero-top-bar,
+		.portrait-pixel-canvas {
 			display: none !important;
 		}
 
