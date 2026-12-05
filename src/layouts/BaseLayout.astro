@@ -38,6 +38,7 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 
 		<script>
 			let cleanupLayout: (() => void) | undefined;
+			let pageNavigationPending = false;
 
 			const setupLayout = () => {
 				cleanupLayout?.();
@@ -118,8 +119,49 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 				};
 			};
 
-			document.addEventListener('astro:page-load', setupLayout);
-			document.addEventListener('astro:before-swap', () => {
+			const onPageLoad = () => {
+				setupLayout();
+				const initialPanel = document.documentElement.dataset.panelInitial;
+				if (initialPanel && history.state?.portfolioPanelId !== initialPanel) {
+					const baseUrl = `${location.pathname}${location.search}`;
+					const baseState = { ...(history.state ?? {}), portfolioPanelBase: true };
+					history.replaceState(baseState, '', baseUrl);
+					history.pushState(
+						{ ...baseState, portfolioPanelId: initialPanel },
+						'',
+						`${baseUrl}#${initialPanel}`,
+					);
+				}
+				if (!pageNavigationPending) return;
+				pageNavigationPending = false;
+
+				const heading = document.querySelector<HTMLElement>('main h1');
+				if (heading) {
+					heading.tabIndex = -1;
+					heading.focus({ preventScroll: true });
+				}
+			};
+
+			document.addEventListener('astro:page-load', onPageLoad);
+			document.addEventListener('astro:before-swap', (event) => {
+				pageNavigationPending = true;
+				const swapEvent = event as Event & { newDocument?: Document; to?: string | URL | null };
+				const nextDocument = swapEvent.newDocument;
+				if (nextDocument?.querySelector('[data-home-panel]')) {
+					const nextRoot = nextDocument.documentElement;
+					nextRoot.classList.add('panel-navigation-ready');
+					const panelId = new URL(
+						swapEvent.to?.toString() ?? nextDocument.URL,
+						location.href,
+					).hash.slice(1);
+					if (nextDocument.getElementById(panelId)?.matches('[data-home-panel]')) {
+						nextRoot.dataset.panelInitial = panelId;
+						nextRoot.dataset.activePanel = panelId;
+					} else {
+						delete nextRoot.dataset.panelInitial;
+						delete nextRoot.dataset.activePanel;
+					}
+				}
 				cleanupLayout?.();
 				cleanupLayout = undefined;
 			});

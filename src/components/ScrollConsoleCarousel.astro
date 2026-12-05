@@ -1,4 +1,6 @@
 ---
+import { SITE_TITLE } from '../consts';
+
 interface Props {
 	headingLevel?: 'h1' | 'h2';
 }
@@ -6,17 +8,14 @@ interface Props {
 const { headingLevel = 'h2' } = Astro.props;
 
 const pages = [
-	{ number: '01', name: 'About Me', href: '/', labelTheme: 'blue', code: 'BIO-01' },
-	{ number: '02', name: 'Projects', href: '/projects/', labelTheme: 'red', code: 'PRJ-02' },
-	{ number: '03', name: 'Learn More', href: '/learn-more/', labelTheme: 'accent', code: 'LRN-03' },
-	{ number: '04', name: 'What I Learned From Others', href: '/what-i-learned/', labelTheme: 'neutral', code: 'REF-04' },
-	{ number: '05', name: 'Industry & Career Connect', href: '/professional-industry/', labelTheme: 'blue', code: 'IND-05' },
-	{ number: '06', name: 'Beyond the Classroom', href: '/beyond-classroom/', labelTheme: 'red', code: 'EXT-06' },
-	{ number: '07', name: 'How I Developed This Year', href: '/development/', labelTheme: 'accent', code: 'DEV-07' },
-	{ number: '08', name: 'Where Am I Going Next', href: '/next-steps/', labelTheme: 'neutral', code: 'NXT-08' },
+	{ id: 'learn-more', number: '01', name: 'Learn More', labelTheme: 'accent', code: 'LRN-01' },
+	{ id: 'what-i-learned', number: '02', name: 'What I Learned From Others', labelTheme: 'neutral', code: 'REF-02' },
+	{ id: 'industry-career', number: '03', name: 'Industry & Career Connect', labelTheme: 'blue', code: 'IND-03' },
+	{ id: 'beyond-classroom', number: '04', name: 'Beyond the Classroom', labelTheme: 'red', code: 'EXT-04' },
+	{ id: 'development', number: '05', name: 'How I Developed This Year', labelTheme: 'accent', code: 'DEV-05' },
+	{ id: 'next-steps', number: '06', name: 'Where Am I Going Next', labelTheme: 'neutral', code: 'NXT-06' },
 ];
 
-const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 ---
 
 <section class="scroll-carousel" id="page-select" aria-labelledby="page-select-heading" data-scroll-carousel>
@@ -28,29 +27,21 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	<div class="carousel-sticky" data-carousel-sticky>
 		<div class="carousel-ambient" aria-hidden="true"></div>
 		<div class="carousel-viewport">
-			<div class="carousel-intro">
-				<span class="carousel-kicker">OB-01 // Hardware Index</span>
-				<p class="carousel-hint">Scroll or use arrows to browse ROM modules, then click a cartridge to insert.</p>
-			</div>
-
 			<nav class="cartridge-nav" aria-label="Portfolio page cartridges">
 				<ol class="cartridge-orbit" data-cartridge-orbit>
 					{pages.map((page, index) => {
-						const normalizedHref = page.href.replace(/\/+$/, '') || '/';
-						const isRouteCurrent = currentPath === normalizedHref;
 						return (
 							<li data-orbit-item={index}>
 								<div class="cart-ground-shadow" aria-hidden="true" data-cart-shadow></div>
 								<a
 									class:list={['page-cartridge', `cartridge--${page.labelTheme}`]}
-									href={page.href}
+									href={`#${page.id}`}
 									aria-label={`${page.number} ${page.name}`}
-									aria-current={isRouteCurrent ? 'page' : undefined}
 									data-page-index={index}
+									data-panel-id={page.id}
 									data-page-number={page.number}
 									data-page-name={page.name}
 									data-page-code={page.code}
-									data-route-current={isRouteCurrent ? 'true' : 'false'}
 								>
 									<div class="cartridge-3d" aria-hidden="true">
 										<div class="cart-face cart-face--front">
@@ -363,84 +354,99 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					</g>
 				</svg>
 
-				<a class="console-screen-text" href="/" data-screen-link>
-					<span class="screen-telemetry">
-						<span class="screen-sys">OB-01</span>
-						<span class="screen-badge" data-screen-index>01 / 0{pages.length}</span>
-						<span class="screen-state" data-screen-state>READY</span>
-					</span>
-					<span class="screen-title" data-screen-label>Select a page</span>
-					<span class="screen-cta" data-screen-cta>Open section <span aria-hidden="true">→</span></span>
-					<span class="screen-scanline" aria-hidden="true"></span>
-				</a>
-			</div>
-
-			<div class="carousel-controls" data-carousel-controls aria-label="Carousel controls">
-				<button
-					type="button"
-					class="carousel-btn"
-					aria-label="Previous cartridge"
-					data-carousel-prev
-				>
-					<span aria-hidden="true">←</span>
-				</button>
-				<div class="carousel-dots" role="group" aria-label="Jump to cartridge">
-					{pages.map((page, index) => (
-						<button
-							type="button"
-							class="carousel-dot"
-							aria-label={`Select ${page.number} ${page.name}`}
-							data-carousel-dot={index}
-						/>
-					))}
+				<div class="console-screen-window" data-console-screen aria-hidden="true">
+					<div class="console-screen-boot">
+						<span>{SITE_TITLE.split(' | ')[0]}</span>
+						<span class="console-boot-progress"><span></span></span>
+					</div>
+					<div class="console-screen-page" data-screen-page>
+						<div class="console-screen-title-card" data-screen-title-card>
+							<span data-screen-number></span>
+							<strong data-screen-page-name></strong>
+						</div>
+					</div>
 				</div>
-				<button
-					type="button"
-					class="carousel-btn"
-					aria-label="Next cartridge"
-					data-carousel-next
-				>
-					<span aria-hidden="true">→</span>
-				</button>
 			</div>
 		</div>
 	</div>
 
 	<nav class="print-page-links" aria-label="Print site pages">
 		<ul>
-			{pages.map((page) => <li><a href={page.href}>{page.number} — {page.name}</a></li>)}
+			{pages.map((page) => <li><a href={`#${page.id}`}>{page.number} — {page.name}</a></li>)}
 		</ul>
 	</nav>
 </section>
 
 <script>
-	import { navigate } from 'astro:transitions/client';
-
 	let disposeCarousel: (() => void) | undefined;
 
 	const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 	const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 	const easeInOutCubic = (t: number) =>
 		t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+	const toMilliseconds = (value: string) => {
+		const duration = Number.parseFloat(value);
+		if (!Number.isFinite(duration)) return Number.NaN;
+		return value.trim().endsWith('ms') ? duration : duration * 1000;
+	};
+
+	interface ScreenBounds {
+		left: number;
+		top: number;
+		width: number;
+		height: number;
+	}
+
+	interface SceneTransform {
+		x: number;
+		y: number;
+		scale: number;
+	}
 
 	interface InsertState {
 		index: number;
-		href: string;
 		number: string;
 		name: string;
-		isRouteCurrent: boolean;
 		startTime: number;
 		startProgress: number;
-		phase1Duration: number;
-		phase2Duration: number;
-		phase3Duration: number;
+		liftDuration: number;
+		insertDuration: number;
+		bootDuration: number;
+		pageDuration: number;
+		zoomDuration: number;
+		cartridgeStart: {
+			x: number;
+			y: number;
+			z: number;
+			rotY: number;
+			rotX: number;
+			rotZ: number;
+			scale: number;
+		};
 		dxSlot: number;
 		dyStart: number;
 		dyEnd: number;
+		visibleStripHeight: number;
 		slotMatchScale: number;
 		slotLipViewportY: number;
+		cartridgeBounds: ScreenBounds;
+		screenBounds: ScreenBounds;
+		viewportWidth: number;
+		viewportHeight: number;
+		sceneLeft: number;
+		sceneTop: number;
+		panel: HTMLElement | null;
+		insertedCartridge: HTMLAnchorElement | null;
+		zoomStarted: boolean;
+		zoomSegmentStart: number;
+		zoomSegmentDuration: number;
+		zoomFrom: SceneTransform;
+		zoomTarget: SceneTransform;
+		currentTransform: SceneTransform;
+		smallScreenZoom: boolean;
 		navigated: boolean;
 		seatedApplied: boolean;
+		pageApplied: boolean;
 	}
 
 	const initializeCarousel = () => {
@@ -455,15 +461,13 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		const links = Array.from(section?.querySelectorAll<HTMLAnchorElement>('[data-page-index]') ?? []);
 		const shadows = items.map((item) => item.querySelector<HTMLElement>('[data-cart-shadow]'));
 		const consoleFrame = section?.querySelector<HTMLElement>('[data-console-frame]');
+		const screenGlass = consoleFrame?.querySelector<SVGRectElement>('.ob-screen-glass');
+		const screenWindow = consoleFrame?.querySelector<HTMLElement>('[data-console-screen]');
+		const screenPage = screenWindow?.querySelector<HTMLElement>('[data-screen-page]');
+		const screenTitleCard = screenWindow?.querySelector<HTMLElement>('[data-screen-title-card]');
+		const screenNumber = screenTitleCard?.querySelector<HTMLElement>('[data-screen-number]');
+		const screenPageName = screenTitleCard?.querySelector<HTMLElement>('[data-screen-page-name]');
 		const slotTarget = section?.querySelector<HTMLElement>('[data-console-slot]');
-		const screenLink = section?.querySelector<HTMLAnchorElement>('[data-screen-link]');
-		const screenLabel = section?.querySelector<HTMLElement>('[data-screen-label]');
-		const screenIndex = section?.querySelector<HTMLElement>('[data-screen-index]');
-		const screenState = section?.querySelector<HTMLElement>('[data-screen-state]');
-		const screenCta = section?.querySelector<HTMLElement>('[data-screen-cta]');
-		const prevBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-prev]');
-		const nextBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-next]');
-		const dotBtns = Array.from(section?.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]') ?? []);
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 		if (
@@ -472,25 +476,55 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			!nav ||
 			!orbit ||
 			!consoleFrame ||
+			!screenGlass ||
+			!screenWindow ||
+			!screenPage ||
+			!screenTitleCard ||
+			!screenNumber ||
+			!screenPageName ||
 			!slotTarget ||
-			!screenLink ||
-			!screenLabel ||
-			!screenIndex ||
-			links.length < 2 ||
-			reducedMotion.matches
+			links.length < 2
 		) {
 			return;
 		}
 
+		const durations = {
+			lift: toMilliseconds(
+				getComputedStyle(document.documentElement).getPropertyValue('--cartridge-lift-duration'),
+			),
+			insert: toMilliseconds(
+				getComputedStyle(document.documentElement).getPropertyValue('--cartridge-insert-duration'),
+			),
+			boot: toMilliseconds(
+				getComputedStyle(document.documentElement).getPropertyValue('--console-boot-duration'),
+			),
+			page: toMilliseconds(
+				getComputedStyle(document.documentElement).getPropertyValue('--page-display-duration'),
+			),
+			zoom: toMilliseconds(
+				getComputedStyle(document.documentElement).getPropertyValue('--screen-zoom-duration'),
+			),
+		};
+		if (Object.values(durations).some((duration) => !Number.isFinite(duration) || duration <= 0)) {
+			console.error('ScrollConsoleCarousel: animation durations are missing or invalid.');
+			return;
+		}
+
 		section.classList.add('is-enhanced');
-		section.classList.remove('is-inserting', 'is-cartridge-seated');
+		section.classList.remove(
+			'is-inserting',
+			'is-cartridge-lifting',
+			'is-cartridge-seated',
+			'is-console-booting',
+			'is-page-displayed',
+			'is-zooming',
+		);
 		consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
-		screenLink.classList.remove('is-booting');
 
 		let stepSize = 0;
 		let scrollRange = 0;
 		let sectionTop = 0;
-		let activeIndex = -1;
+		let hasInitialProgress = false;
 		let rafId = 0;
 		let lastFrameTime = 0;
 		let targetProgress = 0;
@@ -499,47 +533,507 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		let insertState: InsertState | null = null;
 		let resetTimeoutId = 0;
 
+		const clearSceneZoom = () => {
+			section.classList.remove('is-zooming');
+			stage.style.removeProperty('transform');
+			stage.style.removeProperty('transform-origin');
+			stage.style.removeProperty('will-change');
+		};
+
 		const resetVisualState = () => {
 			if (resetTimeoutId) {
 				window.clearTimeout(resetTimeoutId);
 				resetTimeoutId = 0;
 			}
+			insertState?.insertedCartridge?.remove();
 			insertState = null;
-			section.classList.remove('is-inserting', 'is-cartridge-seated');
+			section.classList.remove(
+				'is-inserting',
+				'is-cartridge-lifting',
+				'is-cartridge-seated',
+				'is-console-booting',
+				'is-page-displayed',
+			);
 			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
-			screenLink.classList.remove('is-booting');
-			if (screenState) screenState.textContent = 'READY';
-			if (screenCta) screenCta.innerHTML = 'Open section <span aria-hidden="true">→</span>';
+			clearSceneZoom();
+			screenPage.classList.remove('has-live-preview');
+			screenPage.replaceChildren(screenTitleCard);
+			screenNumber.textContent = '';
+			screenPageName.textContent = '';
 			links.forEach((link) => {
 				link.classList.remove('is-inserting-target');
+				link.style.removeProperty('opacity');
 				link.style.removeProperty('clip-path');
 			});
-			activeIndex = -1;
-			syncScreenToIndex(Math.round(currentProgress));
 			requestTick();
 		};
 
-		const syncScreenToIndex = (index: number) => {
-			const clampedIdx = clamp(index, 0, links.length - 1);
-			if (activeIndex === clampedIdx) return;
-			const link = links[clampedIdx];
-			if (!link) return;
-			const name = link.dataset.pageName ?? 'Select a page';
-			const number = link.dataset.pageNumber ?? '01';
-			screenLabel.textContent = name;
-			screenIndex.textContent = `${number} / ${String(links.length).padStart(2, '0')}`;
-			screenLink.href = link.getAttribute('href') ?? '/';
-			screenLink.setAttribute('aria-label', `Open ${name}`);
-			screenLink.classList.add('is-active');
-			activeIndex = clampedIdx;
+		const readSceneGeometry = () => {
+			const transform = stage.style.transform;
+			const isZooming = section.classList.contains('is-zooming');
+			if (isZooming) stage.style.transform = 'none';
+			const screenRect = screenGlass.getBoundingClientRect();
+			const sceneRect = stage.getBoundingClientRect();
+			if (isZooming) stage.style.transform = transform;
+			return {
+				screen: {
+					left: screenRect.left,
+					top: screenRect.top,
+					width: screenRect.width,
+					height: screenRect.height,
+				},
+				sceneLeft: sceneRect.left,
+				sceneTop: sceneRect.top,
+			};
+		};
 
-			dotBtns.forEach((dot, dotIdx) => {
-				dot.classList.toggle('is-active', dotIdx === clampedIdx);
-				dot.setAttribute('aria-pressed', dotIdx === clampedIdx ? 'true' : 'false');
+		const computeZoomTarget = (
+			bounds: ScreenBounds,
+			sceneLeft: number,
+			sceneTop: number,
+		): SceneTransform => {
+			const scale = Math.max(
+				window.innerWidth / bounds.width,
+				window.innerHeight / bounds.height,
+			);
+			const screenCenterX = bounds.left - sceneLeft + bounds.width / 2;
+			const screenCenterY = bounds.top - sceneTop + bounds.height / 2;
+			return {
+				x: window.innerWidth / 2 - screenLeft - screenCenterX * scale,
+				y: window.innerHeight / 2 - sceneTop - screenCenterY * scale,
+				scale,
+			};
+		};
+
+		const panelIds = new Set(
+			Array.from(document.querySelectorAll<HTMLElement>('[data-home-panel]')).map((panel) => panel.id),
+		);
+		const panelOrigins = new Map(
+			Array.from(document.querySelectorAll<HTMLElement>('[data-home-panel]')).map((panel) => [
+				panel,
+				{ parent: panel.parentNode, next: panel.nextSibling },
+			]),
+		);
+		const inertStates = new Map<HTMLElement, boolean>();
+		let activePanel: HTMLElement | null = null;
+		let activePanelState: InsertState | null = null;
+		let activePanelOpener: HTMLElement | null = null;
+		let closingPanel = false;
+		let closeFrame = 0;
+		let printPanelId: string | null = null;
+
+		const getPanel = (id: string) => {
+			const panel = document.getElementById(id);
+			return panel?.matches('[data-home-panel]') ? panel : null;
+		};
+
+		const setPanelTransform = (
+			panel: HTMLElement,
+			scale: number,
+			centerX: number,
+			centerY: number,
+		) => {
+			const x = centerX - window.innerWidth * scale / 2;
+			const y = centerY - window.innerHeight * scale / 2;
+			panel.style.transform =
+				`translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+		};
+
+		const setPanelContentScale = (panel: HTMLElement, scale: number) => {
+			const content = panel.querySelector<HTMLElement>('[data-panel-viewport-content]');
+			if (!content) return;
+			if (Math.abs(scale - 1) < 0.0001) {
+				content.style.removeProperty('transform');
+			} else {
+				content.style.transform = `scale(${scale.toFixed(5)})`;
+			}
+		};
+
+		const getPanelContentPreviewScale = (state: InsertState) => {
+			const coverScale = Math.max(
+				state.screenBounds.width / window.innerWidth,
+				state.screenBounds.height / window.innerHeight,
+			);
+			return coverScale * state.zoomTarget.scale;
+		};
+
+		const showPanelInScreen = (state: InsertState) => {
+			const link = links[state.index];
+			const id = link?.dataset.panelId;
+			const panel = id ? getPanel(id) : null;
+			if (!panel) {
+				console.error(`ScrollConsoleCarousel: panel "${id ?? ''}" was not found.`);
+				return null;
+			}
+			state.panel = panel;
+			panel.classList.add('is-panel-visible');
+			panel.classList.remove('is-panel-open');
+			panel.setAttribute('aria-hidden', 'true');
+			stage.style.transformOrigin = '0 0';
+			stage.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+			const sceneRect = stage.getBoundingClientRect();
+			state.sceneLeft = sceneRect.left;
+			state.sceneTop = sceneRect.top;
+			panel.style.position = 'fixed';
+			panel.style.left = '0';
+			panel.style.top = '0';
+			panel.style.width = `${window.innerWidth}px`;
+			panel.style.height = `${window.innerHeight}px`;
+			panel.style.transformOrigin = '0 0';
+			panel.style.zIndex = '3';
+			panel.style.overflow = 'hidden';
+			const previewScale = 1 / Math.max(
+				window.innerWidth / state.screenBounds.width,
+				window.innerHeight / state.screenBounds.height,
+			);
+			const centerX =
+				state.screenBounds.left - state.sceneLeft + state.screenBounds.width / 2;
+			const centerY =
+				state.screenBounds.top - state.sceneTop + state.screenBounds.height / 2;
+			setPanelTransform(panel, previewScale, centerX, centerY);
+			setPanelContentScale(panel, getPanelContentPreviewScale(state));
+			screenPage.replaceChildren(panel);
+			return panel;
+		};
+
+		const lockBehindPanel = (panel: HTMLElement) => {
+			inertStates.clear();
+			Array.from(document.body.children).forEach((element) => {
+				if (!(element instanceof HTMLElement) || element === panel) return;
+				inertStates.set(element, element.inert);
+				element.inert = true;
 			});
+			document.documentElement.classList.add('panel-open');
+		};
 
-			if (prevBtn) prevBtn.disabled = clampedIdx === 0;
-			if (nextBtn) nextBtn.disabled = clampedIdx === links.length - 1;
+		const unlockBehindPanel = () => {
+			inertStates.forEach((wasInert, element) => {
+				if (element.isConnected) element.inert = wasInert;
+			});
+			inertStates.clear();
+			document.documentElement.classList.remove('panel-open');
+			delete document.documentElement.dataset.activePanel;
+		};
+
+		const focusPanelHeading = (panel: HTMLElement) => {
+			panel.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+		};
+
+		const ensurePanelHistory = (id: string) => {
+			if (history.state?.portfolioPanelId === id) return;
+			const baseUrl = `${location.pathname}${location.search}`;
+			const baseState = { ...(history.state ?? {}), portfolioPanelBase: true };
+			history.replaceState(baseState, '', baseUrl);
+			history.pushState(
+				{ ...baseState, portfolioPanelId: id },
+				'',
+				`${baseUrl}#${id}`,
+			);
+		};
+
+		const movePanelToViewport = (panel: HTMLElement) => {
+			if (panel.parentElement !== document.body) document.body.append(panel);
+			panel.style.position = 'fixed';
+			panel.style.inset = '0';
+			panel.style.left = '0';
+			panel.style.top = '0';
+			panel.style.width = '100vw';
+			panel.style.height = '100dvh';
+			panel.style.transform = 'none';
+			panel.style.transformOrigin = '0 0';
+			panel.style.overflow = 'auto';
+			panel.style.zIndex = '1001';
+			panel.classList.add('is-panel-open', 'is-panel-visible');
+			panel.removeAttribute('aria-hidden');
+			panel.setAttribute('role', 'dialog');
+			panel.setAttribute('aria-modal', 'true');
+		};
+
+		const finishPanelOpen = (state: InsertState, addHistory = true) => {
+			if (state.navigated) return;
+			const panel = state.panel ?? showPanelInScreen(state);
+			if (!panel) return;
+			state.navigated = true;
+			movePanelToViewport(panel);
+			setPanelContentScale(panel, 1);
+			activePanel = panel;
+			activePanelState = state;
+			activePanelOpener = links[state.index] ?? null;
+			const id = panel.id;
+			document.documentElement.dataset.activePanel = id;
+			lockBehindPanel(panel);
+			if (addHistory && location.hash !== `#${id}`) {
+				history.pushState(
+					{ ...(history.state ?? {}), portfolioPanelId: id },
+					'',
+					`${location.pathname}${location.search}#${id}`,
+				);
+			}
+			window.requestAnimationFrame(() => focusPanelHeading(panel));
+			if (rafId) {
+				window.cancelAnimationFrame(rafId);
+				rafId = 0;
+			}
+		};
+
+		const clearPanelInlineStyles = (panel: HTMLElement) => {
+			[
+				'position',
+				'inset',
+				'left',
+				'top',
+				'width',
+				'height',
+				'transform',
+				'transform-origin',
+				'overflow',
+				'z-index',
+				'opacity',
+			].forEach((property) => panel.style.removeProperty(property));
+			panel.classList.remove('is-panel-visible', 'is-panel-open');
+			panel.removeAttribute('aria-hidden');
+			panel.removeAttribute('role');
+			panel.removeAttribute('aria-modal');
+			setPanelContentScale(panel, 1);
+		};
+
+		const finishPanelClose = () => {
+			const panel = activePanel;
+			if (!panel) return;
+			if (closeFrame) {
+				window.cancelAnimationFrame(closeFrame);
+				closeFrame = 0;
+			}
+			panel.remove();
+			clearPanelInlineStyles(panel);
+			const origin = panelOrigins.get(panel);
+			if (origin?.parent) {
+				origin.parent.insertBefore(
+					panel,
+					origin.next?.parentNode === origin.parent ? origin.next : null,
+				);
+			}
+			screenPage.replaceChildren(screenTitleCard);
+			activePanel = null;
+			activePanelState = null;
+			closingPanel = false;
+			delete document.documentElement.dataset.panelInitial;
+			unlockBehindPanel();
+			resetVisualState();
+			if (activePanelOpener?.isConnected) activePanelOpener.focus({ preventScroll: true });
+			activePanelOpener = null;
+		};
+
+		const openPanelInstantly = (id: string, opener: HTMLElement | null = null) => {
+			if (!panelIds.has(id)) return;
+			ensurePanelHistory(id);
+			const panel = getPanel(id);
+			if (!panel) {
+				console.error(`ScrollConsoleCarousel: panel "${id}" was not found.`);
+				return;
+			}
+			if (activePanel && activePanel !== panel) finishPanelClose();
+			panel.classList.add('is-panel-visible');
+			movePanelToViewport(panel);
+			activePanel = panel;
+			activePanelState = null;
+			activePanelOpener = opener;
+			document.documentElement.dataset.panelInitial = id;
+			document.documentElement.dataset.activePanel = id;
+			lockBehindPanel(panel);
+			window.requestAnimationFrame(() => focusPanelHeading(panel));
+		};
+
+		const closePanel = (animate = true) => {
+			if (!activePanel || closingPanel) return;
+			const panel = activePanel;
+			const state = activePanelState;
+			if (!animate || reducedMotion.matches || !state || state.smallScreenZoom) {
+				if (state && animate && state.smallScreenZoom && !reducedMotion.matches) {
+					const origin = state.cartridgeBounds;
+					const startScale = Math.max(
+						origin.width / window.innerWidth,
+						origin.height / window.innerHeight,
+					);
+					const x = origin.left + origin.width / 2 - window.innerWidth / 2;
+					const y = origin.top + origin.height / 2 - window.innerHeight / 2;
+					const startedAt = performance.now();
+					closingPanel = true;
+					const animateSmallClose = (now: number) => {
+						const amount = easeInOutCubic(clamp((now - startedAt) / state.zoomDuration, 0, 1));
+						const scale = 1 + (startScale - 1) * amount;
+						const offsetX = x * amount;
+						const offsetY = y * amount;
+						panel.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+						panel.style.opacity = String(1 - amount * 0.85);
+						setPanelContentScale(
+							panel,
+							1 + (getPanelContentPreviewScale(state) - 1) * amount,
+						);
+						if (amount < 1) closeFrame = window.requestAnimationFrame(animateSmallClose);
+						else finishPanelClose();
+					};
+					closeFrame = window.requestAnimationFrame(animateSmallClose);
+					return;
+				}
+				finishPanelClose();
+				return;
+			}
+			closingPanel = true;
+			if (panel.parentElement !== screenPage) {
+				panel.classList.remove('is-panel-open');
+				panel.style.position = 'fixed';
+				panel.style.inset = 'auto';
+				panel.style.left = '0';
+				panel.style.top = '0';
+				panel.style.width = `${window.innerWidth}px`;
+				panel.style.height = `${window.innerHeight}px`;
+				panel.style.transformOrigin = '0 0';
+				panel.style.overflow = 'hidden';
+				panel.style.zIndex = '3';
+				screenPage.replaceChildren(panel);
+			}
+			const initial = { ...state.zoomTarget };
+			const initialScale = initial.scale;
+			const centerX =
+				state.screenBounds.left - state.sceneLeft + state.screenBounds.width / 2;
+			const centerY =
+				state.screenBounds.top - state.sceneTop + state.screenBounds.height / 2;
+			const start = performance.now();
+			const animateClose = (now: number) => {
+				const amount = easeInOutCubic(clamp((now - start) / state.zoomDuration, 0, 1));
+				const remaining = 1 - amount;
+				const scene = {
+					x: initial.x * remaining,
+					y: initial.y * remaining,
+					scale: 1 + (initialScale - 1) * remaining,
+				};
+				stage.style.transform = `translate3d(${scene.x.toFixed(2)}px, ${scene.y.toFixed(2)}px, 0) scale(${scene.scale.toFixed(5)})`;
+				setPanelTransform(panel, 1 / scene.scale, centerX, centerY);
+				setPanelContentScale(
+					panel,
+					1 + (getPanelContentPreviewScale(state) - 1) * amount,
+				);
+				if (amount < 1) closeFrame = window.requestAnimationFrame(animateClose);
+				else finishPanelClose();
+			};
+			closeFrame = window.requestAnimationFrame(animateClose);
+		};
+
+		const skipAnimation = (state: InsertState) => {
+			if (state.navigated) return;
+			section.classList.add('is-page-displayed');
+			if (!state.panel) showPanelInScreen(state);
+			if (!state.smallScreenZoom) {
+				stage.style.transform = `translate3d(${state.zoomTarget.x}px, ${state.zoomTarget.y}px, 0) scale(${state.zoomTarget.scale})`;
+			}
+			finishPanelOpen(state);
+		};
+
+		const onAnimationClick = (event: MouseEvent) => {
+			if (closingPanel) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				finishPanelClose();
+				return;
+			}
+			if (!insertState || insertState.navigated) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			skipAnimation(insertState);
+		};
+
+		const onAnimationKeyDown = (event: KeyboardEvent) => {
+			if (closingPanel) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				finishPanelClose();
+				return;
+			}
+			if (!insertState || insertState.navigated) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			skipAnimation(insertState);
+		};
+
+		const onPanelCloseClick = (event: MouseEvent) => {
+			const closeButton = event.target instanceof Element
+				? event.target.closest<HTMLElement>('[data-panel-close]')
+				: null;
+			if (!closeButton || !activePanel) return;
+			event.preventDefault();
+			if (location.hash === `#${activePanel.id}` && history.state?.portfolioPanelId) {
+				history.back();
+			} else {
+				closePanel(true);
+			}
+		};
+
+		const onPanelKeyDown = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape' || !activePanel) return;
+			event.preventDefault();
+			if (location.hash === `#${activePanel.id}` && history.state?.portfolioPanelId) {
+				history.back();
+			} else {
+				closePanel(true);
+			}
+		};
+
+		const onLocationChange = () => {
+			const id = location.hash.slice(1);
+			if (panelIds.has(id)) {
+				document.documentElement.dataset.panelInitial = id;
+				if (activePanel?.id !== id) openPanelInstantly(id);
+			} else {
+				delete document.documentElement.dataset.panelInitial;
+				if (activePanel) closePanel(true);
+			}
+		};
+
+		const onBeforePrint = () => {
+			if (!activePanel) return;
+			printPanelId = activePanel.id;
+			finishPanelClose();
+		};
+
+		const onAfterPrint = () => {
+			if (!printPanelId) return;
+			openPanelInstantly(printPanelId);
+			printPanelId = null;
+		};
+
+		const startScreenZoom = (state: InsertState, elapsed: number) => {
+			const geometry = readSceneGeometry();
+			state.zoomFrom = { ...state.currentTransform };
+			state.zoomTarget = computeZoomTarget(
+				state.screenBounds,
+				geometry.sceneLeft,
+				geometry.sceneTop,
+			);
+			state.zoomSegmentStart = elapsed;
+			state.zoomSegmentDuration = state.zoomDuration;
+			state.zoomStarted = true;
+			state.smallScreenZoom = window.innerWidth <= 600 || window.innerHeight <= 580;
+
+			if (state.smallScreenZoom) {
+				const panel = state.panel ?? showPanelInScreen(state);
+				if (!panel) return;
+				const origin = state.cartridgeBounds;
+				const scale = Math.max(
+					origin.width / window.innerWidth,
+					origin.height / window.innerHeight,
+				);
+				const x = origin.left + origin.width / 2 - window.innerWidth / 2;
+				const y = origin.top + origin.height / 2 - window.innerHeight / 2;
+				movePanelToViewport(panel);
+				panel.style.transformOrigin = 'center';
+				panel.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+				return;
+			}
+
+			stage.style.transformOrigin = '0 0';
+			stage.style.willChange = 'transform';
+			section.classList.add('is-zooming');
 		};
 
 		const readTargetProgress = () =>
@@ -576,6 +1070,45 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			link.style.setProperty('--side-r-shade', rightSideShade.toFixed(3));
 		};
 
+		const reparentInsertedCartridge = (
+			link: HTMLAnchorElement,
+			state: InsertState,
+		) => {
+			const sourceBounds = link.getBoundingClientRect();
+			const consoleBounds = consoleFrame.getBoundingClientRect();
+			const clone = link.cloneNode(true) as HTMLAnchorElement;
+			clone.removeAttribute('href');
+			clone.removeAttribute('aria-current');
+			clone.removeAttribute('data-page-index');
+			clone.setAttribute('aria-hidden', 'true');
+			clone.tabIndex = -1;
+			clone.inert = true;
+			clone.classList.remove('is-inserting-target');
+			clone.classList.add('console-inserted-cartridge');
+			clone.style.position = 'absolute';
+			clone.style.left = `${sourceBounds.left - consoleBounds.left}px`;
+			clone.style.top = `${sourceBounds.top - consoleBounds.top}px`;
+			clone.style.width = `${sourceBounds.width}px`;
+			clone.style.height = `${sourceBounds.height}px`;
+			clone.style.margin = '0';
+			clone.style.transform = 'none';
+			clone.style.transition = 'none';
+			clone.style.zIndex = '3';
+			clone.style.pointerEvents = 'none';
+			clone.style.clipPath =
+				`inset(0px 0px calc(100% - ${state.visibleStripHeight}px) 0px)`;
+
+			consoleFrame.append(clone);
+			const reparentedBounds = clone.getBoundingClientRect();
+			clone.style.left =
+				`${sourceBounds.left - consoleBounds.left + sourceBounds.left - reparentedBounds.left}px`;
+			clone.style.top =
+				`${sourceBounds.top - consoleBounds.top + sourceBounds.top - reparentedBounds.top}px`;
+			clone.style.removeProperty('transition');
+			state.insertedCartridge = clone;
+			link.style.opacity = '0';
+		};
+
 		const renderFrame = (now: number) => {
 			rafId = 0;
 			const dt = lastFrameTime ? clamp((now - lastFrameTime) / 1000, 0.001, 0.05) : 1 / 60;
@@ -601,14 +1134,18 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			const shadowYOffset = baseHeight * 0.54;
 
 			if (insertState) {
+				if (insertState.navigated) return;
 				keepRunning = true;
 				const elapsed = now - insertState.startTime;
 				const {
 					index: targetIdx,
-					phase1Duration,
-					phase2Duration,
-					phase3Duration,
+					liftDuration,
+					insertDuration,
+					bootDuration,
+					pageDuration,
+					zoomDuration,
 					startProgress,
+					cartridgeStart,
 					dxSlot,
 					dyStart,
 					dyEnd,
@@ -616,28 +1153,101 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					slotLipViewportY,
 				} = insertState;
 
-				const t1 = clamp(elapsed / phase1Duration, 0, 1);
-				const e1 = easeOutCubic(t1);
-				const t2 = clamp((elapsed - phase1Duration) / phase2Duration, 0, 1);
-				const e2 = easeInOutCubic(t2);
+				const liftEnd = liftDuration;
+				const insertEnd = liftEnd + insertDuration;
+				const bootEnd = insertEnd + bootDuration;
+				const pageEnd = bootEnd + pageDuration;
+				const animationEnd = pageEnd + zoomDuration;
+				const liftAmount = easeOutCubic(clamp(elapsed / liftDuration, 0, 1));
+				const insertionAmount = easeInOutCubic(
+					clamp((elapsed - liftEnd) / insertDuration, 0, 1),
+				);
+				if (elapsed >= liftEnd) section.classList.remove('is-cartridge-lifting');
 
-				currentProgress = startProgress + (targetIdx - startProgress) * e1;
+				currentProgress = startProgress + (targetIdx - startProgress) * liftAmount;
 				scrollVelocity *= Math.exp(-16 * dt);
 
-				const partAmount = easeOutCubic(clamp(elapsed / phase1Duration, 0, 1));
-				const alignAmount = e1;
-
-				if (t2 > 0.12 && !consoleFrame.classList.contains('is-dock-active')) {
+				if (
+					elapsed >= liftEnd + insertDuration * 0.12 &&
+					!consoleFrame.classList.contains('is-dock-active')
+				) {
 					consoleFrame.classList.add('is-dock-active');
 				}
 
-				if (t2 >= 1 && !insertState.seatedApplied) {
+				if (elapsed >= insertEnd && !insertState.seatedApplied) {
 					insertState.seatedApplied = true;
-					section.classList.add('is-cartridge-seated');
+					section.classList.add('is-cartridge-seated', 'is-console-booting');
 					consoleFrame.classList.add('is-cartridge-seated');
-					screenLink.classList.add('is-booting');
-					if (screenState) screenState.textContent = 'MOUNTED';
-					if (screenCta) screenCta.textContent = 'Booting module...';
+				}
+
+				if (elapsed >= bootEnd && !insertState.pageApplied) {
+					insertState.pageApplied = true;
+					section.classList.add('is-page-displayed');
+				}
+
+				if (elapsed >= pageEnd && !insertState.zoomStarted) {
+					startScreenZoom(insertState, pageEnd);
+				}
+
+				if (insertState.zoomStarted && !insertState.smallScreenZoom) {
+					const progress = clamp(
+						(elapsed - insertState.zoomSegmentStart) /
+							Math.max(1, insertState.zoomSegmentDuration),
+						0,
+						1,
+					);
+					const amount = easeInOutCubic(progress);
+					const transform = {
+						x: insertState.zoomFrom.x + (insertState.zoomTarget.x - insertState.zoomFrom.x) * amount,
+						y: insertState.zoomFrom.y + (insertState.zoomTarget.y - insertState.zoomFrom.y) * amount,
+						scale:
+							insertState.zoomFrom.scale +
+							(insertState.zoomTarget.scale - insertState.zoomFrom.scale) * amount,
+					};
+					insertState.currentTransform = transform;
+					stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.scale.toFixed(5)})`;
+					if (insertState.panel) {
+						const centerX =
+							insertState.screenBounds.left -
+							insertState.sceneLeft +
+							insertState.screenBounds.width / 2;
+						const centerY =
+							insertState.screenBounds.top -
+							insertState.sceneTop +
+							insertState.screenBounds.height / 2;
+						setPanelTransform(insertState.panel, 1 / transform.scale, centerX, centerY);
+						const previewScale = getPanelContentPreviewScale(insertState);
+						setPanelContentScale(
+							insertState.panel,
+							previewScale + (1 - previewScale) * amount,
+						);
+					}
+				} else if (insertState.zoomStarted && insertState.smallScreenZoom && insertState.panel) {
+					const progress = clamp(
+						(elapsed - insertState.zoomSegmentStart) /
+							Math.max(1, insertState.zoomSegmentDuration),
+						0,
+						1,
+					);
+					const amount = easeInOutCubic(progress);
+					const { cartridgeBounds: origin } = insertState;
+					const startScale = Math.max(
+						origin.width / window.innerWidth,
+						origin.height / window.innerHeight,
+					);
+					const startX = origin.left + origin.width / 2 - window.innerWidth / 2;
+					const startY = origin.top + origin.height / 2 - window.innerHeight / 2;
+					const x = startX * (1 - amount);
+					const y = startY * (1 - amount);
+					const scale = startScale + (1 - startScale) * amount;
+					insertState.panel.style.transform =
+						`translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+					insertState.panel.style.opacity = (0.82 + amount * 0.18).toFixed(3);
+					const previewContentScale = getPanelContentPreviewScale(insertState);
+					setPanelContentScale(
+						insertState.panel,
+						previewContentScale + (1 - previewContentScale) * amount,
+					);
 				}
 
 				links.forEach((link, idx) => {
@@ -656,15 +1266,15 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 						const baseY = (1 - Math.cos(rad)) * radiusY + 14;
 						const baseZ = (Math.cos(rad) - 1) * radiusZ;
 
-						const x = baseX + dir * partAmount * (mobile ? 95 : 175);
-						const y = baseY + partAmount * 18;
-						const z = baseZ - partAmount * 240;
-						const rotY = -angle * 0.85 - dir * partAmount * 14;
-						const rotX = 6 + partAmount * 8;
+						const x = baseX + dir * liftAmount * (mobile ? 95 : 175);
+						const y = baseY + liftAmount * 18;
+						const z = baseZ - liftAmount * 240;
+						const rotY = -angle * 0.85 - dir * liftAmount * 14;
+						const rotX = 6 + liftAmount * 8;
 						const rotZ = clamp(distance * -2.0, -6, 6);
-						const scale = Math.max(0.45, 0.96 - absDistance * 0.1 - partAmount * 0.12);
+						const scale = Math.max(0.45, 0.96 - absDistance * 0.1 - liftAmount * 0.12);
 						const baseOpacity = clamp(1 - Math.max(0, absDistance - 0.85) * 0.35, 0, 1);
-						const opacity = baseOpacity * (1 - partAmount);
+						const opacity = baseOpacity * (1 - liftAmount);
 
 						link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
 						item.style.opacity = opacity.toFixed(3);
@@ -674,45 +1284,44 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 						applyCartridgeLighting(link, rotY, 0);
 
 						if (shadow) {
-							shadow.style.opacity = (0.14 * (1 - partAmount)).toFixed(3);
+							shadow.style.opacity = (0.14 * (1 - liftAmount)).toFixed(3);
 							shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowYOffset).toFixed(1)}px), 0) scale(${(scale * 0.72).toFixed(3)})`;
 						}
 					} else {
-						const distance = idx - currentProgress;
-						const focusFactor = Math.exp(-distance * distance * 2.6);
-						const angle = clamp(distance * angleStep, -80, 80);
-						const rad = (angle * Math.PI) / 180;
-
-						const orbitX = Math.sin(rad) * radiusX;
-						const orbitY = (1 - Math.cos(rad)) * radiusY + (1 - focusFactor) * 14;
-						const orbitZ = (Math.cos(rad) - 1) * radiusZ + focusFactor * (mobile ? 28 : 52);
-
-						const baseRotY = -angle * 0.85;
-						const baseRotX = 3.5 + (1 - focusFactor) * 5;
-						const baseRotZ = clamp(distance * -2.0, -6, 6);
-						const baseScale = (mobile ? 0.96 : 1.05) * (0.62 + 0.38 * Math.cos(rad * 0.72)) + focusFactor * 0.05;
-
-						// Phase 1 -> align upright above slot; Phase 2 -> drop straight into slot
-						const x = orbitX * (1 - alignAmount) + dxSlot * alignAmount;
-						const preDropY = orbitY * (1 - alignAmount) + dyStart * alignAmount;
-						// Subtle tactile mechanical click-settle at very end of seat
-						const clickNudge = t2 > 0.88 ? Math.sin(((t2 - 0.88) / 0.12) * Math.PI) * 2.2 : 0;
-						const y = preDropY + (dyEnd - dyStart) * e2 + clickNudge;
-						const z = orbitZ * (1 - alignAmount);
-
-						const rotY = baseRotY * (1 - alignAmount);
-						const rotX = baseRotX * (1 - alignAmount);
-						const rotZ = baseRotZ * (1 - alignAmount);
-						const scale = baseScale + (slotMatchScale - baseScale) * easeInOutCubic(clamp(elapsed / (phase1Duration + phase2Duration * 0.7), 0, 1));
+						const alignAmount = easeInOutCubic(clamp(insertionAmount / 0.62, 0, 1));
+						const dropAmount = easeInOutCubic(
+							clamp((insertionAmount - 0.62) / 0.38, 0, 1),
+						);
+						const clickNudge =
+							dropAmount > 0.88
+								? Math.sin(((dropAmount - 0.88) / 0.12) * Math.PI) * 2.2
+								: 0;
+						const x =
+							cartridgeStart.x + (dxSlot - cartridgeStart.x) * alignAmount;
+						const preDropY =
+							(cartridgeStart.y - 12 * liftAmount) * (1 - alignAmount) +
+							dyStart * alignAmount;
+						const y = preDropY + (dyEnd - dyStart) * dropAmount + clickNudge;
+						const z = cartridgeStart.z * (1 - alignAmount);
+						const rotY = cartridgeStart.rotY * (1 - alignAmount);
+						const rotX = cartridgeStart.rotX * (1 - alignAmount);
+						const rotZ = cartridgeStart.rotZ * (1 - alignAmount);
+						const scale =
+							cartridgeStart.scale +
+							(slotMatchScale - cartridgeStart.scale) * alignAmount;
 
 						link.style.transform = `perspective(${perspectivePx.toFixed(0)}px) translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+						if (elapsed >= insertEnd && !insertState.insertedCartridge) {
+							reparentInsertedCartridge(link, insertState);
+						}
 						item.style.opacity = '1';
 						item.style.zIndex = '600';
 						link.classList.add('is-selected', 'is-inserting-target');
 						applyCartridgeLighting(link, rotY, 1);
+						link.style.pointerEvents = 'none';
 
 						// Clip the submerged lower portion of the cartridge cleanly at the console slot front lip
-						if (t2 > 0.05) {
+						if (insertionAmount > 0.05) {
 							const rect = link.getBoundingClientRect();
 							if (rect.bottom > slotLipViewportY) {
 								const submergedPx = rect.bottom - slotLipViewportY;
@@ -724,26 +1333,15 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 						}
 
 						if (shadow) {
-							const shadowFade = 1 - e2 * 0.85;
+							const shadowFade = 1 - insertionAmount * 0.85;
 							shadow.style.opacity = (0.48 * shadowFade).toFixed(3);
 							shadow.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y + shadowYOffset).toFixed(1)}px), 0) scale(${(scale * 0.92).toFixed(3)})`;
 						}
 					}
 				});
 
-				if (elapsed >= phase1Duration + phase2Duration + phase3Duration && !insertState.navigated) {
-					insertState.navigated = true;
-					const { href, isRouteCurrent } = insertState;
-					if (isRouteCurrent) {
-						window.scrollTo({ top: 0, behavior: 'smooth' });
-						resetTimeoutId = window.setTimeout(resetVisualState, 650);
-					} else {
-						try {
-							navigate(href);
-						} catch {
-							window.location.assign(href);
-						}
-					}
+				if (elapsed >= animationEnd && !insertState.navigated) {
+					finishPanelOpen(insertState);
 				}
 			} else {
 				const ease = 1 - Math.exp(-11.5 * dt);
@@ -767,7 +1365,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 				const clampedVel = clamp(scrollVelocity, -3.2, 3.2);
 				const selectedIndex = Math.round(currentProgress);
-				syncScreenToIndex(selectedIndex);
 
 				links.forEach((link, index) => {
 					const item = items[index];
@@ -836,59 +1433,105 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			const index = Number(link.dataset.pageIndex);
 			if (!Number.isInteger(index)) return;
 
-			const href = link.getAttribute('href') ?? '/';
-			const number = link.dataset.pageNumber ?? '01';
-			const name = link.dataset.pageName ?? 'Page';
-			const isRouteCurrent = link.dataset.routeCurrent === 'true';
+			const number = link.dataset.pageNumber ?? '';
+			const name = link.dataset.pageName ?? '';
 
 			const orbitRect = orbit.getBoundingClientRect();
 			const slotRect = slotTarget.getBoundingClientRect();
+			const linkRect = link.getBoundingClientRect();
 			const baseWidth = link.offsetWidth || 180;
 			const baseHeight = link.offsetHeight || 230;
 
 			const orbitCenterX = orbitRect.left + orbitRect.width / 2;
 			const orbitCenterY = orbitRect.top + orbitRect.height / 2;
+			const linkCenterX = linkRect.left + linkRect.width / 2;
+			const linkCenterY = linkRect.top + linkRect.height / 2;
 			const slotCenterX = slotRect.left + slotRect.width / 2;
 			const slotLipViewportY = slotRect.bottom;
 
 			// Scale the cartridge cleanly to fit the physical slot width (with slight clearance)
 			const slotMatchScale = clamp((slotRect.width * 0.94) / baseWidth, 0.52, 1.05);
 			const scaledHeight = baseHeight * slotMatchScale;
+			const visibleStripHeight = clamp(scaledHeight * 0.035, 4, 10);
 
 			const dxSlot = slotCenterX - orbitCenterX;
-			// Hover cleanly just above the slot mouth before dropping in
 			const dyStart = slotRect.top - scaledHeight * 0.56 - orbitCenterY;
-			// Seat ~42% of the cartridge inside the recessed slot
-			const dyEnd = slotLipViewportY - scaledHeight * 0.08 - orbitCenterY;
+			const dyEnd =
+				slotLipViewportY +
+				scaledHeight / 2 -
+				visibleStripHeight -
+				orbitCenterY;
 
-			const distanceToTarget = Math.abs(index - currentProgress);
-			const phase1Duration = distanceToTarget < 0.08 ? 170 : clamp(220 + distanceToTarget * 55, 220, 380);
+			const distance = index - currentProgress;
+			const angle = clamp(distance * (nav.clientWidth <= 640 ? 30 : 22.5), -80, 80);
+			const focusFactor = Math.exp(-distance * distance * 2.5);
+			const cartridgeStart = {
+				x: linkCenterX - orbitCenterX,
+				y: linkCenterY - orbitCenterY,
+				z: 0,
+				rotY: -angle * 0.86,
+				rotX: 3.5 + (1 - focusFactor) * 5.2,
+				rotZ: clamp(distance * -2, -6.5, 6.5),
+				scale: clamp(linkRect.width / baseWidth, 0.45, 1.5),
+			};
+			const screenRect = screenGlass.getBoundingClientRect();
+			const screenBounds = {
+				left: screenRect.left,
+				top: screenRect.top,
+				width: screenRect.width,
+				height: screenRect.height,
+			};
+			const sceneRect = stage.getBoundingClientRect();
+			const zoomTarget = computeZoomTarget(screenBounds, sceneRect.left, sceneRect.top);
+			screenNumber.textContent = number;
+			screenPageName.textContent = name;
 
-			syncScreenToIndex(index);
-			if (screenState) screenState.textContent = 'LOADING';
-			if (screenCta) screenCta.textContent = `Inserting ${number}...`;
-			section.classList.add('is-inserting');
+			section.classList.add('is-inserting', 'is-cartridge-lifting');
 
 			insertState = {
 				index,
-				href,
 				number,
 				name,
-				isRouteCurrent,
 				startTime: performance.now(),
 				startProgress: currentProgress,
-				phase1Duration,
-				phase2Duration: 360,
-				phase3Duration: 240,
+				liftDuration: durations.lift,
+				insertDuration: durations.insert,
+				bootDuration: durations.boot,
+				pageDuration: durations.page,
+				zoomDuration: durations.zoom,
+				cartridgeStart,
 				dxSlot,
 				dyStart,
 				dyEnd,
+				visibleStripHeight,
 				slotMatchScale,
 				slotLipViewportY,
+				cartridgeBounds: {
+					left: linkRect.left,
+					top: linkRect.top,
+					width: linkRect.width,
+					height: linkRect.height,
+				},
+				screenBounds,
+				viewportWidth: window.innerWidth,
+				viewportHeight: window.innerHeight,
+				sceneLeft: sceneRect.left,
+				sceneTop: sceneRect.top,
+				panel: null,
+				insertedCartridge: null,
+				zoomStarted: false,
+				zoomSegmentStart: 0,
+				zoomSegmentDuration: durations.zoom,
+				zoomFrom: { x: 0, y: 0, scale: 1 },
+				zoomTarget,
+				currentTransform: { x: 0, y: 0, scale: 1 },
+				smallScreenZoom: window.innerWidth <= 600 || window.innerHeight <= 580,
 				navigated: false,
 				seatedApplied: false,
+				pageApplied: false,
 			};
 
+			showPanelInScreen(insertState);
 			requestTick();
 		};
 
@@ -906,8 +1549,50 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			section.style.setProperty('--scroll-range', `${scrollRange}px`);
 			sectionTop = section.getBoundingClientRect().top + window.scrollY;
 			targetProgress = readTargetProgress();
-			if (activeIndex === -1) {
+			if (!hasInitialProgress) {
 				currentProgress = targetProgress;
+				hasInitialProgress = true;
+			}
+			if (insertState && !insertState.navigated) {
+				const scaleX = window.innerWidth / insertState.viewportWidth;
+				const scaleY = window.innerHeight / insertState.viewportHeight;
+				insertState.cartridgeBounds = {
+					left: insertState.cartridgeBounds.left * scaleX,
+					top: insertState.cartridgeBounds.top * scaleY,
+					width: insertState.cartridgeBounds.width * scaleX,
+					height: insertState.cartridgeBounds.height * scaleY,
+				};
+				insertState.viewportWidth = window.innerWidth;
+				insertState.viewportHeight = window.innerHeight;
+				const geometry = readSceneGeometry();
+				insertState.screenBounds = geometry.screen;
+				insertState.sceneLeft = geometry.sceneLeft;
+				insertState.sceneTop = geometry.sceneTop;
+				if (insertState.panel) {
+					insertState.panel.style.width = `${window.innerWidth}px`;
+					insertState.panel.style.height = `${window.innerHeight}px`;
+				}
+				if (insertState.zoomStarted) {
+					const elapsed = performance.now() - insertState.startTime;
+					insertState.zoomTarget = computeZoomTarget(
+						geometry.screen,
+						geometry.sceneLeft,
+						geometry.sceneTop,
+					);
+					if (!insertState.smallScreenZoom) {
+						insertState.zoomFrom = { ...insertState.currentTransform };
+						insertState.zoomSegmentStart = elapsed;
+						insertState.zoomSegmentDuration = Math.max(
+							1,
+							insertState.liftDuration +
+								insertState.insertDuration +
+								insertState.bootDuration +
+								insertState.pageDuration +
+								insertState.zoomDuration -
+								elapsed,
+						);
+					}
+				}
 			}
 			requestTick();
 		};
@@ -916,6 +1601,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			if (
 				event.defaultPrevented ||
 				event.button !== 0 ||
+				event.detail === 0 ||
 				event.metaKey ||
 				event.ctrlKey ||
 				event.shiftKey ||
@@ -926,6 +1612,10 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			const link = event.currentTarget;
 			if (!(link instanceof HTMLAnchorElement)) return;
 			event.preventDefault();
+			if (reducedMotion.matches) {
+				openPanelInstantly(link.dataset.panelId ?? '', link);
+				return;
+			}
 			startInsertion(link);
 		};
 
@@ -943,30 +1633,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			scrollToIndex(index);
 		};
 
-		const onPrev = () => scrollToIndex(Math.max(0, activeIndex) - 1);
-		const onNext = () => scrollToIndex((activeIndex < 0 ? 0 : activeIndex) + 1);
-		const onDotClick = (event: Event) => {
-			const btn = event.currentTarget;
-			if (!(btn instanceof HTMLButtonElement)) return;
-			const idx = Number(btn.dataset.carouselDot);
-			if (Number.isInteger(idx)) scrollToIndex(idx);
-		};
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape' && insertState && !insertState.navigated) {
-				event.preventDefault();
-				resetVisualState();
-				return;
-			}
-			if (insertState) return;
-			if (event.key === 'ArrowLeft') {
-				event.preventDefault();
-				onPrev();
-			} else if (event.key === 'ArrowRight') {
-				event.preventDefault();
-				onNext();
-			}
-		};
-
 		const onPageShow = (event: PageTransitionEvent) => {
 			if (event.persisted || insertState) {
 				resetVisualState();
@@ -977,23 +1643,46 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			link.addEventListener('click', onCartridgeClick);
 			link.addEventListener('focus', onFocusCartridge);
 		});
-		prevBtn?.addEventListener('click', onPrev);
-		nextBtn?.addEventListener('click', onNext);
-		dotBtns.forEach((dot) => dot.addEventListener('click', onDotClick));
-		section.addEventListener('keydown', onKeyDown);
+		document.addEventListener('click', onAnimationClick, true);
+		document.addEventListener('click', onPanelCloseClick, true);
+		document.addEventListener('keydown', onAnimationKeyDown, true);
+		document.addEventListener('keydown', onPanelKeyDown, true);
 		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', updateGeometry);
 		window.addEventListener('pageshow', onPageShow);
+		window.addEventListener('popstate', onLocationChange);
+		window.addEventListener('hashchange', onLocationChange);
+		window.addEventListener('beforeprint', onBeforePrint);
+		window.addEventListener('afterprint', onAfterPrint);
+
+		const initialPanel = document.documentElement.dataset.panelInitial ?? location.hash.slice(1);
+		if (panelIds.has(initialPanel)) openPanelInstantly(initialPanel);
 
 		updateGeometry();
 
 		disposeCarousel = () => {
 			if (rafId) window.cancelAnimationFrame(rafId);
 			if (resetTimeoutId) window.clearTimeout(resetTimeoutId);
+			if (closeFrame) window.cancelAnimationFrame(closeFrame);
+			insertState?.insertedCartridge?.remove();
+			if (activePanel) {
+				unlockBehindPanel();
+				const origin = panelOrigins.get(activePanel);
+				clearPanelInlineStyles(activePanel);
+				if (origin?.parent) {
+					origin.parent.insertBefore(
+						activePanel,
+						origin.next?.parentNode === origin.parent ? origin.next : null,
+					);
+				}
+				activePanel = null;
+				activePanelState = null;
+			}
 			links.forEach((link) => {
 				link.removeEventListener('click', onCartridgeClick);
 				link.removeEventListener('focus', onFocusCartridge);
 				link.style.removeProperty('transform');
+				link.style.removeProperty('opacity');
 				link.style.removeProperty('pointer-events');
 				link.style.removeProperty('clip-path');
 				link.style.removeProperty('--front-shade');
@@ -1011,16 +1700,27 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 				shadow?.style.removeProperty('opacity');
 				shadow?.style.removeProperty('transform');
 			});
-			prevBtn?.removeEventListener('click', onPrev);
-			nextBtn?.removeEventListener('click', onNext);
-			dotBtns.forEach((dot) => dot.removeEventListener('click', onDotClick));
-			section.removeEventListener('keydown', onKeyDown);
+			document.removeEventListener('click', onAnimationClick, true);
+			document.removeEventListener('click', onPanelCloseClick, true);
+			document.removeEventListener('keydown', onAnimationKeyDown, true);
+			document.removeEventListener('keydown', onPanelKeyDown, true);
 			window.removeEventListener('scroll', onScroll);
 			window.removeEventListener('resize', updateGeometry);
 			window.removeEventListener('pageshow', onPageShow);
-			section.classList.remove('is-enhanced', 'is-inserting', 'is-cartridge-seated');
+			window.removeEventListener('popstate', onLocationChange);
+			window.removeEventListener('hashchange', onLocationChange);
+			window.removeEventListener('beforeprint', onBeforePrint);
+			window.removeEventListener('afterprint', onAfterPrint);
+			section.classList.remove(
+				'is-enhanced',
+				'is-inserting',
+				'is-cartridge-lifting',
+				'is-cartridge-seated',
+				'is-console-booting',
+				'is-page-displayed',
+			);
 			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
-			screenLink.classList.remove('is-booting');
+			clearSceneZoom();
 			section.style.removeProperty('height');
 			section.style.removeProperty('--scroll-range');
 		};
@@ -1100,27 +1800,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		padding: clamp(2.5rem, 6vw, 4.5rem) var(--container-padding);
 		position: relative;
 		z-index: 1;
-	}
-
-	.carousel-intro {
-		text-align: center;
-	}
-
-	.carousel-kicker {
-		color: var(--accent);
-		display: block;
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		font-weight: 500;
-		letter-spacing: 0.14em;
-		margin-bottom: 0.3rem;
-		text-transform: uppercase;
-	}
-
-	.carousel-hint {
-		color: var(--muted);
-		font-size: var(--text-sm);
-		margin: 0 auto;
 	}
 
 	.cartridge-nav {
@@ -1864,6 +2543,130 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		fill: url(#ob-screen-glass);
 	}
 
+	.console-screen-window {
+		background: #05090b;
+		border-radius: 1.8%;
+		inset: 20% auto auto 26.7308%;
+		height: 62.1277%;
+		opacity: 0;
+		overflow: hidden;
+		pointer-events: none;
+		position: absolute;
+		width: 46.5385%;
+		z-index: 2;
+	}
+
+	.console-screen-page,
+	.console-screen-boot {
+		inset: 0;
+		position: absolute;
+	}
+
+	.console-screen-page {
+		background: #080d0c;
+		opacity: 0;
+		overflow: hidden;
+		transition: opacity var(--page-display-duration) ease;
+	}
+
+	.console-screen-title-card {
+		align-items: center;
+		color: #d7fff1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		inset: 0;
+		justify-content: center;
+		padding: 8%;
+		position: absolute;
+		text-align: center;
+	}
+
+	.console-screen-title-card [data-screen-number] {
+		color: #69d6bb;
+		font: 500 clamp(0.55rem, 1.1vw, 0.9rem) var(--font-mono);
+	}
+
+	.console-screen-title-card [data-screen-page-name] {
+		font: 600 clamp(0.8rem, 2.2vw, 1.7rem) var(--font-heading);
+	}
+
+	.console-screen-boot {
+		align-items: center;
+		color: #a7f4df;
+		display: flex;
+		flex-direction: column;
+		font: 500 clamp(0.6rem, 1vw, 0.85rem) var(--font-mono);
+		gap: 9%;
+		justify-content: center;
+		opacity: 0;
+		padding: 12%;
+		z-index: 2;
+	}
+
+	.console-boot-progress {
+		border: 1px solid rgba(167, 244, 223, 0.68);
+		height: 4px;
+		overflow: hidden;
+		width: min(72%, 220px);
+	}
+
+	.console-boot-progress span {
+		background: #69d6bb;
+		display: block;
+		height: 100%;
+		transform: scaleX(0);
+		transform-origin: left center;
+	}
+
+	.scroll-carousel.is-console-booting .console-screen-window {
+		animation: console-screen-flicker var(--console-boot-duration) steps(1, end) both;
+	}
+
+	.scroll-carousel.is-console-booting .console-screen-boot {
+		opacity: 1;
+	}
+
+	.scroll-carousel.is-console-booting .console-boot-progress span {
+		animation: console-boot-progress var(--console-boot-duration) linear both;
+	}
+
+	.scroll-carousel.is-page-displayed .console-screen-page {
+		opacity: 1;
+	}
+
+	.scroll-carousel.is-page-displayed .console-screen-boot {
+		opacity: 0;
+	}
+
+	.console-inserted-cartridge {
+		opacity: 1;
+		transition: opacity var(--page-display-duration) linear;
+	}
+
+	.scroll-carousel.is-page-displayed .console-inserted-cartridge {
+		opacity: 0;
+	}
+
+	@keyframes console-screen-flicker {
+		0%, 15%, 28% {
+			opacity: 0;
+		}
+		16%, 29%, 100% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes console-boot-progress {
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	.scroll-carousel.is-cartridge-lifting .page-cartridge.is-selected {
+		box-shadow: 0 0 18px rgba(105, 214, 187, 0.9);
+	}
+
 	.ob-screen-grid {
 		fill: url(#ob-oled-grid);
 		pointer-events: none;
@@ -1993,134 +2796,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		stroke: color-mix(in srgb, var(--accent) 55%, #101417);
 	}
 
-	/* Console OLED Screen Text Overlay */
-	.console-screen-text {
-		align-items: center;
-		border-radius: 9px;
-		box-sizing: border-box;
-		color: var(--hw-paper);
-		display: flex;
-		flex-direction: column;
-		font-family: var(--font-body);
-		gap: 0.42rem;
-		height: 62.1%;
-		justify-content: space-between;
-		left: 26.73%;
-		overflow: hidden;
-		padding: clamp(0.45rem, 1.3vw, 0.9rem) clamp(0.65rem, 1.8vw, 1.35rem);
-		position: absolute;
-		text-align: center;
-		text-decoration: none;
-		top: 20%;
-		width: 46.54%;
-		z-index: 3;
-	}
-
-	.console-screen-text:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: -4px;
-	}
-
-	.screen-telemetry {
-		align-items: center;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-		display: flex;
-		font-family: var(--font-mono);
-		font-size: clamp(0.52rem, 0.86vw, 0.7rem);
-		justify-content: space-between;
-		letter-spacing: 0.1em;
-		padding-bottom: 0.3rem;
-		width: 100%;
-	}
-
-	.screen-sys {
-		color: rgba(255, 255, 255, 0.5);
-	}
-
-	.screen-badge {
-		color: #7ee8d8;
-		font-weight: 500;
-	}
-
-	.screen-state {
-		background: rgba(45, 212, 191, 0.12);
-		border: 1px solid rgba(45, 212, 191, 0.3);
-		border-radius: 3px;
-		color: #7ee8d8;
-		font-size: 0.82em;
-		padding: 1px 5px;
-	}
-
-	.screen-title {
-		font-size: clamp(0.84rem, 1.7vw, 1.42rem);
-		font-weight: 600;
-		line-height: 1.2;
-		margin: auto 0;
-		opacity: 0.78;
-		text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-		text-wrap: balance;
-		transform: translateY(3px);
-		transition:
-			opacity 180ms ease-out,
-			transform 180ms ease-out;
-	}
-
-	.screen-cta {
-		color: color-mix(in srgb, var(--hw-paper) 72%, transparent);
-		font-family: var(--font-mono);
-		font-size: clamp(0.56rem, 0.86vw, 0.72rem);
-		opacity: 0;
-		transition:
-			opacity 180ms ease-out,
-			color 160ms ease;
-	}
-
-	.console-screen-text.is-active .screen-title {
-		opacity: 1;
-		text-shadow:
-			0 0 10px color-mix(in srgb, var(--accent) 75%, transparent),
-			0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
-		transform: translateY(0);
-	}
-
-	.console-screen-text.is-active .screen-cta {
-		opacity: 0.9;
-	}
-
-	.console-screen-text:hover .screen-cta {
-		color: #7ee8d8;
-	}
-
-	.screen-scanline {
-		background: linear-gradient(180deg, transparent, rgba(126, 232, 216, 0.28), transparent);
-		height: 24%;
-		left: 0;
-		opacity: 0;
-		pointer-events: none;
-		position: absolute;
-		right: 0;
-		top: -30%;
-	}
-
-	.console-screen-text.is-booting .screen-scanline {
-		animation: oled-boot-sweep 420ms var(--ease-out) forwards;
-	}
-
-	@keyframes oled-boot-sweep {
-		0% {
-			opacity: 0.9;
-			top: -25%;
-		}
-		100% {
-			opacity: 0;
-			top: 110%;
-		}
-	}
-
-	.carousel-controls {
-		display: none;
-	}
-
 	.print-page-links {
 		display: none;
 	}
@@ -2137,11 +2812,16 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		top: 0;
 	}
 
+	.scroll-carousel.is-zooming .carousel-sticky,
+	.scroll-carousel.is-zooming .carousel-viewport {
+		overflow: visible;
+	}
+
 	.is-enhanced .carousel-viewport {
 		align-items: center;
 		display: grid;
 		gap: clamp(0.35rem, 1.4svh, 0.9rem);
-		grid-template-rows: auto minmax(195px, 1fr) auto auto;
+		grid-template-rows: minmax(195px, 1fr) auto;
 		height: 100%;
 		justify-items: center;
 		min-height: 0;
@@ -2195,74 +2875,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	}
 
 	.is-enhanced .console-frame {
+		justify-self: center;
 		width: min(92vw, 600px, calc(30.5svh * 2.21));
 		z-index: 2;
-	}
-
-	.is-enhanced .carousel-controls {
-		align-items: center;
-		display: flex;
-		gap: 0.9rem;
-		z-index: 5;
-	}
-
-	.scroll-carousel.is-inserting .carousel-controls {
-		opacity: 0.45;
-		pointer-events: none;
-		transition: opacity 200ms ease;
-	}
-
-	.carousel-btn {
-		align-items: center;
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		color: var(--text);
-		cursor: pointer;
-		display: inline-flex;
-		font-size: 1rem;
-		height: 36px;
-		justify-content: center;
-		transition:
-			border-color 150ms ease,
-			color 150ms ease,
-			transform 150ms ease;
-		width: 36px;
-	}
-
-	.carousel-btn:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--accent);
-		transform: translateY(-1px);
-	}
-
-	.carousel-btn:disabled {
-		cursor: not-allowed;
-		opacity: 0.4;
-	}
-
-	.carousel-dots {
-		align-items: center;
-		display: flex;
-		gap: 0.45rem;
-	}
-
-	.carousel-dot {
-		background: var(--border-strong);
-		border: none;
-		border-radius: 999px;
-		cursor: pointer;
-		height: 8px;
-		padding: 0;
-		transition:
-			width 180ms var(--ease-out),
-			background-color 180ms ease;
-		width: 8px;
-	}
-
-	.carousel-dot.is-active {
-		background: var(--accent);
-		width: 22px;
 	}
 
 	@media (max-width: 600px) {
@@ -2277,19 +2892,11 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		.is-enhanced .page-cartridge {
 			width: min(156px, 42vw, 21svh);
 		}
-
-		.screen-cta {
-			display: none;
-		}
 	}
 
 	@media (max-height: 580px) {
-		.carousel-intro {
-			display: none;
-		}
-
 		.is-enhanced .carousel-viewport {
-			grid-template-rows: minmax(150px, 1fr) auto auto;
+			grid-template-rows: minmax(150px, 1fr) auto;
 			padding-top: 4.1rem;
 		}
 
@@ -2303,13 +2910,13 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.page-cartridge,
-		.screen-title,
-		.screen-cta,
-		.carousel-btn,
-		.carousel-dot {
+		.page-cartridge {
 			transition: none;
 			will-change: auto;
+		}
+
+		.console-screen-page {
+			transition: none;
 		}
 	}
 

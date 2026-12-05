@@ -29,6 +29,11 @@
 	--radius-md: 10px;
 	--radius-lg: 14px;
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--cartridge-lift-duration: 200ms;
+	--cartridge-insert-duration: 450ms;
+	--console-boot-duration: 400ms;
+	--page-display-duration: 450ms;
+	--screen-zoom-duration: 800ms;
 	--shadow-sm: 0 1px 2px color-mix(in srgb, var(--text) 5%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 4%, transparent);
 	--shadow-md: 0 8px 24px color-mix(in srgb, var(--text) 8%, transparent), 0 2px 6px color-mix(in srgb, var(--text) 4%, transparent);
 
@@ -127,6 +132,59 @@ body {
 main {
 	width: 100%;
 	margin: 0 auto;
+}
+
+.home-page-panel {
+	background: var(--bg);
+	color: var(--text);
+	min-height: 100svh;
+	width: 100%;
+}
+
+html.panel-navigation-ready .home-page-panel {
+	display: none;
+}
+
+html.panel-navigation-ready .home-page-panel.is-panel-visible {
+	display: block;
+}
+
+html[data-panel-initial] body {
+	overflow: hidden;
+}
+
+html[data-panel-initial="about-me"] #about-me,
+html[data-panel-initial="learn-more"] #learn-more,
+html[data-panel-initial="what-i-learned"] #what-i-learned,
+html[data-panel-initial="industry-career"] #industry-career,
+html[data-panel-initial="beyond-classroom"] #beyond-classroom,
+html[data-panel-initial="development"] #development,
+html[data-panel-initial="next-steps"] #next-steps,
+html[data-panel-initial="declarations"] #declarations {
+	display: block;
+	height: 100vh;
+	height: 100dvh;
+	inset: 0;
+	position: fixed;
+	width: 100vw;
+	z-index: 1000;
+}
+
+.home-page-panel.is-panel-open {
+	display: block;
+	height: 100vh;
+	height: 100dvh;
+	inset: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	position: fixed;
+	width: 100vw;
+	z-index: 1000;
+}
+
+html.panel-open,
+html.panel-open body {
+	overflow: hidden;
 }
 
 h1,
@@ -328,6 +386,7 @@ hr {
 		transform: none !important;
 		transition: none !important;
 	}
+
 }
 
 @media print {
@@ -359,6 +418,20 @@ hr {
 		opacity: 1 !important;
 		transform: none !important;
 		transition: none !important;
+	}
+
+	.home-page-panel,
+	html.panel-navigation-ready .home-page-panel {
+		display: block !important;
+		height: auto !important;
+		inset: auto !important;
+		min-height: 0;
+		overflow: visible !important;
+		position: static !important;
+		transform: none !important;
+		width: auto !important;
+		z-index: auto !important;
+		opacity: 1 !important;
 	}
 }
 

@@ -1,0 +1,176 @@
+---
+interface Props {
+	id: string;
+	title: string;
+	todo: string;
+}
+
+const { id, title, todo } = Astro.props;
+---
+
+<section
+	id={id}
+	class="home-page-panel"
+	data-home-panel={id}
+	aria-labelledby={`${id}-heading`}
+	tabindex="-1"
+>
+	<div class="panel-viewport-content" data-panel-viewport-content>
+		<header class="panel-topbar">
+			<a class="panel-wordmark" href="/#about-me" data-panel-link="about-me">
+				Omar Bahnasi<span>.</span>
+			</a>
+			<nav class="panel-controls" aria-label="Page controls">
+				<a href="https://www.linkedin.com/in/omar-bahnasi-351945429/" target="_blank" rel="noreferrer">
+					LinkedIn
+				</a>
+				<button
+					class="panel-theme-toggle"
+					type="button"
+					aria-label="Switch to dark mode"
+					data-theme-toggle
+				>
+					<svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+						<path
+							d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+							stroke="currentColor"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="1.8"
+						/>
+					</svg>
+					<svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+						<path
+							d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+							stroke="currentColor"
+							stroke-linecap="round"
+							stroke-width="1.8"
+						/>
+					</svg>
+				</button>
+				<button class="panel-close" type="button" data-panel-close>Back to console</button>
+			</nav>
+		</header>
+		<div class="page-panel-content">
+			<h1 id={`${id}-heading`} tabindex="-1">{title}</h1>
+			<p>{todo}</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.panel-viewport-content {
+		background: var(--bg);
+		min-height: 100%;
+		transform-origin: center;
+	}
+
+	.panel-topbar {
+		align-items: center;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
+		display: flex;
+		gap: 1rem;
+		justify-content: space-between;
+		min-height: 64px;
+		padding: 0.65rem var(--container-padding);
+		position: sticky;
+		top: 0;
+		z-index: 2;
+	}
+
+	.panel-wordmark {
+		color: var(--text);
+		font-family: var(--font-title);
+		font-size: var(--text-lg);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.panel-wordmark span {
+		color: var(--accent);
+	}
+
+	.panel-controls {
+		align-items: center;
+		display: flex;
+		gap: clamp(0.5rem, 2vw, 1.25rem);
+	}
+
+	.panel-controls > a {
+		font-size: var(--text-sm);
+		white-space: nowrap;
+	}
+
+	.panel-theme-toggle {
+		align-items: center;
+		background: transparent;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--text);
+		cursor: pointer;
+		display: inline-flex;
+		height: 40px;
+		justify-content: center;
+		padding: 0;
+		width: 40px;
+	}
+
+	.panel-theme-toggle svg {
+		height: 18px;
+		width: 18px;
+	}
+
+	.panel-close {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		color: var(--text);
+		cursor: pointer;
+		font: 500 var(--text-sm) var(--font-body);
+		min-height: 40px;
+		padding: 0.45rem 0.8rem;
+		white-space: nowrap;
+	}
+
+	.page-panel-content {
+		margin: 0 auto;
+		max-width: var(--container-max);
+		padding: clamp(2rem, 6vw, 5rem) var(--container-padding);
+	}
+
+	.page-panel-content h1 {
+		font-size: var(--text-display);
+	}
+
+	@media (max-width: 520px) {
+		.panel-topbar {
+			gap: 0.5rem;
+		}
+
+		.panel-controls {
+			gap: 0.4rem;
+		}
+
+		.panel-controls > a {
+			font-size: var(--text-xs);
+		}
+
+		.panel-close {
+			font-size: var(--text-xs);
+			padding-inline: 0.55rem;
+		}
+	}
+
+	@media print {
+		.panel-topbar {
+			display: none;
+		}
+
+		.page-panel-content {
+			padding: 1rem 0;
+		}
+	}
+</style>

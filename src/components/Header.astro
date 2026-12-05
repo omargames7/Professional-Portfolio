@@ -2,16 +2,16 @@
 import { SITE_TITLE } from '../consts';
 
 const links = [
-	{ href: '/', label: 'About me' },
-	{ href: '/projects/', label: 'Projects' },
-	{ href: '/learn-more/', label: 'Learn more' },
-	{ href: '/what-i-learned/', label: 'What I learned' },
-	{ href: '/professional-industry/', label: 'Industry' },
-	{ href: '/beyond-classroom/', label: 'Beyond class' },
-	{ href: '/development/', label: 'Development' },
-	{ href: '/next-steps/', label: 'Next steps' },
+	{ id: 'about-me', label: 'About me' },
+	{ id: 'learn-more', label: 'Learn more' },
+	{ id: 'what-i-learned', label: 'What I learned' },
+	{ id: 'industry-career', label: 'Industry' },
+	{ id: 'beyond-classroom', label: 'Beyond class' },
+	{ id: 'development', label: 'Development' },
+	{ id: 'next-steps', label: 'Next steps' },
+	{ id: 'declarations', label: 'Declarations' },
 ];
-const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const panelHrefBase = Astro.url.pathname === '/' ? '#' : '/#';
 ---
 
 <header class="site-header" data-site-header>
@@ -61,8 +61,8 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		</div>
 
 		<nav id="primary-nav" class="site-nav" aria-label="Portfolio sections" data-site-nav>
-			{links.map(({ href, label }) => (
-				<a href={href} aria-current={currentPath === (href.replace(/\/+$/, '') || '/') ? 'page' : undefined}>
+			{links.map(({ id, label }) => (
+				<a href={`${panelHrefBase}${id}`} data-panel-link={id}>
 					{label}
 				</a>
 			))}
@@ -80,12 +80,12 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	};
 
 	const updateThemeLabel = () => {
-		const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-		if (!themeToggle) return;
-		themeToggle.setAttribute(
-			'aria-label',
-			getActiveTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
-		);
+		document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((themeToggle) => {
+			themeToggle.setAttribute(
+				'aria-label',
+				getActiveTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+			);
+		});
 	};
 
 	const restoreSavedTheme = () => {
@@ -106,7 +106,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		disposeHeader = undefined;
 
 		const header = document.querySelector<HTMLElement>('[data-site-header]');
-		const themeToggle = header?.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+		const themeToggles = Array.from(
+			document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'),
+		);
 		const menuToggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 		const nav = header?.querySelector<HTMLElement>('[data-site-nav]');
 
@@ -121,8 +123,10 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			}
 		};
 
-		if (themeToggle) {
-			themeToggle.addEventListener('click', onThemeClick);
+		if (themeToggles.length > 0) {
+			themeToggles.forEach((themeToggle) =>
+				themeToggle.addEventListener('click', onThemeClick),
+			);
 			updateThemeLabel();
 		}
 
@@ -168,7 +172,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		document.addEventListener('click', onDocClick);
 
 		disposeHeader = () => {
-			themeToggle?.removeEventListener('click', onThemeClick);
+			themeToggles.forEach((themeToggle) =>
+				themeToggle.removeEventListener('click', onThemeClick),
+			);
 			menuToggle?.removeEventListener('click', onMenuToggle);
 			nav?.removeEventListener('click', onNavClick);
 			document.removeEventListener('keydown', onKeyDown);
