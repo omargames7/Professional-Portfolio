@@ -24,7 +24,7 @@ const hasPublicPortrait = existsSync(
 const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} showHeader={false}>
 	<script is:inline slot="head">
 		const root = document.documentElement;
 		const panelIds = [
@@ -66,6 +66,33 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 
 	<main class="portfolio-main">
 		<section class="hero-band" aria-labelledby="about-heading">
+			<div class="section-container hero-top-bar">
+				<button
+					class="top-theme-toggle"
+					type="button"
+					aria-label="Switch to dark mode"
+					data-theme-toggle
+				>
+					<svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+						<path
+							d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+							stroke="currentColor"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="1.8"
+						/>
+					</svg>
+					<svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+						<path
+							d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+							stroke="currentColor"
+							stroke-linecap="round"
+							stroke-width="1.8"
+						/>
+					</svg>
+				</button>
+			</div>
 			<div class="section-container hero">
 				<div class="hero-copy">
 					<h1 id="about-heading">Omar Bahnasi</h1>
@@ -180,6 +207,39 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 
 	.hero-band {
 		border-bottom: 1px solid var(--border);
+	}
+
+	.hero-top-bar {
+		display: flex;
+		justify-content: flex-end;
+		padding-top: 1.25rem;
+	}
+
+	.top-theme-toggle {
+		align-items: center;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--text);
+		cursor: pointer;
+		display: inline-flex;
+		height: 40px;
+		justify-content: center;
+		padding: 0;
+		transition:
+			border-color 150ms ease,
+			color 150ms ease;
+		width: 40px;
+	}
+
+	.top-theme-toggle:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.top-theme-toggle svg {
+		height: 18px;
+		width: 18px;
 	}
 
 	.hero {

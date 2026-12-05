@@ -35,6 +35,41 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 		{showFooter && <Footer />}
 
 		<script>
+			const themePreference = window.matchMedia('(prefers-color-scheme: dark)');
+
+			const getActiveTheme = (): 'light' | 'dark' => {
+				const selectedTheme = document.documentElement.dataset.theme;
+				if (selectedTheme === 'light' || selectedTheme === 'dark') return selectedTheme;
+				return themePreference.matches ? 'dark' : 'light';
+			};
+
+			const updateThemeLabels = () => {
+				const label = getActiveTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+				document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+					btn.setAttribute('aria-label', label);
+				});
+			};
+
+			const setupThemeToggles = () => {
+				const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+				buttons.forEach((btn) => {
+					btn.addEventListener('click', () => {
+						const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+						document.documentElement.dataset.theme = nextTheme;
+						updateThemeLabels();
+						try {
+							localStorage.setItem('theme', nextTheme);
+						} catch (error) {
+							console.warn('Theme preference could not be saved.', error);
+						}
+					});
+				});
+				updateThemeLabels();
+				themePreference.addEventListener('change', () => {
+					if (!document.documentElement.dataset.theme) updateThemeLabels();
+				});
+			};
+
 			const setupLayout = () => {
 				const curtain = document.querySelector<HTMLElement>('[data-page-curtain]');
 				const footer = document.querySelector<HTMLElement>('.site-footer');
@@ -100,6 +135,7 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 				}
 			};
 
+			setupThemeToggles();
 			setupLayout();
 		</script>
 	</body>
@@ -143,6 +179,28 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 	.page-body {
 		flex: 1 0 auto;
 		outline: none;
+	}
+
+	:global(:root[data-theme='dark'] .sun-icon) {
+		display: block;
+	}
+
+	:global(:root[data-theme='dark'] .moon-icon) {
+		display: none;
+	}
+
+	:global(:root:not([data-theme='dark']) .sun-icon) {
+		display: none;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light']) .sun-icon) {
+			display: block;
+		}
+
+		:global(:root:not([data-theme='light']) .moon-icon) {
+			display: none;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

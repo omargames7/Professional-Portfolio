@@ -2,16 +2,6 @@
 import DotMatrixName from './DotMatrixName.astro';
 
 const year = new Date().getFullYear();
-const pageLinks = [
-	{ label: 'About Me', href: '#about-me' },
-	{ label: 'Learn More', href: '#learn-more' },
-	{ label: 'What I Learned From Others', href: '#what-i-learned' },
-	{ label: 'Professional & Industry', href: '#industry-career' },
-	{ label: 'Beyond the Classroom', href: '#beyond-classroom' },
-	{ label: 'How I Developed This Year', href: '#development' },
-	{ label: 'Where Am I Going Next', href: '#next-steps' },
-	{ label: 'Declarations', href: '#declarations' },
-];
 const links = [
 	{
 		label: 'LinkedIn',
@@ -22,6 +12,16 @@ const links = [
 		label: 'Email',
 		href: 'mailto:omarfaisalismail@gmail.com',
 		external: false,
+	},
+	{
+		label: 'GitHub',
+		href: 'https://github.com/omargames7',
+		external: true,
+	},
+	{
+		label: 'itch.io',
+		href: 'https://omargames7.itch.io',
+		external: true,
 	},
 ];
 ---
@@ -57,15 +57,6 @@ const links = [
 				</ul>
 			</nav>
 		</div>
-		<nav class="footer-pages" aria-label="Portfolio pages">
-			<ul>
-				{pageLinks.map(({ label, href }) => (
-					<li>
-						<a href={href}>{label}</a>
-					</li>
-				))}
-			</ul>
-		</nav>
 	</div>
 </footer>
 
@@ -101,18 +92,6 @@ const links = [
 		display: flex;
 		gap: 1rem;
 		justify-content: space-between;
-	}
-
-	.footer-pages ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 1rem;
-		font-size: var(--text-xs);
-	}
-
-	.footer-pages a {
-		color: var(--muted);
-		font-weight: 400;
 	}
 
 	.site-footer p {

@@ -388,7 +388,9 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 
 		const section = document.querySelector<HTMLElement>('[data-scroll-carousel]');
 		const stage = section?.querySelector<HTMLElement>('[data-carousel-stage]');
+		const nav = section?.querySelector<HTMLElement>('.cartridge-nav');
 		const track = section?.querySelector<HTMLElement>('[data-cartridge-track]');
+		const items = Array.from(section?.querySelectorAll<HTMLLIElement>('[data-cartridge-item]') ?? []);
 		const prevBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-prev]');
 		const nextBtn = section?.querySelector<HTMLButtonElement>('[data-carousel-next]');
 		const links = Array.from(section?.querySelectorAll<HTMLAnchorElement>('[data-page-index]') ?? []);
@@ -404,6 +406,7 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		if (
 			!section ||
 			!stage ||
+			!nav ||
 			!track ||
 			!consoleFrame ||
 			!screenGlass ||
@@ -435,8 +438,19 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		let activeSession: AnimationSession | null = null;
 		let closingPanel = false;
 		let rafId = 0;
+		let orbitRafId = 0;
 		let closeRafId = 0;
 		let printPanelId: string | null = null;
+		let stepSize = 260;
+		let scrollRange = stepSize * Math.max(1, links.length - 1);
+		let sectionTop = 0;
+		let targetProgress = 0;
+		let currentProgress = 0;
+		let lastOrbitTime = 0;
+		let hoveredOrFocusedLink: HTMLAnchorElement | null = null;
+		let hasScrolledCarousel = false;
+
+		section.classList.add('is-scroll-carousel');
 
 		const getPanel = (id: string) => {
 			const el = document.getElementById(id);
@@ -457,27 +471,115 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 
 		const updateArrowStates = () => {
 			if (!prevBtn || !nextBtn) return;
-			const maxScroll = track.scrollWidth - track.clientWidth;
-			prevBtn.disabled = track.scrollLeft <= 2;
-			nextBtn.disabled = track.scrollLeft >= maxScroll - 2;
+			const activeIdx = Math.round(targetProgress);
+			prevBtn.disabled = activeIdx <= 0;
+			nextBtn.disabled = activeIdx >= links.length - 1;
 		};
 
+		const readScrollProgress = () =>
+			stepSize > 0
+				? clamp((window.scrollY - sectionTop) / stepSize, 0, links.length - 1)
+				: 0;
+
 		const scrollTrackBy = (direction: -1 | 1) => {
-			const firstCard = track.querySelector<HTMLElement>('.cartridge-item');
-			const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : 180;
-			track.scrollBy({
-				left: direction * step,
+			const currentIdx = Math.round(readScrollProgress());
+			const nextIdx = clamp(currentIdx + direction, 0, links.length - 1);
+			window.scrollTo({
+				top: sectionTop + nextIdx * stepSize,
 				behavior: reducedMotion.matches ? 'auto' : 'smooth',
 			});
 		};
 
+		const renderOrbit = (now: number) => {
+			orbitRafId = 0;
+			const dt = lastOrbitTime ? clamp((now - lastOrbitTime) / 1000, 0.001, 0.05) : 1 / 60;
+			lastOrbitTime = now;
+
+			const delta = targetProgress - currentProgress;
+			const ease = 1 - Math.exp(-13 * dt);
+			let keepRunning = false;
+
+			if (Math.abs(delta) > 0.001) {
+				currentProgress += delta * ease;
+				keepRunning = true;
+			} else {
+				currentProgress = targetProgress;
+			}
+
+			const navWidth = nav.clientWidth || stage.clientWidth;
+			const spacing = Math.min(195, Math.max(115, navWidth * 0.21));
+			const selectedIndex = Math.round(currentProgress);
+
+			items.forEach((item, index) => {
+				const link = links[index];
+				if (!link) return;
+				const distance = index - currentProgress;
+				const absDistance = Math.abs(distance);
+				const focusFactor = Math.exp(-distance * distance * 2.2);
+
+				const x = distance * spacing;
+				const y = (1 - focusFactor) * 14 - focusFactor * 6;
+				const rotY = clamp(distance * -15, -42, 42);
+				const scale = 0.78 + focusFactor * 0.24;
+				const opacity = clamp(1 - Math.max(0, absDistance - 1.55) * 0.45, 0, 1);
+				const isSelected = index === selectedIndex;
+
+				item.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) perspective(900px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+				item.style.opacity = opacity.toFixed(3);
+				item.style.zIndex = String(Math.round(120 - absDistance * 12));
+				link.style.pointerEvents = opacity < 0.15 ? 'none' : '';
+				link.classList.toggle('is-selected', isSelected);
+			});
+
+			if (!activeSession && !closingPanel) {
+				if (hoveredOrFocusedLink) {
+					setIdleScreen(hoveredOrFocusedLink);
+				} else if (hasScrolledCarousel) {
+					setIdleScreen(links[selectedIndex] ?? null);
+				} else {
+					setIdleScreen(null);
+				}
+			}
+
+			if (keepRunning) {
+				orbitRafId = window.requestAnimationFrame(renderOrbit);
+			} else {
+				lastOrbitTime = 0;
+			}
+		};
+
+		const requestOrbitTick = () => {
+			if (!orbitRafId) {
+				orbitRafId = window.requestAnimationFrame(renderOrbit);
+			}
+		};
+
+		const updateCarouselGeometry = () => {
+			const stageHeight = stage.clientHeight || window.innerHeight;
+			stepSize = Math.min(300, Math.max(200, stageHeight * 0.28));
+			scrollRange = stepSize * Math.max(1, links.length - 1);
+			section.style.setProperty('--scroll-range', `${scrollRange}px`);
+			sectionTop = section.getBoundingClientRect().top + window.scrollY;
+			targetProgress = readScrollProgress();
+			if (!hasScrolledCarousel && targetProgress > 0.05) {
+				hasScrolledCarousel = true;
+			}
+			updateArrowStates();
+			requestOrbitTick();
+		};
+
 		const lockBackground = (panel: HTMLElement) => {
 			inertStates.clear();
-			Array.from(document.body.children).forEach((el) => {
+			const markInert = (el: Element) => {
 				if (!(el instanceof HTMLElement) || el === panel) return;
+				if (el.contains(panel)) {
+					Array.from(el.children).forEach(markInert);
+					return;
+				}
 				inertStates.set(el, el.inert);
 				el.inert = true;
-			});
+			};
+			Array.from(document.body.children).forEach(markInert);
 			document.documentElement.classList.add('panel-open');
 		};
 
@@ -521,8 +623,6 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			progress: number,
 			clipToRect: boolean,
 		) => {
-			const vw = window.innerWidth;
-			const vh = window.innerHeight;
 			const fit = computeFittedPanelTransform(fromRect);
 			const t = clamp(progress, 0, 1);
 			const x = fit.x * (1 - t);
@@ -531,12 +631,8 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			panel.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
 
 			if (clipToRect) {
-				const topClip = Math.max(0, fromRect.top * (1 - t));
-				const leftClip = Math.max(0, fromRect.left * (1 - t));
-				const rightClip = Math.max(0, (vw - (fromRect.left + fromRect.width)) * (1 - t));
-				const bottomClip = Math.max(0, (vh - (fromRect.top + fromRect.height)) * (1 - t));
-				const radius = 9 * (1 - t);
-				panel.style.clipPath = `inset(${topClip.toFixed(1)}px ${rightClip.toFixed(1)}px ${bottomClip.toFixed(1)}px ${leftClip.toFixed(1)}px round ${radius.toFixed(1)}px)`;
+				const radius = (9 / Math.max(0.1, fit.scale)) * (1 - t);
+				panel.style.clipPath = `inset(0px round ${radius.toFixed(1)}px)`;
 			} else {
 				panel.style.removeProperty('clip-path');
 			}
@@ -969,14 +1065,27 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			if (activeSession || closingPanel) return;
 			const link = event.currentTarget;
 			if (link instanceof HTMLAnchorElement) {
+				hoveredOrFocusedLink = link;
 				setIdleScreen(link);
+				if (event.type === 'focus') {
+					const idx = Number(link.dataset.pageIndex);
+					const rect = section.getBoundingClientRect();
+					if (Number.isInteger(idx) && rect.top <= window.innerHeight && rect.bottom >= 0) {
+						hasScrolledCarousel = true;
+						window.scrollTo({
+							top: sectionTop + idx * stepSize,
+							behavior: reducedMotion.matches ? 'auto' : 'smooth',
+						});
+					}
+				}
 			}
 		};
 
 		const onCartridgeLeaveOrBlur = () => {
 			if (activeSession || closingPanel) return;
 			const focused = track.querySelector<HTMLAnchorElement>('.page-cartridge:focus');
-			setIdleScreen(focused ?? null);
+			hoveredOrFocusedLink = focused ?? null;
+			requestOrbitTick();
 		};
 
 		const onTrackKeyDown = (event: KeyboardEvent) => {
@@ -1037,8 +1146,17 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 			}
 		};
 
-		const onResize = () => {
+		const onScroll = () => {
+			if (activeSession || closingPanel) return;
+			const nextProgress = readScrollProgress();
+			if (nextProgress > 0.05) hasScrolledCarousel = true;
+			targetProgress = nextProgress;
 			updateArrowStates();
+			requestOrbitTick();
+		};
+
+		const onResize = () => {
+			updateCarouselGeometry();
 			if (activeSession && !activeSession.navigated) {
 				activeSession.screenRect = screenGlass.getBoundingClientRect();
 			}
@@ -1061,7 +1179,7 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 
 		prevBtn?.addEventListener('click', onPrevClick);
 		nextBtn?.addEventListener('click', onNextClick);
-		track.addEventListener('scroll', updateArrowStates, { passive: true });
+		window.addEventListener('scroll', onScroll, { passive: true });
 		track.addEventListener('keydown', onTrackKeyDown);
 
 		links.forEach((link) => {
@@ -1086,14 +1204,15 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		if (panelIds.has(initialPanel)) {
 			openPanelInstantly(initialPanel);
 		}
-		updateArrowStates();
+		updateCarouselGeometry();
 
 		disposeCarousel = () => {
 			if (rafId) window.cancelAnimationFrame(rafId);
+			if (orbitRafId) window.cancelAnimationFrame(orbitRafId);
 			if (closeRafId) window.cancelAnimationFrame(closeRafId);
 			prevBtn?.removeEventListener('click', onPrevClick);
 			nextBtn?.removeEventListener('click', onNextClick);
-			track.removeEventListener('scroll', updateArrowStates);
+			window.removeEventListener('scroll', onScroll);
 			track.removeEventListener('keydown', onTrackKeyDown);
 			links.forEach((link) => {
 				link.removeEventListener('click', onCartridgeClick);
@@ -1199,12 +1318,14 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		height: 44px;
 		justify-content: center;
 		padding: 0;
+		position: relative;
 		transition:
 			border-color 150ms ease,
 			color 150ms ease,
 			transform 150ms ease,
 			opacity 150ms ease;
 		width: 44px;
+		z-index: 10;
 	}
 
 	.carousel-arrow:hover:not(:disabled) {
@@ -1239,6 +1360,35 @@ const ownerName = SITE_TITLE.split(' | ')[0];
 		scroll-padding-inline: 0.5rem;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
+	}
+
+	.scroll-carousel.is-scroll-carousel {
+		height: calc(100svh + var(--scroll-range, 1300px));
+	}
+
+	.scroll-carousel.is-scroll-carousel .carousel-stage {
+		position: sticky;
+		top: 0;
+	}
+
+	.scroll-carousel.is-scroll-carousel .cartridge-track {
+		display: block;
+		height: 225px;
+		overflow: visible;
+		padding: 0;
+		position: relative;
+		width: 100%;
+	}
+
+	.scroll-carousel.is-scroll-carousel .cartridge-item {
+		left: 50%;
+		position: absolute;
+		top: 50%;
+		will-change: transform, opacity;
+	}
+
+	.page-cartridge.is-selected {
+		filter: drop-shadow(0 14px 24px rgba(15, 118, 110, 0.34));
 	}
 
 	.cartridge-track::-webkit-scrollbar {
