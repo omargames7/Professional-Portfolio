@@ -5,6 +5,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollConsoleCarousel from '../components/ScrollConsoleCarousel.astro';
+import SkillsEnvironment from '../components/SkillsEnvironment.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const portraitMatches = import.meta.glob<{ default: ImageMetadata }>(
@@ -19,7 +20,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/omar-bahnasi-351945429/';
 const contactEmail = 'omarfaisalismail@gmail.com';
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} headerMode="theme-only">
 	<script is:inline slot="head">
 		if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			const root = document.documentElement;
@@ -88,6 +89,7 @@ const contactEmail = 'omarfaisalismail@gmail.com';
 				</div>
 			</div>
 		</section>
+		<SkillsEnvironment />
 		<ScrollConsoleCarousel />
 	</main>
 </BaseLayout>
@@ -113,7 +115,7 @@ const contactEmail = 'omarfaisalismail@gmail.com';
 		display: grid;
 		gap: clamp(2.5rem, 7vw, 6rem);
 		grid-template-columns: minmax(0, 1fr) minmax(240px, 0.62fr);
-		min-height: min(680px, calc(100svh - 76px));
+		min-height: max(680px, calc(100svh - 76px));
 		padding-block: clamp(3rem, 7vw, 6rem);
 	}
 
@@ -439,7 +441,6 @@ const contactEmail = 'omarfaisalismail@gmail.com';
 		.hero {
 			gap: 2.5rem;
 			grid-template-columns: minmax(0, 1fr) minmax(190px, 0.58fr);
-			min-height: auto;
 			padding-block: 3.5rem;
 		}
 

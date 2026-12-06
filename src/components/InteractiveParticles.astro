@@ -25,12 +25,16 @@
 		if (!context) return;
 
 		const curtain = canvas.closest<HTMLElement>('[data-page-curtain]');
+		const biographySection = document.querySelector<HTMLElement>('.hero-band');
+		const isAboutPage = window.location.pathname === '/' || window.location.pathname === '/index.html';
 		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 		let width = 0;
 		let height = 0;
 		let particles: Particle[] = [];
+		let biographyParticles: Particle[] = [];
+		let lowerPageParticles: Particle[] = [];
 		let accentColor = '#0F766E';
 		let highlightColor = '#0cc380';
 		let isDark = false;
@@ -52,10 +56,7 @@
 		const createParticles = () => {
 			const area = width * height;
 			const baseCount = Math.max(18, Math.min(54, Math.floor(area / 26000)));
-			const isAboutPage = window.location.pathname === '/' || window.location.pathname === '/index.html';
-			const particleCountMultiplier = isAboutPage ? 10 : 2;
-			const count = baseCount * particleCountMultiplier;
-			particles = Array.from({ length: count }, () => {
+			const createGroup = (count: number) => Array.from({ length: count }, () => {
 				const angle = Math.random() * Math.PI * 2;
 				const speed = 0.14 + Math.random() * 0.24;
 				const baseVx = Math.cos(angle) * speed;
@@ -71,6 +72,16 @@
 					alpha: 0.22 + Math.random() * 0.3,
 				};
 			});
+
+			if (isAboutPage && biographySection) {
+				biographyParticles = createGroup(baseCount * 10);
+				lowerPageParticles = createGroup(baseCount * 2);
+				particles = [];
+			} else {
+				particles = createGroup(baseCount * 2);
+				biographyParticles = [];
+				lowerPageParticles = [];
+			}
 		};
 
 		const resize = () => {
@@ -84,62 +95,57 @@
 			createParticles();
 		};
 
-		const drawFrame = (animateMotion: boolean) => {
-			context.clearRect(0, 0, width, height);
+		const updateParticleMotion = (group: Particle[]) => {
+			for (const p of group) {
+				if (pointer) {
+					const dx = p.x - pointer.x;
+					const dy = p.y - pointer.y;
+					const dist = Math.hypot(dx, dy);
+					if (dist < 140 && dist > 0.5) {
+						const force = (1 - dist / 140) * 0.42;
+						p.vx += (dx / dist) * force;
+						p.vy += (dy / dist) * force;
+					}
+				}
+				p.vx += (p.baseVx - p.vx) * 0.035;
+				p.vy += (p.baseVy - p.vy) * 0.035;
+				p.x += p.vx;
+				p.y += p.vy;
+				if (p.x < -20) p.x = width + 20;
+				else if (p.x > width + 20) p.x = -20;
+				if (p.y < -20) p.y = height + 20;
+				else if (p.y > height + 20) p.y = -20;
+			}
+		};
 
-			const clipBottom = curtain
-				? Math.max(0, Math.min(height, curtain.getBoundingClientRect().bottom))
-				: height;
-			if (clipBottom <= 0) return;
-
-			context.save();
-			context.beginPath();
-			context.rect(0, 0, width, clipBottom);
-			context.clip();
+		const drawParticleLayer = (
+			group: Particle[],
+			clipTop: number,
+			clipBottom: number,
+			animateMotion: boolean,
+		) => {
+			if (group.length === 0 || clipBottom <= clipTop) return;
+			if (animateMotion) updateParticleMotion(group);
 
 			const linkDistance = 125;
 			const pointerRadius = 140;
 			const baseDotAlpha = isDark ? 0.34 : 0.24;
 			const baseLineAlpha = isDark ? 0.11 : 0.08;
-
-			if (animateMotion) {
-				for (const p of particles) {
-					if (pointer) {
-						const dx = p.x - pointer.x;
-						const dy = p.y - pointer.y;
-						const dist = Math.hypot(dx, dy);
-						if (dist < pointerRadius && dist > 0.5) {
-							const force = (1 - dist / pointerRadius) * 0.42;
-							p.vx += (dx / dist) * force;
-							p.vy += (dy / dist) * force;
-						}
-					}
-
-					p.vx += (p.baseVx - p.vx) * 0.035;
-					p.vy += (p.baseVy - p.vy) * 0.035;
-					p.x += p.vx;
-					p.y += p.vy;
-
-					if (p.x < -20) p.x = width + 20;
-					else if (p.x > width + 20) p.x = -20;
-					if (p.y < -20) p.y = height + 20;
-					else if (p.y > height + 20) p.y = -20;
-				}
-			}
-
-			// Subtle connecting lines between nearby particles
+			context.save();
+			context.beginPath();
+			context.rect(0, clipTop, width, clipBottom - clipTop);
+			context.clip();
 			context.lineWidth = 0.8;
-			for (let i = 0; i < particles.length; i++) {
-				const a = particles[i];
-				for (let j = i + 1; j < particles.length; j++) {
-					const b = particles[j];
+			for (let i = 0; i < group.length; i++) {
+				const a = group[i];
+				for (let j = i + 1; j < group.length; j++) {
+					const b = group[j];
 					const dx = a.x - b.x;
 					const dy = a.y - b.y;
 					const dist = Math.hypot(dx, dy);
 					if (dist < linkDistance) {
-						const strength = 1 - dist / linkDistance;
 						context.strokeStyle = accentColor;
-						context.globalAlpha = strength * baseLineAlpha;
+						context.globalAlpha = (1 - dist / linkDistance) * baseLineAlpha;
 						context.beginPath();
 						context.moveTo(a.x, a.y);
 						context.lineTo(b.x, b.y);
@@ -148,13 +154,10 @@
 				}
 
 				if (pointer) {
-					const pdx = a.x - pointer.x;
-					const pdy = a.y - pointer.y;
-					const pdist = Math.hypot(pdx, pdy);
-					if (pdist < pointerRadius) {
-						const strength = 1 - pdist / pointerRadius;
+					const distance = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+					if (distance < pointerRadius) {
 						context.strokeStyle = highlightColor;
-						context.globalAlpha = strength * (isDark ? 0.22 : 0.18);
+						context.globalAlpha = (1 - distance / pointerRadius) * (isDark ? 0.22 : 0.18);
 						context.beginPath();
 						context.moveTo(a.x, a.y);
 						context.lineTo(pointer.x, pointer.y);
@@ -163,24 +166,36 @@
 				}
 			}
 
-			// Draw particles
-			for (const p of particles) {
-				let nearPointer = 0;
-				if (pointer) {
-					const dist = Math.hypot(p.x - pointer.x, p.y - pointer.y);
-					if (dist < pointerRadius) {
-						nearPointer = 1 - dist / pointerRadius;
-					}
-				}
-
+			for (const p of group) {
+				const distance = pointer ? Math.hypot(p.x - pointer.x, p.y - pointer.y) : pointerRadius;
+				const nearPointer = distance < pointerRadius ? 1 - distance / pointerRadius : 0;
 				context.fillStyle = nearPointer > 0.25 ? highlightColor : accentColor;
 				context.globalAlpha = Math.min(0.85, p.alpha * baseDotAlpha * 2.2 + nearPointer * 0.35);
 				context.beginPath();
 				context.arc(p.x, p.y, p.radius + nearPointer * 0.85, 0, Math.PI * 2);
 				context.fill();
 			}
-
 			context.restore();
+		};
+
+		const drawFrame = (animateMotion: boolean) => {
+			context.clearRect(0, 0, width, height);
+			const clipBottom = curtain
+				? Math.max(0, Math.min(height, curtain.getBoundingClientRect().bottom))
+				: height;
+			if (clipBottom <= 0) return;
+
+			if (!isAboutPage || !biographySection) {
+				drawParticleLayer(particles, 0, clipBottom, animateMotion);
+				return;
+			}
+
+			const bioRect = biographySection.getBoundingClientRect();
+			const biographyTop = Math.max(0, bioRect.top);
+			const biographyBottom = Math.min(clipBottom, height, bioRect.bottom);
+			const lowerPageTop = Math.max(0, Math.min(clipBottom, bioRect.bottom));
+			drawParticleLayer(biographyParticles, biographyTop, biographyBottom, animateMotion);
+			drawParticleLayer(lowerPageParticles, lowerPageTop, clipBottom, animateMotion);
 		};
 
 		const tick = () => {

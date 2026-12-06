@@ -1,0 +1,275 @@
+﻿---
+const skills = [
+	{ name: 'Java', description: 'Placeholder: add a short description of your Java experience.' },
+	{ name: 'C#', description: 'Placeholder: add a short description of your C# experience.' },
+	{ name: 'Python', description: 'Placeholder: add a short description of your Python experience.' },
+	{ name: 'C', description: 'Placeholder: add a short description of your C experience.' },
+	{ name: 'HTML / CSS', description: 'Placeholder: add a short description of your HTML and CSS experience.' },
+	{ name: 'Unity', description: 'Placeholder: add a short description of your Unity experience.' },
+	{ name: 'Git + GitHub', description: 'Placeholder: add a short description of your Git and GitHub experience.' },
+	{ name: 'Arduino', description: 'Placeholder: add a short description of your Arduino experience.' },
+	{ name: 'Micro:bit', description: 'Placeholder: add a short description of your Micro:bit experience.' },
+	{ name: 'Linux', description: 'Placeholder: add a short description of your Linux experience.' },
+];
+
+const interests = [
+	{ name: 'Game development', description: 'Placeholder: add a short description of your interest in game development.' },
+	{ name: 'App development', description: 'Placeholder: add a short description of your interest in app development.' },
+	{ name: 'New tools & languages', description: 'Placeholder: add a short description of your interest in exploring new tools and languages.' },
+];
+---
+
+<div class="marquee-presentation">
+	<section class="marquee-band marquee-band--skills" aria-labelledby="skills-marquee-heading">
+		<h2 class="marquee-label" id="skills-marquee-heading">Key Skills</h2>
+		<div class="marquee-window" role="group" aria-label="Technical skills">
+			<div class="marquee-track marquee-track--left">
+				<div class="marquee-sequence" role="list">
+					{skills.map((skill) => (
+						<div class="marquee-entry" role="listitem">
+							<span class="marquee-item" tabindex="0" data-skill-cursor data-info-title={skill.name} data-info-description={skill.description} aria-label={`${skill.name}. ${skill.description}`}>
+								{skill.name}
+								<span class="marquee-description" aria-hidden="true">{skill.description}</span>
+							</span>
+							<span class="marquee-divider" aria-hidden="true">·</span>
+						</div>
+					))}
+				</div>
+				<div class="marquee-sequence marquee-sequence--copy" aria-hidden="true">
+					{skills.map((skill) => (
+						<div class="marquee-entry">
+							<span class="marquee-item" data-skill-cursor data-info-title={skill.name} data-info-description={skill.description}>{skill.name}<span class="marquee-description" aria-hidden="true">{skill.description}</span></span>
+							<span class="marquee-divider" aria-hidden="true">·</span>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="marquee-band marquee-band--interests" aria-labelledby="interests-marquee-heading">
+		<h2 class="marquee-label" id="interests-marquee-heading">Areas of Interest</h2>
+		<div class="marquee-window" role="group" aria-label="Areas of interest">
+			<div class="marquee-track marquee-track--right">
+				<div class="marquee-sequence" role="list">
+					{interests.map((interest) => (
+						<div class="marquee-entry" role="listitem">
+							<span class="marquee-item" tabindex="0" data-skill-cursor data-info-title={interest.name} data-info-description={interest.description} aria-label={`${interest.name}. ${interest.description}`}>
+								{interest.name}
+								<span class="marquee-description" aria-hidden="true">{interest.description}</span>
+							</span>
+							<span class="marquee-divider" aria-hidden="true">·</span>
+						</div>
+					))}
+				</div>
+				<div class="marquee-sequence marquee-sequence--copy" aria-hidden="true">
+					{interests.map((interest) => (
+						<div class="marquee-entry">
+							<span class="marquee-item" data-skill-cursor data-info-title={interest.name} data-info-description={interest.description}>{interest.name}<span class="marquee-description" aria-hidden="true">{interest.description}</span></span>
+							<span class="marquee-divider" aria-hidden="true">·</span>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	let disposeMarquee: (() => void) | undefined;
+
+	const setupMarquee = () => {
+		disposeMarquee?.();
+		disposeMarquee = undefined;
+		const presentation = document.querySelector<HTMLElement>('.marquee-presentation');
+		if (!presentation) return;
+		const skillSequence = presentation.querySelector<HTMLElement>('.marquee-band--skills .marquee-sequence');
+		const tracks = Array.from(presentation.querySelectorAll<HTMLElement>('.marquee-track'));
+		const sequences = Array.from(presentation.querySelectorAll<HTMLElement>('.marquee-sequence:not(.marquee-sequence--copy)'));
+		let resizeObserver: ResizeObserver | undefined;
+
+		const syncTrackSpeeds = () => {
+			const skillWidth = skillSequence?.getBoundingClientRect().width || 0;
+			if (!skillWidth) return;
+			const pixelsPerSecond = skillWidth / 36;
+			for (const track of tracks) {
+				const sequence = track.querySelector<HTMLElement>('.marquee-sequence:not(.marquee-sequence--copy)');
+				if (sequence) track.style.animationDuration = `${(sequence.getBoundingClientRect().width / pixelsPerSecond).toFixed(2)}s`;
+			}
+		};
+
+		if ('ResizeObserver' in window) {
+			resizeObserver = new ResizeObserver(syncTrackSpeeds);
+			sequences.forEach((sequence) => resizeObserver?.observe(sequence));
+		} else {
+			window.addEventListener('resize', syncTrackSpeeds, { passive: true });
+		}
+		syncTrackSpeeds();
+
+		const onBeforeSwap = () => {
+			resizeObserver?.disconnect();
+			window.removeEventListener('resize', syncTrackSpeeds);
+			document.removeEventListener('astro:before-swap', onBeforeSwap);
+			disposeMarquee = undefined;
+		};
+		document.addEventListener('astro:before-swap', onBeforeSwap);
+		disposeMarquee = onBeforeSwap;
+	};
+
+	document.addEventListener('astro:page-load', setupMarquee);
+	setupMarquee();
+</script>
+
+<style>
+	.marquee-presentation {
+		--marquee-divider: color-mix(in srgb, var(--border-strong) 55%, transparent);
+		background-color: var(--bg);
+		margin-inline: calc(50% - 50vw);
+		padding: 0 0 clamp(2rem, 5vw, 4rem);
+		position: relative;
+		width: 100vw;
+	}
+
+	.marquee-band {
+		align-items: center;
+		border-top: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+		padding: 1.8rem 0 1.5rem;
+		position: relative;
+		text-align: center;
+		z-index: 1;
+	}
+
+	.marquee-band:last-child { border-bottom: 1px solid var(--border); }
+	.marquee-band--interests { background: color-mix(in srgb, var(--accent) 2.5%, transparent); }
+
+	.marquee-label {
+		color: var(--text);
+		font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+		font-weight: 600;
+		letter-spacing: 0.015em;
+		line-height: 1.5;
+		margin: 0;
+		text-align: center;
+	}
+
+	.marquee-window {
+		overflow-x: clip;
+		overflow-y: visible;
+		width: 100%;
+	}
+
+	.marquee-track {
+		animation-duration: 36s;
+		animation-iteration-count: infinite;
+		animation-timing-function: linear;
+		display: flex;
+		width: max-content;
+	}
+
+	.marquee-track--left { animation-name: marquee-left; }
+	.marquee-track--right { animation-direction: reverse; animation-name: marquee-left; }
+	.marquee-band:has(.marquee-item:hover),
+	.marquee-band:focus-within { z-index: 2; }
+	.marquee-track:has(.marquee-item:hover),
+	.marquee-track:has(.marquee-item:focus-visible) { animation-play-state: paused; }
+
+	.marquee-sequence {
+		align-items: center;
+		display: flex;
+		flex: 0 0 auto;
+		gap: clamp(1.2rem, 2.4vw, 2rem);
+		padding-right: clamp(1.5rem, 3vw, 2.5rem);
+	}
+
+	.marquee-entry { align-items: center; display: flex; flex: 0 0 auto; gap: clamp(0.65rem, 1.2vw, 1rem); }
+
+	.marquee-item {
+		align-items: center;
+		background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+		border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
+		border-radius: var(--radius-sm);
+		box-shadow: 0 3px 10px color-mix(in srgb, var(--text) 4%, transparent);
+		color: var(--text);
+		display: inline-flex;
+		flex: 0 0 auto;
+		font-family: var(--font-mono);
+		font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+		justify-content: center;
+		line-height: 1.5;
+		min-height: 3.25rem;
+		outline-offset: 4px;
+		padding: 0.65rem 1.15rem;
+		position: relative;
+		transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+		white-space: nowrap;
+	}
+
+	.marquee-item:hover,
+	.marquee-item:focus-visible {
+		background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+		border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+		box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 9%, transparent);
+		z-index: 3;
+	}
+
+	.marquee-item:focus-visible { outline: 1px solid var(--accent); }
+
+	.marquee-description {
+		background: var(--surface);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 12%, transparent);
+		color: var(--muted);
+		font-family: var(--font-body);
+		font-size: 0.78rem;
+		font-weight: 400;
+		display: none;
+		left: 50%;
+		line-height: 1.45;
+		max-width: min(18rem, calc(100vw - 2rem));
+		opacity: 0;
+		padding: 0.65rem 0.8rem;
+		pointer-events: none;
+		position: absolute;
+		text-align: left;
+		text-transform: none;
+		top: calc(100% + 0.55rem);
+		transform: translate(-50%, -0.25rem);
+		transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+		visibility: hidden;
+		white-space: normal;
+		width: max-content;
+		z-index: 4;
+	}
+
+	.marquee-item:focus-visible .marquee-description {
+		display: block;
+		opacity: 1;
+		transform: translate(-50%, 0);
+		visibility: visible;
+	}
+
+	.marquee-divider {
+		color: var(--marquee-divider);
+		font-size: 1.2rem;
+		line-height: 1;
+	}
+
+	@keyframes marquee-left {
+		from { transform: translateX(0); }
+		to { transform: translateX(-50%); }
+	}
+
+	@media (max-width: 700px) {
+		.marquee-band { gap: 0.75rem; padding-block: 1.5rem; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.marquee-track { animation: none; }
+		.marquee-window { overflow-x: auto; scrollbar-width: thin; }
+		.marquee-sequence--copy { display: none; }
+	}
+</style>

@@ -10,10 +10,17 @@ interface Props {
 	title: string;
 	description: string;
 	showHeader?: boolean;
+	headerMode?: 'standard' | 'theme-only';
 	showFooter?: boolean;
 }
 
-const { title, description, showHeader = true, showFooter = true } = Astro.props;
+const {
+	title,
+	description,
+	showHeader = true,
+	headerMode = 'standard',
+	showFooter = true,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -32,7 +39,7 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 		<a class="skip-link" href="#main-content">Skip to content</a>
 		<div class:list={['page-curtain', { 'has-footer': showFooter }]} data-page-curtain>
 			<InteractiveParticles />
-			{showHeader && <Header />}
+			{showHeader && <Header minimal={headerMode === 'theme-only'} />}
 			<div id="main-content" class="page-body" tabindex="-1">
 				<slot />
 			</div>
