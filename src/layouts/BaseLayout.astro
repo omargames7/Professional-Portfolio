@@ -1,32 +1,35 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
-import ScrollHud from '../components/ScrollHud.astro';
+import Header from '../components/Header.astro';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
 	title: string;
 	description: string;
+	showHeader?: boolean;
 	showFooter?: boolean;
 }
 
-const { title, description, showFooter = true } = Astro.props;
+const { title, description, showHeader = true, showFooter = true } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={title} description={description} />
+		<ClientRouter />
 		<script is:inline>
 			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				document.documentElement.classList.add('reveal-ready', 'motion-ready');
+				document.documentElement.classList.add('reveal-ready');
 			}
 		</script>
 		<slot name="head" />
 	</head>
 	<body>
 		<a class="skip-link" href="#main-content">Skip to content</a>
-		<ScrollHud />
 		<div class:list={['page-curtain', { 'has-footer': showFooter }]} data-page-curtain>
+			{showHeader && <Header />}
 			<div id="main-content" class="page-body" tabindex="-1">
 				<slot />
 			</div>
@@ -34,42 +37,12 @@ const { title, description, showFooter = true } = Astro.props;
 		{showFooter && <Footer />}
 
 		<script>
-			const themePreference = window.matchMedia('(prefers-color-scheme: dark)');
-
-			const getActiveTheme = (): 'light' | 'dark' => {
-				const selectedTheme = document.documentElement.dataset.theme;
-				if (selectedTheme === 'light' || selectedTheme === 'dark') return selectedTheme;
-				return themePreference.matches ? 'dark' : 'light';
-			};
-
-			const updateThemeLabels = () => {
-				const label = getActiveTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-				document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
-					btn.setAttribute('aria-label', label);
-				});
-			};
-
-			const setupThemeToggles = () => {
-				const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
-				buttons.forEach((btn) => {
-					btn.addEventListener('click', () => {
-						const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
-						document.documentElement.dataset.theme = nextTheme;
-						updateThemeLabels();
-						try {
-							localStorage.setItem('theme', nextTheme);
-						} catch (error) {
-							console.warn('Theme preference could not be saved.', error);
-						}
-					});
-				});
-				updateThemeLabels();
-				themePreference.addEventListener('change', () => {
-					if (!document.documentElement.dataset.theme) updateThemeLabels();
-				});
-			};
+			let cleanupLayout: (() => void) | undefined;
 
 			const setupLayout = () => {
+				cleanupLayout?.();
+				cleanupLayout = undefined;
+
 				const curtain = document.querySelector<HTMLElement>('[data-page-curtain]');
 				const footer = document.querySelector<HTMLElement>('.site-footer');
 				const printPreference = window.matchMedia('print');
@@ -90,11 +63,12 @@ const { title, description, showFooter = true } = Astro.props;
 						curtain.getBoundingClientRect().bottom >= window.innerHeight - 2;
 				};
 
+				let resizeObserver: ResizeObserver | undefined;
 				if (curtain && footer) {
 					syncFooterHeight();
 					updateFooterInteractivity();
 					if ('ResizeObserver' in window) {
-						const resizeObserver = new ResizeObserver(() => {
+						resizeObserver = new ResizeObserver(() => {
 							syncFooterHeight();
 							updateFooterInteractivity();
 						});
@@ -106,11 +80,13 @@ const { title, description, showFooter = true } = Astro.props;
 				}
 
 				const revealNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+				let revealObserver: IntersectionObserver | undefined;
+
 				if (revealNodes.length > 0) {
 					if (reducedMotion.matches || !('IntersectionObserver' in window)) {
 						revealNodes.forEach((el) => el.classList.add('is-visible'));
 					} else {
-						const revealObserver = new IntersectionObserver(
+						revealObserver = new IntersectionObserver(
 							(entries, obs) => {
 								for (const entry of entries) {
 									if (entry.isIntersecting) {
@@ -127,128 +103,26 @@ const { title, description, showFooter = true } = Astro.props;
 							if (rect.top < window.innerHeight * 0.94) {
 								el.classList.add('is-visible');
 							} else {
-								revealObserver.observe(el);
+								revealObserver?.observe(el);
 							}
 						});
 					}
 				}
+
+				cleanupLayout = () => {
+					resizeObserver?.disconnect();
+					revealObserver?.disconnect();
+					window.removeEventListener('scroll', updateFooterInteractivity);
+					window.removeEventListener('resize', updateFooterInteractivity);
+					printPreference.removeEventListener('change', updateFooterInteractivity);
+				};
 			};
 
-			const setupScrollMotion = () => {
-				const root = document.documentElement;
-				const hudLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-hud-link]'));
-				const hudActiveLabel = document.querySelector<HTMLElement>('[data-hud-active-label]');
-				const sections = Array.from(
-					document.querySelectorAll<HTMLElement>('[data-scroll-section]'),
-				);
-				const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-				interface SectionBox {
-					el: HTMLElement;
-					top: number;
-					height: number;
-				}
-				let boxes: SectionBox[] = [];
-
-				const measureSections = () => {
-					boxes = sections.map((el) => {
-						const rect = el.getBoundingClientRect();
-						return { el, top: rect.top + window.scrollY, height: rect.height };
-					});
-				};
-
-				let lastScrollY = window.scrollY;
-				let lastTime = performance.now();
-				let velocity = 0;
-				let rafId = 0;
-
-				const updateHudActive = () => {
-					if (hudLinks.length === 0) return;
-					const probeY = window.scrollY + window.innerHeight * 0.35;
-					let activeId = hudLinks[0]?.dataset.hudLink ?? '';
-					let activeLabel = hudLinks[0]?.textContent?.trim() ?? '';
-
-					for (const link of hudLinks) {
-						const id = link.dataset.hudLink ?? '';
-						const target = document.getElementById(id);
-						if (!target) continue;
-						const top = target.getBoundingClientRect().top + window.scrollY;
-						if (top <= probeY) {
-							activeId = id;
-							activeLabel = link.textContent?.trim() ?? activeLabel;
-						}
-					}
-
-					for (const link of hudLinks) {
-						if (link.dataset.hudLink === activeId) {
-							link.setAttribute('aria-current', 'location');
-						} else {
-							link.removeAttribute('aria-current');
-						}
-					}
-					if (hudActiveLabel && activeLabel) {
-						hudActiveLabel.textContent = activeLabel;
-					}
-				};
-
-				const writeMotionVars = (now: number) => {
-					rafId = 0;
-					if (root.classList.contains('panel-open')) return;
-
-					const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-					const scrollRatio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-					root.style.setProperty('--scroll', scrollRatio.toFixed(4));
-
-					const dt = Math.max(0.008, (now - lastTime) / 1000);
-					const rawVel = (window.scrollY - lastScrollY) / (dt * 1800);
-					const clampedVel = Math.max(-1, Math.min(1, rawVel));
-					velocity += (clampedVel - velocity) * 0.35;
-					root.style.setProperty('--scroll-velocity', velocity.toFixed(3));
-					lastScrollY = window.scrollY;
-					lastTime = now;
-
-					const vh = window.innerHeight;
-					for (const box of boxes) {
-						const span = Math.max(1, box.height + vh);
-						const progress = Math.max(0, Math.min(1, (window.scrollY + vh - box.top) / span));
-						box.el.style.setProperty('--section-progress', progress.toFixed(4));
-					}
-
-					updateHudActive();
-
-					if (!reducedMotion.matches && Math.abs(velocity) > 0.005) {
-						velocity *= 0.86;
-						rafId = window.requestAnimationFrame(writeMotionVars);
-					} else {
-						velocity = 0;
-						root.style.setProperty('--scroll-velocity', '0');
-					}
-				};
-
-				const onScroll = () => {
-					if (root.classList.contains('panel-open')) return;
-					if (reducedMotion.matches) {
-						updateHudActive();
-						return;
-					}
-					if (!rafId) {
-						rafId = window.requestAnimationFrame(writeMotionVars);
-					}
-				};
-
-				const onResize = () => {
-					measureSections();
-					writeMotionVars(performance.now());
-				};
-
-				measureSections();
-				writeMotionVars(performance.now());
-				window.addEventListener('scroll', onScroll, { passive: true });
-				window.addEventListener('resize', onResize, { passive: true });
-			};
-
-			setupThemeToggles();
-			setupScrollMotion();
+			document.addEventListener('astro:page-load', setupLayout);
+			document.addEventListener('astro:before-swap', () => {
+				cleanupLayout?.();
+				cleanupLayout = undefined;
+			});
 			setupLayout();
 		</script>
 	</body>
@@ -280,7 +154,6 @@ const { title, description, showFooter = true } = Astro.props;
 		display: flex;
 		flex-direction: column;
 		min-height: 100svh;
-		overflow-x: clip;
 		position: relative;
 		z-index: 1;
 	}
@@ -293,28 +166,6 @@ const { title, description, showFooter = true } = Astro.props;
 	.page-body {
 		flex: 1 0 auto;
 		outline: none;
-	}
-
-	:global(:root[data-theme='dark'] .sun-icon) {
-		display: block;
-	}
-
-	:global(:root[data-theme='dark'] .moon-icon) {
-		display: none;
-	}
-
-	:global(:root:not([data-theme='dark']) .sun-icon) {
-		display: none;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light']) .sun-icon) {
-			display: block;
-		}
-
-		:global(:root:not([data-theme='light']) .moon-icon) {
-			display: none;
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

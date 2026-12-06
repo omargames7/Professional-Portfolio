@@ -13,16 +13,6 @@ const links = [
 		href: 'mailto:omarfaisalismail@gmail.com',
 		external: false,
 	},
-	{
-		label: 'GitHub',
-		href: 'https://github.com/omargames7',
-		external: true,
-	},
-	{
-		label: 'itch.io',
-		href: 'https://omargames7.itch.io',
-		external: true,
-	},
 ];
 ---
 
@@ -38,25 +28,23 @@ const links = [
 		showHeading={false}
 	/>
 	<div class="footer-links">
-		<div class="footer-meta">
-			<p>&copy; {year} Omar Bahnasi</p>
-			<nav aria-label="Footer links">
-				<ul>
-					{links.map(({ label, href, external }) => (
-						<li>
-							<a
-								href={href}
-								target={external ? '_blank' : undefined}
-								rel={external ? 'noreferrer' : undefined}
-							>
-								{label}
-								{external && <span aria-hidden="true"> ↗</span>}
-							</a>
-						</li>
-					))}
-				</ul>
-			</nav>
-		</div>
+		<p>&copy; {year} Omar Bahnasi</p>
+		<nav aria-label="Footer links">
+			<ul>
+				{links.map(({ label, href, external }) => (
+					<li>
+						<a
+							href={href}
+							target={external ? '_blank' : undefined}
+							rel={external ? 'noreferrer' : undefined}
+						>
+							{label}
+							{external && <span aria-hidden="true"> ↗</span>}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
 	</div>
 </footer>
 
@@ -77,21 +65,15 @@ const links = [
 	}
 
 	.footer-links {
+		align-items: center;
 		border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 		color: var(--muted);
 		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		gap: 1rem;
+		justify-content: space-between;
 		margin: 0 auto;
 		max-width: var(--container-max);
 		padding: 1rem var(--container-padding);
-	}
-
-	.footer-meta {
-		align-items: center;
-		display: flex;
-		gap: 1rem;
-		justify-content: space-between;
 	}
 
 	.site-footer p {
@@ -119,7 +101,7 @@ const links = [
 	}
 
 	@media (max-width: 480px) {
-		.footer-meta {
+		.footer-links {
 			align-items: flex-start;
 			flex-direction: column;
 			gap: 0.6rem;

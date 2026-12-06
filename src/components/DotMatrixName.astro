@@ -69,7 +69,7 @@ const {
 			if (!root) continue;
 
 			const text = canvas.dataset.text || 'OMAR BAHNASI';
-			const requestedCellSize = Math.max(5, Number(canvas.dataset.cellSize) || 5);
+			const requestedCellSize = Math.max(2, Number(canvas.dataset.cellSize) || 5);
 			const radius = Math.max(1, Number(canvas.dataset.radius) || 120);
 			const highlightRadius = Math.max(1, Number(canvas.dataset.highlightRadius) || radius);
 			const pushStrength = Math.max(0, Number(canvas.dataset.pushStrength));
@@ -122,11 +122,11 @@ const {
 				if (!width || !height) return;
 
 				pitch = Math.max(
-					3.4,
+					requestedCellSize,
 					width < 480
-						? Math.min(requestedCellSize, width / 95)
+						? requestedCellSize * 1.4
 						: width < 760
-							? Math.min(requestedCellSize, width / 100)
+							? requestedCellSize * 1.2
 							: requestedCellSize,
 				);
 				while (Math.ceil(width / pitch) * Math.ceil(height / pitch) > 32000) {
@@ -435,17 +435,6 @@ const {
 		margin-bottom: 0.4rem;
 		overflow: hidden;
 		width: 100%;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		:global(html.motion-ready) .dot-matrix-name canvas {
-			transform: translate3d(
-				0,
-				calc((1 - clamp(0, (var(--scroll, 1) - 0.84) / 0.16, 1)) * 12px),
-				0
-			);
-			transition: transform 140ms var(--motion-ease);
-		}
 	}
 
 	canvas {
