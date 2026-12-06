@@ -263,15 +263,17 @@ const {
 				if (pointerPosition) {
 					context.fillStyle = cursorColor;
 					context.fill(highlightedDots);
-					context.beginPath();
-					context.arc(
-						pointerPosition.x,
-						pointerPosition.y,
-						Math.max(6, pitch * 0.85),
-						0,
-						Math.PI * 2,
-					);
-					context.fill();
+					if (!document.documentElement.classList.contains('has-custom-cursor')) {
+						context.beginPath();
+						context.arc(
+							pointerPosition.x,
+							pointerPosition.y,
+							Math.max(6, pitch * 0.85),
+							0,
+							Math.PI * 2,
+						);
+						context.fill();
+					}
 				}
 				return stillAnimating;
 			}

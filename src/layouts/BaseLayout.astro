@@ -1,5 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import ContextualCursor from '../components/ContextualCursor.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -35,6 +36,7 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 			</div>
 		</div>
 		{showFooter && <Footer />}
+		<ContextualCursor />
 
 		<script>
 			let cleanupLayout: (() => void) | undefined;
@@ -109,9 +111,206 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 					}
 				}
 
+				const magneticCleanups: Array<() => void> = [];
+				const canUseMagneticMotion =
+					!reducedMotion.matches &&
+					window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+				if (canUseMagneticMotion) {
+					interface MagnetState {
+						el: HTMLElement;
+						x: number;
+						y: number;
+						tx: number;
+						ty: number;
+						vx: number;
+						vy: number;
+						isActive: boolean;
+					}
+
+					const magneticTargets = Array.from(
+						document.querySelectorAll<HTMLElement>(
+							'button, [role="button"], .primary-link, .secondary-link',
+						),
+					).filter(
+						(target) =>
+							!target.closest('header, footer') &&
+							!target.matches(':disabled, [aria-disabled="true"]') &&
+							!target.classList.contains('carousel-dot'),
+					);
+
+					const magneticRange = 56;
+					const magnetStates: MagnetState[] = magneticTargets.map((el) => {
+						const baseTransition = getComputedStyle(el).transition;
+						el.style.setProperty(
+							'--magnetic-transition',
+							baseTransition === 'none' ? 'opacity 0s' : baseTransition,
+						);
+						el.classList.add('magnetic-target');
+						return { el, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, isActive: false };
+					});
+
+					let magnetRaf = 0;
+
+					const tickMagnets = () => {
+						magnetRaf = 0;
+						let keepRunning = false;
+
+						for (const state of magnetStates) {
+							const spring = state.isActive ? 0.22 : 0.16;
+							const damping = state.isActive ? 0.72 : 0.76;
+
+							state.vx = (state.vx + (state.tx - state.x) * spring) * damping;
+							state.vy = (state.vy + (state.ty - state.y) * spring) * damping;
+							state.x += state.vx;
+							state.y += state.vy;
+
+							const settled =
+								!state.isActive &&
+								state.tx === 0 &&
+								state.ty === 0 &&
+								Math.abs(state.x) < 0.04 &&
+								Math.abs(state.y) < 0.04 &&
+								Math.abs(state.vx) < 0.02 &&
+								Math.abs(state.vy) < 0.02;
+
+							if (settled) {
+								if (state.el.classList.contains('is-magnetized')) {
+									state.x = 0;
+									state.y = 0;
+									state.vx = 0;
+									state.vy = 0;
+									state.el.classList.remove('is-magnetized');
+									state.el.style.removeProperty('--magnetic-x');
+									state.el.style.removeProperty('--magnetic-y');
+								}
+								continue;
+							}
+
+							if (state.isActive || Math.abs(state.x) >= 0.04 || Math.abs(state.y) >= 0.04) {
+								state.el.style.setProperty('--magnetic-x', `${state.x.toFixed(2)}px`);
+								state.el.style.setProperty('--magnetic-y', `${state.y.toFixed(2)}px`);
+								state.el.classList.add('is-magnetized');
+								keepRunning = true;
+							}
+						}
+
+						if (keepRunning) {
+							magnetRaf = requestAnimationFrame(tickMagnets);
+						}
+					};
+
+					const scheduleMagnetTick = () => {
+						if (!magnetRaf && magnetStates.length > 0) {
+							magnetRaf = requestAnimationFrame(tickMagnets);
+						}
+					};
+
+					const resetMagnets = () => {
+						let anyMoving = false;
+						for (const state of magnetStates) {
+							state.isActive = false;
+							state.tx = 0;
+							state.ty = 0;
+							if (state.x !== 0 || state.y !== 0 || state.vx !== 0 || state.vy !== 0) {
+								anyMoving = true;
+							}
+						}
+						if (anyMoving) scheduleMagnetTick();
+					};
+
+					const moveMagnet = (event: PointerEvent) => {
+						if (event.pointerType === 'touch') {
+							resetMagnets();
+							return;
+						}
+
+						let closestState: MagnetState | null = null;
+						let closestDistance = magneticRange;
+						let closestRect: DOMRect | null = null;
+
+						for (const state of magnetStates) {
+							const rect = state.el.getBoundingClientRect();
+							if (rect.width === 0 || rect.height === 0) continue;
+
+							const restLeft = rect.left - state.x;
+							const restRight = rect.right - state.x;
+							const restTop = rect.top - state.y;
+							const restBottom = rect.bottom - state.y;
+
+							const outsideX = Math.max(restLeft - event.clientX, 0, event.clientX - restRight);
+							const outsideY = Math.max(restTop - event.clientY, 0, event.clientY - restBottom);
+							const distance = Math.hypot(outsideX, outsideY);
+							if (distance < closestDistance) {
+								closestState = state;
+								closestDistance = distance;
+								closestRect = rect;
+							}
+						}
+
+						for (const state of magnetStates) {
+							if (state !== closestState) {
+								state.isActive = false;
+								state.tx = 0;
+								state.ty = 0;
+							}
+						}
+
+						if (closestState && closestRect) {
+							const rawInfluence = 1 - closestDistance / magneticRange;
+							const influence = rawInfluence * rawInfluence * (3 - 2 * rawInfluence);
+							const restCenterX = closestRect.left - closestState.x + closestRect.width / 2;
+							const restCenterY = closestRect.top - closestState.y + closestRect.height / 2;
+
+							const maxPullX = Math.min(10, Math.max(5, closestRect.width * 0.08));
+							const maxPullY = Math.min(8, Math.max(4, closestRect.height * 0.16));
+							const normX = Math.max(
+								-1,
+								Math.min(1, (event.clientX - restCenterX) / (closestRect.width / 2 + magneticRange)),
+							);
+							const normY = Math.max(
+								-1,
+								Math.min(1, (event.clientY - restCenterY) / (closestRect.height / 2 + magneticRange)),
+							);
+
+							closestState.isActive = true;
+							closestState.tx = normX * maxPullX * influence;
+							closestState.ty = normY * maxPullY * influence;
+						}
+
+						scheduleMagnetTick();
+					};
+
+					const onPointerOut = (event: PointerEvent) => {
+						if (!event.relatedTarget) resetMagnets();
+					};
+
+					window.addEventListener('pointermove', moveMagnet, { passive: true });
+					window.addEventListener('pointerout', onPointerOut);
+					window.addEventListener('scroll', resetMagnets, { passive: true });
+					window.addEventListener('blur', resetMagnets);
+					magneticCleanups.push(() => {
+						if (magnetRaf) {
+							cancelAnimationFrame(magnetRaf);
+							magnetRaf = 0;
+						}
+						window.removeEventListener('pointermove', moveMagnet);
+						window.removeEventListener('pointerout', onPointerOut);
+						window.removeEventListener('scroll', resetMagnets);
+						window.removeEventListener('blur', resetMagnets);
+						magnetStates.forEach(({ el }) => {
+							el.classList.remove('magnetic-target', 'is-magnetized');
+							el.style.removeProperty('--magnetic-transition');
+							el.style.removeProperty('--magnetic-x');
+							el.style.removeProperty('--magnetic-y');
+						});
+					});
+				}
+
 				cleanupLayout = () => {
 					resizeObserver?.disconnect();
 					revealObserver?.disconnect();
+					magneticCleanups.forEach((cleanup) => cleanup());
 					window.removeEventListener('scroll', updateFooterInteractivity);
 					window.removeEventListener('resize', updateFooterInteractivity);
 					printPreference.removeEventListener('change', updateFooterInteractivity);
@@ -182,6 +381,24 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 		.page-curtain.has-footer {
 			box-shadow: none;
 			margin-bottom: 0;
+		}
+	}
+</style>
+
+<style is:global>
+	.magnetic-target {
+		transition: var(--magnetic-transition);
+	}
+
+	.magnetic-target.is-magnetized {
+		translate: var(--magnetic-x, 0px) var(--magnetic-y, 0px);
+		will-change: translate;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.magnetic-target {
+			transition: none !important;
+			translate: none !important;
 		}
 	}
 </style>
