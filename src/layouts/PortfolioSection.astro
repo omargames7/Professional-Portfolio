@@ -9,7 +9,26 @@ interface Props {
 const { title, description } = Astro.props;
 ---
 
-<BaseLayout title={`${title} | Omar Bahnasi`} description={description}>
+<BaseLayout title={`${title} | Omar Bahnasi`} description={description} showHeader={false}>
+	<button
+		class="console-eject-btn"
+		type="button"
+		aria-label="Eject cartridge and return to console"
+		data-eject-cartridge
+	>
+		<span class="eject-led" aria-hidden="true"></span>
+		<svg class="eject-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+			<path
+				d="M8 3.2 3.2 9h9.6L8 3.2ZM3.2 11.5h9.6"
+				stroke="currentColor"
+				stroke-width="1.6"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		</svg>
+		<span class="eject-label">Eject</span>
+	</button>
+
 	<main class="section-main">
 		<header class="section-heading" data-reveal>
 			<h1>{title}</h1>
@@ -21,11 +40,124 @@ const { title, description } = Astro.props;
 	</main>
 </BaseLayout>
 
+<script>
+	import { navigate } from 'astro:transitions/client';
+
+	const setupEjectButton = () => {
+		const btn = document.querySelector<HTMLButtonElement>('[data-eject-cartridge]');
+		if (!btn || btn.dataset.bound === 'true') return;
+		btn.dataset.bound = 'true';
+
+		btn.addEventListener('click', () => {
+			try {
+				sessionStorage.setItem(
+					'ob-eject-return',
+					JSON.stringify({ path: window.location.pathname }),
+				);
+			} catch {
+				// Ignore storage errors in restricted contexts
+			}
+
+			document.documentElement.dataset.transition = 'cartridge-zoom';
+			try {
+				navigate('/');
+			} catch {
+				delete document.documentElement.dataset.transition;
+				window.location.assign('/');
+			}
+		});
+	};
+
+	document.addEventListener('astro:page-load', setupEjectButton);
+	setupEjectButton();
+</script>
+
 <style>
+	.console-eject-btn {
+		align-items: center;
+		backdrop-filter: blur(12px);
+		background: color-mix(in srgb, var(--surface) 90%, transparent);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
+		color: var(--text);
+		cursor: pointer;
+		display: flex;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		gap: 0.65rem;
+		justify-content: center;
+		left: var(--container-padding);
+		letter-spacing: 0.1em;
+		margin: 0 auto;
+		max-width: var(--container-max);
+		min-height: 54px;
+		padding: 0.85rem var(--container-padding);
+		position: fixed;
+		right: var(--container-padding);
+		text-transform: uppercase;
+		top: clamp(0.75rem, 1.8vw, 1.15rem);
+		transition:
+			background-color 180ms ease,
+			border-color 180ms ease,
+			box-shadow 180ms ease,
+			color 180ms ease,
+			transform 180ms var(--ease-out);
+		width: calc(100% - var(--container-padding) * 2);
+		z-index: 50;
+	}
+
+	.console-eject-btn:hover {
+		background: var(--surface-subtle);
+		border-color: var(--highlight);
+		box-shadow: 0 10px 28px color-mix(in srgb, var(--highlight) 16%, transparent), var(--shadow-md);
+		color: var(--accent);
+		transform: translateY(-1px);
+	}
+
+	.console-eject-btn:active {
+		transform: translateY(1px);
+	}
+
+	.console-eject-btn:hover .eject-icon {
+		transform: translateY(-2px);
+	}
+
+	.console-eject-btn:hover .eject-led {
+		box-shadow: 0 0 12px var(--highlight);
+		transform: scale(1.25);
+	}
+
+	.eject-led {
+		background: var(--highlight);
+		border-radius: 999px;
+		box-shadow: 0 0 8px color-mix(in srgb, var(--highlight) 70%, transparent);
+		flex-shrink: 0;
+		height: 8px;
+		transition: box-shadow 180ms ease, transform 180ms var(--ease-out);
+		width: 8px;
+	}
+
+	.eject-icon {
+		flex-shrink: 0;
+		transition: transform 180ms var(--ease-out);
+	}
+
+	:global(html.is-console-preview) .console-eject-btn {
+		display: none;
+	}
+
+	@media print {
+		.console-eject-btn {
+			display: none;
+		}
+	}
+
 	.section-main {
 		margin: 0 auto;
 		max-width: var(--container-max);
-		padding: clamp(2.5rem, 5vw, 4.5rem) var(--container-padding);
+		padding: clamp(5.5rem, 8vw, 6.5rem) var(--container-padding) clamp(2.5rem, 5vw, 4.5rem);
 		width: 100%;
 	}
 

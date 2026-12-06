@@ -22,8 +22,8 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 		<BaseHead title={title} description={description} />
 		<ClientRouter />
 		<script is:inline>
-			if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				document.documentElement.classList.add('reveal-ready');
+			if (window.self !== window.top) {
+				document.documentElement.classList.add('is-console-preview');
 			}
 		</script>
 		<slot name="head" />
@@ -83,36 +83,6 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 					printPreference.addEventListener('change', updateFooterInteractivity);
 				}
 
-				const revealNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-				let revealObserver: IntersectionObserver | undefined;
-
-				if (revealNodes.length > 0) {
-					if (reducedMotion.matches || !('IntersectionObserver' in window)) {
-						revealNodes.forEach((el) => el.classList.add('is-visible'));
-					} else {
-						revealObserver = new IntersectionObserver(
-							(entries, obs) => {
-								for (const entry of entries) {
-									if (entry.isIntersecting) {
-										entry.target.classList.add('is-visible');
-										obs.unobserve(entry.target);
-									}
-								}
-							},
-							{ threshold: 0.08, rootMargin: '0px 0px -36px 0px' },
-						);
-
-						revealNodes.forEach((el) => {
-							const rect = el.getBoundingClientRect();
-							if (rect.top < window.innerHeight * 0.94) {
-								el.classList.add('is-visible');
-							} else {
-								revealObserver?.observe(el);
-							}
-						});
-					}
-				}
-
 				const magneticCleanups: Array<() => void> = [];
 				const canUseMagneticMotion =
 					!reducedMotion.matches &&
@@ -138,7 +108,8 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 						(target) =>
 							!target.closest('header, footer') &&
 							!target.matches(':disabled, [aria-disabled="true"]') &&
-							!target.classList.contains('carousel-dot'),
+							!target.classList.contains('carousel-dot') &&
+							!target.classList.contains('console-eject-btn'),
 					);
 
 					const magneticRange = 56;
@@ -483,7 +454,6 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 
 				cleanupLayout = () => {
 					resizeObserver?.disconnect();
-					revealObserver?.disconnect();
 					magneticCleanups.forEach((cleanup) => cleanup());
 					buttonCleanups.forEach((cleanup) => cleanup());
 					smoothScrollCleanups.forEach((cleanup) => cleanup());
@@ -493,7 +463,10 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 				};
 			};
 
-			document.addEventListener('astro:page-load', setupLayout);
+			document.addEventListener('astro:page-load', () => {
+				delete document.documentElement.dataset.transition;
+				setupLayout();
+			});
 			document.addEventListener('astro:before-swap', () => {
 				cleanupLayout?.();
 				cleanupLayout = undefined;
@@ -595,6 +568,32 @@ const { title, description, showHeader = true, showFooter = true } = Astro.props
 			opacity: 0;
 			transform: translate(-50%, -50%) scale(1);
 		}
+	}
+
+	@keyframes cartridge-zoom-out {
+		from {
+			opacity: 1;
+		}
+		to {
+			opacity: 0;
+		}
+	}
+
+	@keyframes cartridge-zoom-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	html[data-transition='cartridge-zoom']::view-transition-old(root) {
+		animation: cartridge-zoom-out 150ms ease-out both;
+	}
+
+	html[data-transition='cartridge-zoom']::view-transition-new(root) {
+		animation: cartridge-zoom-in 150ms ease-out both;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

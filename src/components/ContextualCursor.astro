@@ -5,10 +5,27 @@
 	data-visible="false"
 	data-pressed="false"
 	data-cartridge-drop="false"
+	data-eject-pop="false"
 	transition:persist="contextual-cursor"
 	aria-hidden="true"
 >
 	<span class="cursor-content" data-cursor-content>
+		<svg
+			class="cursor-eject-arrow"
+			viewBox="0 0 16 16"
+			width="13"
+			height="13"
+			fill="none"
+			aria-hidden="true"
+		>
+			<path
+				d="M8 3.2 3.2 9h9.6L8 3.2ZM3.2 11.8h9.6"
+				stroke="currentColor"
+				stroke-width="1.8"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		</svg>
 		<span class="cursor-label" data-cursor-label>Insert cartridge</span>
 		<svg
 			class="cursor-arrow"
@@ -59,7 +76,7 @@
 		let currentX = -100;
 		let currentY = -100;
 		let rafId = 0;
-		let currentState: 'default' | 'interactive' | 'cartridge' = 'default';
+		let currentState: 'default' | 'interactive' | 'cartridge' | 'eject' = 'default';
 		let clickedCartridge: Element | null = null;
 		let dropTimer = 0;
 
@@ -79,19 +96,24 @@
 			}
 		};
 
-		const setState = (nextState: 'default' | 'interactive' | 'cartridge') => {
+		const setState = (nextState: 'default' | 'interactive' | 'cartridge' | 'eject') => {
 			if (currentState === nextState) return;
 			currentState = nextState;
 			cursor.dataset.state = nextState;
 			if (nextState === 'cartridge') {
 				cursor.dataset.cartridgeDrop = 'false';
+				cursor.dataset.ejectPop = 'false';
 				if (label) label.textContent = 'Insert cartridge';
+			} else if (nextState === 'eject') {
+				cursor.dataset.cartridgeDrop = 'false';
+				cursor.dataset.ejectPop = 'false';
+				if (label) label.textContent = 'Eject to console';
 			}
 		};
 
 		const resolveStateFromElement = (
 			el: Element | null,
-		): 'default' | 'interactive' | 'cartridge' => {
+		): 'default' | 'interactive' | 'cartridge' | 'eject' => {
 			if (!el) return 'default';
 
 			const cartridge = el.closest('.page-cartridge');
@@ -103,6 +125,10 @@
 			}
 
 			clickedCartridge = null;
+
+			if (el.closest('[data-eject-cartridge]')) {
+				return 'eject';
+			}
 
 			const interactive = el.closest(
 				'a, button, [role="button"], summary, input, select, textarea, label[for]',
@@ -204,6 +230,18 @@
 				return;
 			}
 
+			if (hovered?.closest('[data-eject-cartridge]') && currentState === 'eject') {
+				window.clearTimeout(dropTimer);
+				cursor.dataset.ejectPop = 'true';
+				currentState = 'default';
+				cursor.dataset.state = 'default';
+				cursor.dataset.pressed = 'false';
+				dropTimer = window.setTimeout(() => {
+					cursor.dataset.ejectPop = 'false';
+				}, 260);
+				return;
+			}
+
 			cursor.dataset.pressed = 'true';
 		};
 
@@ -230,6 +268,7 @@
 			clickedCartridge = null;
 			cursor.dataset.pressed = 'false';
 			cursor.dataset.cartridgeDrop = 'false';
+			cursor.dataset.ejectPop = 'false';
 			if (!enabled || !hasMoved || !visible) {
 				setState('default');
 				return;
@@ -309,7 +348,8 @@
 		box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 24%, transparent);
 	}
 
-	.contextual-cursor[data-state='cartridge'] {
+	.contextual-cursor[data-state='cartridge'],
+	.contextual-cursor[data-state='eject'] {
 		--cursor-size: 96px;
 		background: var(--highlight);
 		box-shadow:
@@ -325,7 +365,8 @@
 		--cursor-size: 19px;
 	}
 
-	.contextual-cursor[data-pressed='true'][data-state='cartridge'] {
+	.contextual-cursor[data-pressed='true'][data-state='cartridge'],
+	.contextual-cursor[data-pressed='true'][data-state='eject'] {
 		--cursor-size: 88px;
 	}
 
@@ -354,12 +395,34 @@
 		text-transform: uppercase;
 	}
 
-	.cursor-arrow {
-		display: block;
+	.cursor-arrow,
+	.cursor-eject-arrow {
+		display: none;
 		flex-shrink: 0;
 	}
 
-	.contextual-cursor[data-state='cartridge'] .cursor-content {
+	.contextual-cursor[data-state='cartridge'] .cursor-arrow {
+		display: block;
+	}
+
+	.contextual-cursor[data-state='eject'] .cursor-eject-arrow,
+	.contextual-cursor[data-eject-pop='true'] .cursor-eject-arrow {
+		animation: cursor-eject-bob 900ms ease-in-out infinite;
+		display: block;
+	}
+
+	@keyframes cursor-eject-bob {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-2.5px);
+		}
+	}
+
+	.contextual-cursor[data-state='cartridge'] .cursor-content,
+	.contextual-cursor[data-state='eject'] .cursor-content {
 		opacity: 1;
 		transform: translateY(0) scale(1);
 		transition-delay: 40ms;
@@ -368,6 +431,15 @@
 	.contextual-cursor[data-cartridge-drop='true'] .cursor-content {
 		opacity: 0;
 		transform: translateY(28px) scale(0.92);
+		transition:
+			opacity 180ms ease,
+			transform 220ms cubic-bezier(0.4, 0, 1, 1);
+		transition-delay: 0ms;
+	}
+
+	.contextual-cursor[data-eject-pop='true'] .cursor-content {
+		opacity: 0;
+		transform: translateY(-28px) scale(0.92);
 		transition:
 			opacity 180ms ease,
 			transform 220ms cubic-bezier(0.4, 0, 1, 1);
