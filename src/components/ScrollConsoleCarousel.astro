@@ -469,6 +469,49 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		let previewOpen = false;
 		let previewHref = '';
 		let previewIsRouteCurrent = false;
+		let zoomCartridge: HTMLAnchorElement | null = null;
+		let zoomCartridgeSource: HTMLAnchorElement | null = null;
+
+		const clearZoomCartridge = () => {
+			zoomCartridge?.remove();
+			zoomCartridge = null;
+			zoomCartridgeSource?.style.removeProperty('visibility');
+			zoomCartridgeSource = null;
+		};
+
+		const mountZoomCartridge = (source: HTMLAnchorElement, scale: number) => {
+			clearZoomCartridge();
+			const clone = source.cloneNode(true) as HTMLAnchorElement;
+			const width = source.offsetWidth;
+			const height = source.offsetHeight;
+			const frameRect = consoleFrame.getBoundingClientRect();
+			const slotRect = slotTarget.getBoundingClientRect();
+			const slotCenterX = slotRect.left + slotRect.width / 2 - frameRect.left;
+			const slotLipY = slotRect.bottom - frameRect.top;
+
+			clone.classList.add('zoom-cartridge');
+			clone.classList.remove('is-selected', 'is-inserting-target', 'magnetic-target', 'is-magnetized');
+			clone.removeAttribute('href');
+			clone.removeAttribute('data-page-index');
+			clone.setAttribute('aria-hidden', 'true');
+			clone.setAttribute('tabindex', '-1');
+			clone.style.position = 'absolute';
+			clone.style.left = `${slotCenterX - (width * scale) / 2}px`;
+			clone.style.top = `${slotLipY - height * scale * 0.08 - (height * scale) / 2}px`;
+			clone.style.width = `${width}px`;
+			clone.style.height = `${height}px`;
+			clone.style.transformOrigin = 'top left';
+			clone.style.transform = `scale(${scale})`;
+			// Keep the inserted end hidden at the slot lip as the entire console scales.
+			clone.style.clipPath = 'inset(-40px -40px 42% -40px)';
+			clone.style.pointerEvents = 'none';
+			clone.style.zIndex = '80';
+			consoleFrame.append(clone);
+
+			source.style.visibility = 'hidden';
+			zoomCartridge = clone;
+			zoomCartridgeSource = source;
+		};
 
 		const computeZoomMetrics = () => {
 			const screenRect = screen.getBoundingClientRect();
@@ -494,7 +537,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			screenPreview.style.transform = `translateX(-50%) scale(${(1 / zoomScale).toFixed(6)})`;
 		};
 
-		const startConsoleZoom = () => {
+		const startConsoleZoom = (selectedLink: HTMLAnchorElement, cartridgeScale: number) => {
 			if (!previewOpen || section.classList.contains('is-zooming')) return;
 			if (reducedMotion.matches) {
 				section.classList.add('is-zooming');
@@ -504,6 +547,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			const metrics = computeZoomMetrics();
 			if (!metrics) return;
 
+			mountZoomCartridge(selectedLink, cartridgeScale);
 			applyPreviewFrameLayout(metrics.vw, metrics.vh, metrics.zoomScale);
 			consoleFrame.style.setProperty('--zoom-x', `${metrics.dx.toFixed(2)}px`);
 			consoleFrame.style.setProperty('--zoom-y', `${metrics.dy.toFixed(2)}px`);
@@ -544,6 +588,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		};
 
 		const resetVisualState = () => {
+			clearZoomCartridge();
 			if (resetTimeoutId) {
 				window.clearTimeout(resetTimeoutId);
 				resetTimeoutId = 0;
@@ -702,6 +747,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 						screen.classList.add('is-booting');
 					}
 				} else {
+					if (rawElapsed >= ejectDelay) clearZoomCartridge();
 					if (t2 < 0.85 && section.classList.contains('is-cartridge-seated')) {
 						section.classList.remove('is-cartridge-seated');
 						consoleFrame.classList.remove('is-cartridge-seated');
@@ -812,8 +858,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					screen.classList.remove('is-preview-loaded');
 					screen.classList.add('is-booting', 'is-previewing');
 					screenPreview.src = previewHref;
-					startConsoleZoom();
-					schedulePreviewNavigation(720);
+					const selectedLink = links[targetIdx];
+					if (selectedLink) startConsoleZoom(selectedLink, slotMatchScale);
+					schedulePreviewNavigation(760);
 					insertState = null;
 					keepRunning = false;
 				} else if (reverse && rawElapsed >= ejectDelay + totalMoveDuration) {
@@ -1096,6 +1143,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 				const metrics = computeZoomMetrics();
 
 				if (metrics) {
+					mountZoomCartridge(matchedLink, slotMatchScale);
 					applyPreviewFrameLayout(metrics.vw, metrics.vh, metrics.zoomScale);
 					screenPreview.src = matchedLink.getAttribute('href') || ejectReturnPath;
 					screen.classList.add('is-previewing', 'is-preview-loaded');
@@ -1127,7 +1175,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					seatedApplied: true,
 					navigated: false,
 					reverse: true,
-					ejectDelay: 240,
+					ejectDelay: 760,
 				};
 
 				requestAnimationFrame(() => {
@@ -1135,7 +1183,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					section.classList.remove('is-zooming');
 					window.setTimeout(() => {
 						screen.classList.remove('is-previewing', 'is-preview-loaded');
-					}, 320);
+					}, 760);
 				});
 			}
 		}
