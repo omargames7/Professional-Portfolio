@@ -23,6 +23,12 @@ const links = [
 		href: 'mailto:omarfaisalismail@gmail.com',
 		external: false,
 	},
+	{
+		label: 'Download CV',
+		href: '/downloads/OmarBahnasi_CV.docx',
+		external: false,
+		download: true,
+	},
 ];
 ---
 
@@ -41,12 +47,13 @@ const links = [
 		<p>&copy; {year} Omar Bahnasi</p>
 		<nav aria-label="Footer links">
 			<ul>
-				{links.map(({ label, href, external }) => (
+				{links.map(({ label, href, external, download }) => (
 					<li>
 						<a
 							href={href}
 							target={external ? '_blank' : undefined}
 							rel={external ? 'noreferrer' : undefined}
+							download={download || undefined}
 						>
 							{label}
 							{external && <span aria-hidden="true"> ↗</span>}
