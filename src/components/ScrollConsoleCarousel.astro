@@ -508,6 +508,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			consoleFrame.style.setProperty('--zoom-x', `${metrics.dx.toFixed(2)}px`);
 			consoleFrame.style.setProperty('--zoom-y', `${metrics.dy.toFixed(2)}px`);
 			consoleFrame.style.setProperty('--zoom-scale', metrics.zoomScale.toFixed(4));
+			document.querySelector<HTMLElement>('[data-site-header]')?.classList.add('is-console-zooming');
 			section.classList.add('is-zooming');
 		};
 
@@ -572,6 +573,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			consoleFrame.style.removeProperty('--zoom-x');
 			consoleFrame.style.removeProperty('--zoom-y');
 			consoleFrame.style.removeProperty('--zoom-scale');
+			document.querySelector<HTMLElement>('[data-site-header]')?.classList.remove('is-console-zooming');
 			screen.classList.remove('is-booting');
 			links.forEach((link) => {
 				link.classList.remove('is-inserting-target');
