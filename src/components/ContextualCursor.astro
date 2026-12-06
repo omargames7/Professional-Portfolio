@@ -1,0 +1,318 @@
+<div
+	class="contextual-cursor"
+	data-contextual-cursor
+	data-state="default"
+	data-visible="false"
+	data-pressed="false"
+	transition:persist="contextual-cursor"
+	aria-hidden="true"
+>
+	<span class="cursor-label" data-cursor-label>Insert cartridge</span>
+</div>
+
+<script>
+	interface CursorController {
+		refreshContext: () => void;
+	}
+
+	const globalWindow = window as Window & {
+		__contextualCursorController?: CursorController;
+	};
+
+	const initContextualCursor = () => {
+		if (globalWindow.__contextualCursorController) {
+			globalWindow.__contextualCursorController.refreshContext();
+			return;
+		}
+
+		const cursor = document.querySelector<HTMLElement>('[data-contextual-cursor]');
+		if (!cursor) return;
+
+		const label = cursor.querySelector<HTMLElement>('[data-cursor-label]');
+		const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		let enabled = finePointerQuery.matches;
+		let hasMoved = false;
+		let visible = false;
+		let targetX = -100;
+		let targetY = -100;
+		let currentX = -100;
+		let currentY = -100;
+		let rafId = 0;
+		let currentState: 'default' | 'interactive' | 'cartridge' = 'default';
+
+		const syncEnabledClass = () => {
+			enabled = finePointerQuery.matches;
+			document.documentElement.classList.toggle('has-custom-cursor', enabled);
+			if (!enabled) {
+				visible = false;
+				hasMoved = false;
+				cursor.dataset.visible = 'false';
+				cursor.dataset.state = 'default';
+				currentState = 'default';
+				if (rafId) {
+					cancelAnimationFrame(rafId);
+					rafId = 0;
+				}
+			}
+		};
+
+		const setState = (nextState: 'default' | 'interactive' | 'cartridge') => {
+			if (currentState === nextState) return;
+			currentState = nextState;
+			cursor.dataset.state = nextState;
+			if (label && nextState === 'cartridge') {
+				label.textContent = 'Insert cartridge';
+			}
+		};
+
+		const resolveStateFromElement = (
+			el: Element | null,
+		): 'default' | 'interactive' | 'cartridge' => {
+			if (!el) return 'default';
+
+			const cartridge = el.closest('.page-cartridge');
+			if (cartridge && !el.closest('.scroll-carousel.is-inserting')) {
+				return 'cartridge';
+			}
+
+			const interactive = el.closest(
+				'a, button, [role="button"], summary, input, select, textarea, label[for]',
+			);
+			if (interactive) {
+				return 'interactive';
+			}
+
+			return 'default';
+		};
+
+		const renderPosition = () => {
+			cursor.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+		};
+
+		const tick = () => {
+			rafId = 0;
+			if (!enabled || !visible) return;
+
+			if (reducedMotionQuery.matches) {
+				currentX = targetX;
+				currentY = targetY;
+				renderPosition();
+				return;
+			}
+
+			const ease = 0.34;
+			const dx = targetX - currentX;
+			const dy = targetY - currentY;
+
+			if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) {
+				currentX = targetX;
+				currentY = targetY;
+				renderPosition();
+				return;
+			}
+
+			currentX += dx * ease;
+			currentY += dy * ease;
+			renderPosition();
+			rafId = requestAnimationFrame(tick);
+		};
+
+		const scheduleTick = () => {
+			if (!rafId && enabled && visible) {
+				rafId = requestAnimationFrame(tick);
+			}
+		};
+
+		const onPointerMove = (event: PointerEvent) => {
+			if (!enabled) return;
+			if (event.pointerType && event.pointerType !== 'mouse') {
+				visible = false;
+				cursor.dataset.visible = 'false';
+				return;
+			}
+
+			targetX = event.clientX;
+			targetY = event.clientY;
+
+			if (!hasMoved) {
+				hasMoved = true;
+				currentX = targetX;
+				currentY = targetY;
+				renderPosition();
+			}
+
+			if (!visible) {
+				visible = true;
+				cursor.dataset.visible = 'true';
+			}
+
+			const hovered =
+				event.target instanceof Element
+					? event.target
+					: document.elementFromPoint(targetX, targetY);
+			setState(resolveStateFromElement(hovered));
+			scheduleTick();
+		};
+
+		const onPointerDown = (event: PointerEvent) => {
+			if (!enabled || event.pointerType !== 'mouse') return;
+			cursor.dataset.pressed = 'true';
+		};
+
+		const onPointerUp = () => {
+			cursor.dataset.pressed = 'false';
+		};
+
+		const onPointerLeave = (event: PointerEvent) => {
+			if (!event.relatedTarget) {
+				visible = false;
+				cursor.dataset.visible = 'false';
+				cursor.dataset.pressed = 'false';
+			}
+		};
+
+		const onWindowBlur = () => {
+			visible = false;
+			cursor.dataset.visible = 'false';
+			cursor.dataset.pressed = 'false';
+		};
+
+		const refreshContext = () => {
+			syncEnabledClass();
+			cursor.dataset.pressed = 'false';
+			if (!enabled || !hasMoved || !visible) {
+				setState('default');
+				return;
+			}
+			const hovered = document.elementFromPoint(targetX, targetY);
+			setState(resolveStateFromElement(hovered));
+		};
+
+		syncEnabledClass();
+
+		window.addEventListener('pointermove', onPointerMove, { passive: true });
+		window.addEventListener('pointerdown', onPointerDown, { passive: true });
+		window.addEventListener('pointerup', onPointerUp, { passive: true });
+		window.addEventListener('pointercancel', onPointerUp, { passive: true });
+		window.addEventListener('pointerout', onPointerLeave, { passive: true });
+		window.addEventListener('blur', onWindowBlur);
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (enabled && hasMoved && visible) {
+					const hovered = document.elementFromPoint(targetX, targetY);
+					setState(resolveStateFromElement(hovered));
+				}
+			},
+			{ passive: true },
+		);
+		finePointerQuery.addEventListener('change', syncEnabledClass);
+
+		globalWindow.__contextualCursorController = { refreshContext };
+	};
+
+	document.addEventListener('astro:page-load', initContextualCursor);
+	initContextualCursor();
+</script>
+
+<style is:global>
+	html.has-custom-cursor,
+	html.has-custom-cursor * {
+		cursor: none !important;
+	}
+
+	.contextual-cursor {
+		--cursor-size: 13px;
+		align-items: center;
+		background: var(--highlight);
+		border-radius: 999px;
+		box-shadow: 0 2px 10px color-mix(in srgb, var(--highlight) 28%, transparent);
+		display: flex;
+		height: var(--cursor-size);
+		justify-content: center;
+		left: 0;
+		opacity: 0;
+		pointer-events: none;
+		position: fixed;
+		top: 0;
+		transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+		transition:
+			width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 160ms ease,
+			background-color 180ms ease,
+			box-shadow 220ms ease;
+		user-select: none;
+		width: var(--cursor-size);
+		will-change: transform, width, height;
+		z-index: 9999;
+	}
+
+	.contextual-cursor[data-visible='true'] {
+		opacity: 1;
+	}
+
+	.contextual-cursor[data-state='interactive'] {
+		--cursor-size: 24px;
+		background: color-mix(in srgb, var(--highlight) 82%, transparent);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 24%, transparent);
+	}
+
+	.contextual-cursor[data-state='cartridge'] {
+		--cursor-size: 96px;
+		background: var(--highlight);
+		box-shadow:
+			0 14px 32px color-mix(in srgb, var(--highlight) 34%, transparent),
+			0 4px 12px rgba(0, 0, 0, 0.2);
+	}
+
+	.contextual-cursor[data-pressed='true'][data-state='default'] {
+		--cursor-size: 10px;
+	}
+
+	.contextual-cursor[data-pressed='true'][data-state='interactive'] {
+		--cursor-size: 19px;
+	}
+
+	.contextual-cursor[data-pressed='true'][data-state='cartridge'] {
+		--cursor-size: 88px;
+	}
+
+	.cursor-label {
+		color: #061a14;
+		font-family: var(--font-mono);
+		font-size: 0.67rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		line-height: 1.25;
+		opacity: 0;
+		padding: 0 0.65rem;
+		text-align: center;
+		text-transform: uppercase;
+		transform: scale(0.76);
+		transition:
+			opacity 160ms ease,
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.contextual-cursor[data-state='cartridge'] .cursor-label {
+		opacity: 1;
+		transform: scale(1);
+		transition-delay: 40ms;
+	}
+
+	@media (hover: none), (pointer: coarse), print {
+		.contextual-cursor {
+			display: none !important;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.contextual-cursor,
+		.cursor-label {
+			transition: opacity 80ms ease;
+		}
+	}
+</style>
