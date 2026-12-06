@@ -411,6 +411,8 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		slotLipViewportY: number;
 		navigated: boolean;
 		seatedApplied: boolean;
+		reverse?: boolean;
+		ejectDelay?: number;
 	}
 
 	const initializeCarousel = () => {
@@ -463,9 +465,52 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		let insertState: InsertState | null = null;
 		let resetTimeoutId = 0;
 		let previewTimeoutId = 0;
+		let zoomTimeoutId = 0;
 		let previewOpen = false;
 		let previewHref = '';
 		let previewIsRouteCurrent = false;
+
+		const computeZoomMetrics = () => {
+			const screenRect = screen.getBoundingClientRect();
+			if (screenRect.width <= 0 || screenRect.height <= 0) return null;
+
+			const vw = window.innerWidth;
+			const vh = window.innerHeight;
+			const screenCenterX = screenRect.left + screenRect.width / 2;
+			const screenCenterY = screenRect.top + screenRect.height / 2;
+
+			const zoomScale = Math.max(1, vw / screenRect.width, vh / screenRect.height);
+			const dx = vw / 2 - screenCenterX;
+			const dy = (screenRect.height * zoomScale) / 2 - screenCenterY;
+			return { vw, vh, zoomScale, dx, dy };
+		};
+
+		const applyPreviewFrameLayout = (vw: number, vh: number, zoomScale: number) => {
+			screenPreview.style.width = `${vw}px`;
+			screenPreview.style.height = `${vh}px`;
+			screenPreview.style.left = '50%';
+			screenPreview.style.top = '0';
+			screenPreview.style.transformOrigin = 'top center';
+			screenPreview.style.transform = `translateX(-50%) scale(${(1 / zoomScale).toFixed(6)})`;
+		};
+
+		const startConsoleZoom = () => {
+			if (!previewOpen || section.classList.contains('is-zooming')) return;
+			if (reducedMotion.matches) {
+				section.classList.add('is-zooming');
+				return;
+			}
+
+			const metrics = computeZoomMetrics();
+			if (!metrics) return;
+
+			applyPreviewFrameLayout(metrics.vw, metrics.vh, metrics.zoomScale);
+			consoleFrame.style.setProperty('--zoom-x', `${metrics.dx.toFixed(2)}px`);
+			consoleFrame.style.setProperty('--zoom-y', `${metrics.dy.toFixed(2)}px`);
+			consoleFrame.style.setProperty('--zoom-scale', metrics.zoomScale.toFixed(4));
+			document.querySelector<HTMLElement>('[data-site-header]')?.classList.add('is-console-zooming');
+			section.classList.add('is-zooming');
+		};
 
 		const finishPreview = () => {
 			if (!previewOpen) return;
@@ -480,8 +525,10 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 				return;
 			}
 			try {
+				document.documentElement.dataset.transition = 'cartridge-zoom';
 				navigate(previewHref);
 			} catch {
+				delete document.documentElement.dataset.transition;
 				window.location.assign(previewHref);
 			}
 		};
@@ -494,7 +541,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		const onPreviewLoad = () => {
 			if (!previewOpen) return;
 			screen.classList.add('is-preview-loaded');
-			schedulePreviewNavigation(1400);
 		};
 
 		const resetVisualState = () => {
@@ -506,14 +552,28 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 				window.clearTimeout(previewTimeoutId);
 				previewTimeoutId = 0;
 			}
+			if (zoomTimeoutId) {
+				window.clearTimeout(zoomTimeoutId);
+				zoomTimeoutId = 0;
+			}
 			previewOpen = false;
 			previewHref = '';
 			previewIsRouteCurrent = false;
 			screenPreview.src = 'about:blank';
+			screenPreview.style.removeProperty('width');
+			screenPreview.style.removeProperty('height');
+			screenPreview.style.removeProperty('left');
+			screenPreview.style.removeProperty('top');
+			screenPreview.style.removeProperty('transform-origin');
+			screenPreview.style.removeProperty('transform');
 			screen.classList.remove('is-previewing', 'is-preview-loaded');
 			insertState = null;
-			section.classList.remove('is-inserting', 'is-cartridge-seated');
+			section.classList.remove('is-inserting', 'is-cartridge-seated', 'is-zooming');
 			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
+			consoleFrame.style.removeProperty('--zoom-x');
+			consoleFrame.style.removeProperty('--zoom-y');
+			consoleFrame.style.removeProperty('--zoom-scale');
+			document.querySelector<HTMLElement>('[data-site-header]')?.classList.remove('is-console-zooming');
 			screen.classList.remove('is-booting');
 			links.forEach((link) => {
 				link.classList.remove('is-inserting-target');
@@ -598,7 +658,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 			if (insertState) {
 				keepRunning = true;
-				const elapsed = now - insertState.startTime;
+				const rawElapsed = now - insertState.startTime;
 				const {
 					index: targetIdx,
 					phase1Duration,
@@ -610,7 +670,14 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					dyEnd,
 					slotMatchScale,
 					slotLipViewportY,
+					reverse = false,
+					ejectDelay = 0,
 				} = insertState;
+
+				const totalMoveDuration = phase1Duration + phase2Duration;
+				const elapsed = reverse
+					? Math.max(0, totalMoveDuration - Math.max(0, rawElapsed - ejectDelay))
+					: rawElapsed;
 
 				const t1 = clamp(elapsed / phase1Duration, 0, 1);
 				const e1 = easeOutCubic(t1);
@@ -623,15 +690,25 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 				const partAmount = easeOutCubic(clamp(elapsed / phase1Duration, 0, 1));
 				const alignAmount = e1;
 
-				if (t2 > 0.12 && !consoleFrame.classList.contains('is-dock-active')) {
-					consoleFrame.classList.add('is-dock-active');
-				}
+				if (!reverse) {
+					if (t2 > 0.12 && !consoleFrame.classList.contains('is-dock-active')) {
+						consoleFrame.classList.add('is-dock-active');
+					}
 
-				if (t2 >= 1 && !insertState.seatedApplied) {
-					insertState.seatedApplied = true;
-					section.classList.add('is-cartridge-seated');
-					consoleFrame.classList.add('is-cartridge-seated');
-					screen.classList.add('is-booting');
+					if (t2 >= 1 && !insertState.seatedApplied) {
+						insertState.seatedApplied = true;
+						section.classList.add('is-cartridge-seated');
+						consoleFrame.classList.add('is-cartridge-seated');
+						screen.classList.add('is-booting');
+					}
+				} else {
+					if (t2 < 0.85 && section.classList.contains('is-cartridge-seated')) {
+						section.classList.remove('is-cartridge-seated');
+						consoleFrame.classList.remove('is-cartridge-seated');
+					}
+					if (t2 <= 0.12 && consoleFrame.classList.contains('is-dock-active')) {
+						consoleFrame.classList.remove('is-dock-active');
+					}
 				}
 
 				links.forEach((link, idx) => {
@@ -715,6 +792,8 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 							} else {
 								link.style.removeProperty('clip-path');
 							}
+						} else {
+							link.style.removeProperty('clip-path');
 						}
 
 						if (shadow) {
@@ -725,17 +804,20 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 					}
 				});
 
-				if (elapsed >= phase1Duration + phase2Duration + phase3Duration && !insertState.navigated) {
+				if (!reverse && rawElapsed >= phase1Duration + phase2Duration + phase3Duration && !insertState.navigated) {
 					insertState.navigated = true;
 					previewHref = insertState.href;
 					previewIsRouteCurrent = insertState.isRouteCurrent;
 					previewOpen = true;
-					screen.classList.remove('is-booting', 'is-preview-loaded');
-					screen.classList.add('is-previewing');
+					screen.classList.remove('is-preview-loaded');
+					screen.classList.add('is-booting', 'is-previewing');
 					screenPreview.src = previewHref;
-					// Keep the preview visible even if a browser delays the iframe load event.
-					schedulePreviewNavigation(3500);
+					startConsoleZoom();
+					schedulePreviewNavigation(720);
 					insertState = null;
+					keepRunning = false;
+				} else if (reverse && rawElapsed >= ejectDelay + totalMoveDuration) {
+					resetVisualState();
 					keepRunning = false;
 				}
 			} else {
@@ -824,14 +906,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			}
 		};
 
-		const startInsertion = (link: HTMLAnchorElement) => {
-			if (insertState || previewOpen) return;
-			const index = Number(link.dataset.pageIndex);
-			if (!Number.isInteger(index)) return;
-
-			const href = link.getAttribute('href') ?? '/';
-			const isRouteCurrent = link.dataset.routeCurrent === 'true';
-
+		const computeSlotGeometry = (link: HTMLAnchorElement) => {
 			const orbitRect = orbit.getBoundingClientRect();
 			const slotRect = slotTarget.getBoundingClientRect();
 			const baseWidth = link.offsetWidth || 180;
@@ -851,6 +926,20 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			const dyStart = slotRect.top - scaledHeight * 0.56 - orbitCenterY;
 			// Seat ~42% of the cartridge inside the recessed slot
 			const dyEnd = slotLipViewportY - scaledHeight * 0.08 - orbitCenterY;
+
+			return { dxSlot, dyStart, dyEnd, slotMatchScale, slotLipViewportY };
+		};
+
+		const startInsertion = (link: HTMLAnchorElement) => {
+			if (insertState || previewOpen) return;
+			const index = Number(link.dataset.pageIndex);
+			if (!Number.isInteger(index)) return;
+
+			const href = link.getAttribute('href') ?? '/';
+			const isRouteCurrent = link.dataset.routeCurrent === 'true';
+
+			const { dxSlot, dyStart, dyEnd, slotMatchScale, slotLipViewportY } =
+				computeSlotGeometry(link);
 
 			const distanceToTarget = Math.abs(index - currentProgress);
 			const phase1Duration = distanceToTarget < 0.08 ? 170 : clamp(220 + distanceToTarget * 55, 220, 380);
@@ -973,6 +1062,86 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 		updateGeometry();
 
+		let ejectReturnPath: string | null = null;
+		try {
+			const rawEject = sessionStorage.getItem('ob-eject-return');
+			if (rawEject) {
+				sessionStorage.removeItem('ob-eject-return');
+				const parsed = JSON.parse(rawEject) as { path?: string };
+				if (parsed?.path) ejectReturnPath = parsed.path;
+			}
+		} catch {
+			// Ignore storage errors
+		}
+
+		if (ejectReturnPath) {
+			const normalizedReturn = ejectReturnPath.replace(/\/+$/, '') || '/';
+			const matchedIdx = Math.max(
+				0,
+				links.findIndex((link) => {
+					const href = (link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+					return href === normalizedReturn;
+				}),
+			);
+			const matchedLink = links[matchedIdx];
+			window.scrollTo({ top: sectionTop + matchedIdx * stepSize, behavior: 'instant' });
+			updateGeometry();
+			currentProgress = matchedIdx;
+			targetProgress = matchedIdx;
+			syncScreenToIndex(matchedIdx);
+
+			if (matchedLink && !reducedMotion.matches) {
+				const { dxSlot, dyStart, dyEnd, slotMatchScale, slotLipViewportY } =
+					computeSlotGeometry(matchedLink);
+				const metrics = computeZoomMetrics();
+
+				if (metrics) {
+					applyPreviewFrameLayout(metrics.vw, metrics.vh, metrics.zoomScale);
+					screenPreview.src = matchedLink.getAttribute('href') || ejectReturnPath;
+					screen.classList.add('is-previewing', 'is-preview-loaded');
+					consoleFrame.style.transition = 'none';
+					consoleFrame.style.setProperty('--zoom-x', `${metrics.dx.toFixed(2)}px`);
+					consoleFrame.style.setProperty('--zoom-y', `${metrics.dy.toFixed(2)}px`);
+					consoleFrame.style.setProperty('--zoom-scale', metrics.zoomScale.toFixed(4));
+					section.classList.add('is-zooming');
+					consoleFrame.getBoundingClientRect();
+				}
+
+				section.classList.add('is-inserting', 'is-cartridge-seated');
+				consoleFrame.classList.add('is-dock-active', 'is-cartridge-seated');
+
+				insertState = {
+					index: matchedIdx,
+					href: matchedLink.getAttribute('href') || ejectReturnPath,
+					isRouteCurrent: false,
+					startTime: performance.now(),
+					startProgress: matchedIdx,
+					phase1Duration: 280,
+					phase2Duration: 360,
+					phase3Duration: 0,
+					dxSlot,
+					dyStart,
+					dyEnd,
+					slotMatchScale,
+					slotLipViewportY,
+					seatedApplied: true,
+					navigated: false,
+					reverse: true,
+					ejectDelay: 240,
+				};
+
+				requestAnimationFrame(() => {
+					consoleFrame.style.removeProperty('transition');
+					section.classList.remove('is-zooming');
+					window.setTimeout(() => {
+						screen.classList.remove('is-previewing', 'is-preview-loaded');
+					}, 320);
+				});
+			}
+		}
+
+		requestTick();
+
 		disposeCarousel = () => {
 			if (rafId) window.cancelAnimationFrame(rafId);
 			if (resetTimeoutId) window.clearTimeout(resetTimeoutId);
@@ -1005,8 +1174,14 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			window.removeEventListener('scroll', onScroll);
 			window.removeEventListener('resize', updateGeometry);
 			window.removeEventListener('pageshow', onPageShow);
-			section.classList.remove('is-enhanced', 'is-inserting', 'is-cartridge-seated');
+			if (resetTimeoutId) window.clearTimeout(resetTimeoutId);
+			if (previewTimeoutId) window.clearTimeout(previewTimeoutId);
+			if (zoomTimeoutId) window.clearTimeout(zoomTimeoutId);
+			section.classList.remove('is-enhanced', 'is-inserting', 'is-cartridge-seated', 'is-zooming');
 			consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
+			consoleFrame.style.removeProperty('--zoom-x');
+			consoleFrame.style.removeProperty('--zoom-y');
+			consoleFrame.style.removeProperty('--zoom-scale');
 			screen.classList.remove('is-booting', 'is-previewing', 'is-preview-loaded');
 			section.style.removeProperty('height');
 			section.style.removeProperty('--scroll-range');
@@ -1656,7 +1831,39 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	.console-frame {
 		aspect-ratio: 1040 / 470;
 		position: relative;
+		transform-origin: 50% 51.05%;
+		transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1);
 		width: min(92vw, 620px, calc(31svh * 2.21));
+	}
+
+	.scroll-carousel.is-inserting .console-frame {
+		will-change: transform;
+	}
+
+	.scroll-carousel.is-zooming .carousel-sticky {
+		z-index: 120;
+	}
+
+	.scroll-carousel.is-zooming .carousel-viewport {
+		overflow: visible;
+	}
+
+	.scroll-carousel.is-zooming .console-frame {
+		transform: translate3d(var(--zoom-x, 0px), var(--zoom-y, 0px), 0) scale(var(--zoom-scale, 1));
+		will-change: transform;
+		z-index: 20;
+	}
+
+	.scroll-carousel.is-zooming .console-screen-text {
+		border-radius: 0;
+		transition: border-radius 320ms ease;
+	}
+
+	.scroll-carousel.is-zooming .carousel-controls,
+	.scroll-carousel.is-zooming .cartridge-nav {
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 260ms ease;
 	}
 
 	.console-floor-shadow {

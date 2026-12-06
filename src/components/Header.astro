@@ -109,6 +109,24 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		const menuToggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 		const nav = header?.querySelector<HTMLElement>('[data-site-nav]');
 
+		if (header) {
+			try {
+				if (sessionStorage.getItem('ob-header-return') === 'true') {
+					sessionStorage.removeItem('ob-header-return');
+					if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+						header.classList.add('is-console-returning');
+						header.addEventListener(
+							'animationend',
+							() => header.classList.remove('is-console-returning'),
+							{ once: true },
+						);
+					}
+				}
+			} catch {
+				// Ignore storage errors in restricted contexts
+			}
+		}
+
 		const onThemeClick = () => {
 			const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
 			document.documentElement.dataset.theme = nextTheme;
@@ -191,8 +209,28 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		border-bottom: 1px solid var(--border);
 		position: sticky;
 		top: 0;
+		transform: translateY(0);
+		transition: transform 480ms cubic-bezier(0.2, 0.75, 0.25, 1);
 		width: 100%;
 		z-index: 40;
+	}
+
+	.site-header.is-console-zooming {
+		pointer-events: none;
+		transform: translateY(calc(-100% - 1rem));
+	}
+
+	.site-header.is-console-returning {
+		animation: console-header-return 620ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+	}
+
+	@keyframes console-header-return {
+		from {
+			transform: translateY(calc(-100% - 1rem));
+		}
+		to {
+			transform: translateY(0);
+		}
 	}
 
 	.header-inner {
