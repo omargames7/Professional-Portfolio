@@ -56,10 +56,12 @@ const {
 	}
 
 	let disposeDotMatrix: (() => void) | undefined;
+	let referenceDevicePixelRatio: number | undefined;
 
 	const initDotMatrix = () => {
 		disposeDotMatrix?.();
 		disposeDotMatrix = undefined;
+		referenceDevicePixelRatio ??= window.devicePixelRatio || 1;
 
 		const cleanups: Array<() => void> = [];
 		const canvases = document.querySelectorAll<HTMLCanvasElement>('[data-dot-matrix-canvas]');
@@ -121,19 +123,16 @@ const {
 				height = bounds.height;
 				if (!width || !height) return;
 
-				pitch = Math.max(
-					requestedCellSize,
-					width < 480
-						? requestedCellSize * 1.4
-						: width < 760
-							? requestedCellSize * 1.2
-							: requestedCellSize,
+				const pixelRatio = window.devicePixelRatio || 1;
+				const zoomScale = Math.max(
+					1,
+					pixelRatio / (referenceDevicePixelRatio || pixelRatio),
 				);
+				pitch = requestedCellSize / zoomScale;
 				while (Math.ceil(width / pitch) * Math.ceil(height / pitch) > 32000) {
 					pitch += 1;
 				}
 
-				const pixelRatio = window.devicePixelRatio || 1;
 				canvas.width = Math.round(width * pixelRatio);
 				canvas.height = Math.round(height * pixelRatio);
 				context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -441,7 +440,7 @@ const {
 
 	canvas {
 		display: block;
-		height: clamp(56px, 14vw, 220px);
+		height: clamp(68px, 15vw, 230px);
 		opacity: 0.85;
 		touch-action: pan-y;
 		width: 100%;

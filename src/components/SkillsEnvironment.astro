@@ -1,21 +1,22 @@
 ﻿---
 const skills = [
-	{ name: 'Java', description: 'Placeholder: add a short description of your Java experience.' },
-	{ name: 'C#', description: 'Placeholder: add a short description of your C# experience.' },
-	{ name: 'Python', description: 'Placeholder: add a short description of your Python experience.' },
-	{ name: 'C', description: 'Placeholder: add a short description of your C experience.' },
-	{ name: 'HTML / CSS', description: 'Placeholder: add a short description of your HTML and CSS experience.' },
-	{ name: 'Unity', description: 'Placeholder: add a short description of your Unity experience.' },
-	{ name: 'Git + GitHub', description: 'Placeholder: add a short description of your Git and GitHub experience.' },
-	{ name: 'Arduino', description: 'Placeholder: add a short description of your Arduino experience.' },
-	{ name: 'Micro:bit', description: 'Placeholder: add a short description of your Micro:bit experience.' },
-	{ name: 'Linux', description: 'Placeholder: add a short description of your Linux experience.' },
+	{ name: 'C#', description: 'Four years · Object Oriented Programming' },
+	{ name: 'Python', description: 'Data analysis · Graph generation' },
+	{ name: 'Java', description: 'RoboCode · General software development' },
+	{ name: 'C', description: 'Currently learning' },
+	{ name: 'HTML / CSS', description: 'Personal Websites and projects' },
+	{ name: 'Unity', description: 'Four years of game development' },
+	{ name: 'Git + GitHub', description: 'Version control and collaboration' },
+	{ name: 'Arduino', description: 'Embedded systems project' },
+	{ name: 'Linux', description: 'Command-line fundamentals' },
 ];
 
 const interests = [
 	{ name: 'Game development', description: 'Placeholder: add a short description of your interest in game development.' },
 	{ name: 'App development', description: 'Placeholder: add a short description of your interest in app development.' },
-	{ name: 'New tools & languages', description: 'Placeholder: add a short description of your interest in exploring new tools and languages.' },
+	{ name: 'Artificial Intelligence', description: 'Placeholder: add a short description of your interest in exploring new tools and languages.' },
+	{ name: 'Web development', description: 'Placeholder: add a short description of your interest in web development.' },
+	{ name: 'Embedded systems', description: 'Placeholder: add a short description of your interest in exploring new tools and languages.' },
 ];
 ---
 
@@ -86,6 +87,7 @@ const interests = [
 		const skillSequence = presentation.querySelector<HTMLElement>('.marquee-band--skills .marquee-sequence');
 		const tracks = Array.from(presentation.querySelectorAll<HTMLElement>('.marquee-track'));
 		const sequences = Array.from(presentation.querySelectorAll<HTMLElement>('.marquee-sequence:not(.marquee-sequence--copy)'));
+		const windows = Array.from(presentation.querySelectorAll<HTMLElement>('.marquee-window'));
 		let resizeObserver: ResizeObserver | undefined;
 
 		const syncTrackSpeeds = () => {
@@ -94,13 +96,33 @@ const interests = [
 			const pixelsPerSecond = skillWidth / 36;
 			for (const track of tracks) {
 				const sequence = track.querySelector<HTMLElement>('.marquee-sequence:not(.marquee-sequence--copy)');
-				if (sequence) track.style.animationDuration = `${(sequence.getBoundingClientRect().width / pixelsPerSecond).toFixed(2)}s`;
+				const copyTemplate = track.querySelector<HTMLElement>('.marquee-sequence--copy');
+				const windowWidth = track.closest<HTMLElement>('.marquee-window')?.clientWidth || window.innerWidth;
+				if (!sequence || !copyTemplate) continue;
+
+				const sequenceWidth = sequence.getBoundingClientRect().width;
+				if (!sequenceWidth) continue;
+				const copiesNeeded = Math.max(1, Math.ceil(windowWidth / sequenceWidth));
+				const copies = Array.from(track.querySelectorAll<HTMLElement>('.marquee-sequence--copy'));
+
+				while (copies.length < copiesNeeded) {
+					const copy = copyTemplate.cloneNode(true) as HTMLElement;
+					track.append(copy);
+					copies.push(copy);
+				}
+				while (copies.length > copiesNeeded) {
+					copies.pop()?.remove();
+				}
+
+				track.style.setProperty('--marquee-offset', `-${sequenceWidth}px`);
+				track.style.animationDuration = `${(sequenceWidth / pixelsPerSecond).toFixed(2)}s`;
 			}
 		};
 
 		if ('ResizeObserver' in window) {
 			resizeObserver = new ResizeObserver(syncTrackSpeeds);
 			sequences.forEach((sequence) => resizeObserver?.observe(sequence));
+			windows.forEach((marqueeWindow) => resizeObserver?.observe(marqueeWindow));
 		} else {
 			window.addEventListener('resize', syncTrackSpeeds, { passive: true });
 		}
@@ -222,19 +244,20 @@ const interests = [
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-sm);
 		box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 12%, transparent);
-		color: var(--muted);
+		color: var(--accent);
 		font-family: var(--font-body);
-		font-size: 0.78rem;
+		font-size: 1.125rem;
 		font-weight: 400;
 		display: none;
 		left: 50%;
 		line-height: 1.45;
 		max-width: min(18rem, calc(100vw - 2rem));
+		min-width: 12rem;
 		opacity: 0;
 		padding: 0.65rem 0.8rem;
 		pointer-events: none;
 		position: absolute;
-		text-align: left;
+		text-align: center;
 		text-transform: none;
 		top: calc(100% + 0.55rem);
 		transform: translate(-50%, -0.25rem);
@@ -260,7 +283,7 @@ const interests = [
 
 	@keyframes marquee-left {
 		from { transform: translateX(0); }
-		to { transform: translateX(-50%); }
+		to { transform: translateX(var(--marquee-offset, -50%)); }
 	}
 
 	@media (max-width: 700px) {
