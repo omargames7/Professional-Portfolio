@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import hackathonTeamPhoto from '../assets/images/Tines1.jpeg';
 import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
+import gameJamFirstPhoto from '../assets/images/GameJam1.jpg';
+import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 ---
 
 <PortfolioSection
@@ -47,6 +49,40 @@ import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
 			<p>But not everything was perfect, we had multiple issues thoughout, we had issues implementing a database and during the last minute we decided to scrap it and create fake demo accounts while presenting. We also spent too long during the preperation phase which came back to bite us later.</p>
 		</div>
 	</section>
+
+	<h2 class="hackathon-heading">Games Development Society Game Jam</h2>
+
+	<section class="hackathon-row">
+		<div class="hackathon-copy">
+			<p>During the start of university, I joined the games development society. In their second week, they hosted a game jam with a total of 11 participants. The game jam was on the theme "Nature" and we had 2 weeks to develop a game. I formed a team with 2 other people, which I was the lead programmer.</p>
+			<p>The game we created was called <a href="https://omargames7.itch.io/petrichor">Petrichor</a>. In it you grow a garden and defend the plants from pests. We ended up winning first place </p>
+		</div>
+		<figure class="hackathon-photo">
+			<div class="photo-frame">
+				<Image
+					src={gameJamFirstPhoto}
+					alt="Photo from the Games Development Society Game Jam."
+					loading="lazy"
+				/>
+			</div>
+		</figure>
+	</section>
+
+	<section class="hackathon-row hackathon-row--reverse">
+		<figure class="hackathon-photo">
+			<div class="photo-frame">
+				<Image
+					src={gameJamSecondPhoto}
+					alt="A second photo from the Games Development Society Game Jam."
+					loading="lazy"
+				/>
+			</div>
+		</figure>
+		<div class="hackathon-copy">
+			<p>This was the first time i worked on a game in a team, so i learned the importance of teamwork and using github for version control. Throughout the development process we had encountered multiple issues, we started falling behind the schedule and had to take on most of the programming, it was difficult but I adapted quickly and got it done a couple of hours before the deadline.</p>
+			<p>This event told me the importance of comunication and planning during the process of developing software in a team. I was able to adapt to the unexpected challenges introduced during development.</p>
+		</div>
+	</section>
 </PortfolioSection>
 
 <style>
@@ -61,7 +97,12 @@ import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
 	}
 
 	:global(.section-content .hackathon-copy) {
+		color: var(--text);
 		min-width: 0;
+	}
+
+	:global(.section-content .hackathon-copy p) {
+		color: var(--text);
 	}
 
 	:global(.section-content .hackathon-heading) {

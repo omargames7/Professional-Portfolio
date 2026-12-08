@@ -9,10 +9,12 @@
 
 :root {
 	color-scheme: light;
-	--bg: #F3F8F7;
-	--surface: #FFFFFF;
-	--surface-subtle: #E8F1EF;
+	--bg: #C4E1D3;
+	--footer-bg: #B6D7C6;
+	--surface: #F8FCFA;
+	--surface-subtle: #D7EAE2;
 	--text: #101A19;
+	--paragraph-text: #0F766E;
 	--muted: #4A6360;
 	--accent: #0F766E;
 	--accent-soft: color-mix(in srgb, #0F766E 11%, transparent);
@@ -50,9 +52,11 @@
 	:root:not([data-theme='light']) {
 		color-scheme: dark;
 		--bg: #0D2422;
+		--footer-bg: #091B19;
 		--surface: #112C29;
 		--surface-subtle: #163734;
 		--text: #E6F1EF;
+		--paragraph-text: #5EEAD4;
 		--muted: #9CBAB6;
 		--accent: #2DD4BF;
 		--accent-soft: color-mix(in srgb, #2DD4BF 14%, transparent);
@@ -67,10 +71,12 @@
 
 :root[data-theme='light'] {
 	color-scheme: light;
-	--bg: #F3F8F7;
-	--surface: #FFFFFF;
-	--surface-subtle: #E8F1EF;
+	--bg: #C4E1D3;
+	--footer-bg: #B6D7C6;
+	--surface: #F8FCFA;
+	--surface-subtle: #D7EAE2;
 	--text: #101A19;
+	--paragraph-text: #0F766E;
 	--muted: #4A6360;
 	--accent: #0F766E;
 	--accent-soft: color-mix(in srgb, #0F766E 11%, transparent);
@@ -85,9 +91,11 @@
 :root[data-theme='dark'] {
 	color-scheme: dark;
 	--bg: #0D2422;
+	--footer-bg: #091B19;
 	--surface: #112C29;
 	--surface-subtle: #163734;
 	--text: #E6F1EF;
+	--paragraph-text: #5EEAD4;
 	--muted: #9CBAB6;
 	--accent: #2DD4BF;
 	--accent-soft: color-mix(in srgb, #2DD4BF 14%, transparent);
@@ -239,12 +247,17 @@ button:focus-visible {
 }
 
 p {
+	color: var(--text);
 	font-family: var(--font-body);
+	font-size: calc(var(--text-base) + 0.05rem);
 	margin: 0 0 1em 0;
 	max-width: 65ch;
 }
 
-li {
+li,
+dt,
+dd {
+	color: var(--text);
 	max-width: 65ch;
 }
 
