@@ -1,30 +1,962 @@
 ---
 import PortfolioSection from '../layouts/PortfolioSection.astro';
+
+const goals = [
+	{
+		number: 1,
+		title: 'Attend at least 2 hackathons or events.',
+		why: 'Improve my teamwork skills and get used to the process of developing.',
+		actions: 'Look for more hackathons and events around limerick and online that I could attend.',
+		date: 'May',
+	},
+	{
+		number: 2,
+		title: 'Build and publish a fully functional website or application.',
+		why: 'Get used to the process of developing an app and the devops behind it.',
+		actions: 'Find a good software idea and build on it.',
+		date: 'June',
+	},
+	{
+		number: 3,
+		title: 'Finish at least 2 of the 6 books listed below.',
+		why: 'Expand my knowledge around the game development industry as well as my programming skills.',
+		actions: 'Try reading a couple of pages of a book every day.',
+		date: 'August',
+	},
+	{
+		number: 4,
+		title: 'Make a game on a new game engine.',
+		why: 'Broaden my game development knowledge and experience and to see what currently works.',
+		actions: 'Learn a new game engine and understand how to use it, moost probably Godot.',
+		date: 'September',
+	},
+	{
+		number: 5,
+		title: 'Learn a total of 6 programming languages.',
+		why: 'Be able to adapt to whatever tasks i will be given during my internships and later jobs.',
+		actions: 'Learn a new programming language by working on projects relating to areas of software development that are new to me.',
+		date: 'November',
+	},
+];
+const books = [
+	{
+		title: 'Blood, Sweat, and Pixels',
+		author: 'Jason Schreier',
+		cover: 'https://is1-ssl.mzstatic.com/image/thumb/Publication127/v4/99/6a/34/996a3412-23ca-e1ea-0921-4436609c22b9/9780062651242_marketingimage.jpg/1200x1200wz.jpg',
+		goodreads: 'https://www.goodreads.com/book/show/34376766-blood-sweat-and-pixels',
+		note: 'Behind-the-scenes stories about the teams and challenges behind major games.',
+	},
+	{
+		title: 'The Art of Game Design: A Book of Lenses',
+		author: 'Jesse Schell',
+		cover: 'https://image.aladin.co.kr/product/3577/20/cover500/1466598646_2.jpg',
+		goodreads: 'https://www.goodreads.com/book/show/24425219-the-art-of-game-design',
+		note: 'A practical set of perspectives and questions for improving game ideas.',
+	},
+	{
+		title: 'The Pragmatic Programmer',
+		author: 'Andy Hunt and Dave Thomas',
+		cover: 'https://images-us.bookshop.org/ingram/9780135957059.jpg?v=enc-v1',
+		goodreads: 'https://www.goodreads.com/book/show/52715562-the-pragmatic-programmer',
+		note: 'Guidance on writing adaptable software and building strong programming habits.',
+	},
+	{
+		title: 'Press Reset: Ruin and Recovery in the Video Game Industry',
+		author: 'Jason Schreier',
+		cover: 'https://is1-ssl.mzstatic.com/image/thumb/Publication115/v4/a1/05/70/a10570fa-b5ed-0b49-95f9-0e0cf8d35703/9781538735480.jpg/1200x1200wz.jpg',
+		goodreads: 'https://www.goodreads.com/book/show/59005953-press-reset',
+		note: 'An account of studio closures and the people rebuilding their careers afterward.',
+	},
+	{
+		title: 'The Psychology of Video Games',
+		author: 'Celia Hodent',
+		cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1602180088i/55599730.jpg',
+		goodreads: 'https://www.goodreads.com/book/show/53398295',
+		note: 'Explores how psychology can inform game design and player experience.',
+	},
+	{
+		title: 'Universal Principles of Design',
+		author: 'William Lidwell, Kritina Holden, and Jill Butler',
+		cover: 'https://pictures.abebooks.com/isbn/9781592530076-uk.jpg',
+		goodreads: 'https://www.goodreads.com/book/show/130730.Universal_Principles_of_Design',
+		note: 'A visual reference for design principles that can improve usability and clarity.',
+	},
+];
 ---
 
 <PortfolioSection
-	title="Where I’m going next"
-	description="A personal and professional development plan for the next 12 months."
+	title="Where am I going next?"
+	description=""
 >
-	<section>
-		<h2>Development goals</h2>
-		<p>
-			Set three to five realistic, measurable goals. For each one, explain why it matters, the
-			actions you will take, and your target date.
-		</p>
+	<h2>2027 Development Goals</h2>
+	<section class="plan-section goal-section">
+		<div class="goal-timeline">
+			<svg class="goal-path" viewBox="0 0 160 1000" preserveAspectRatio="none" aria-hidden="true">
+				<path class="goal-road-casing" d="" />
+				<path class="goal-road-bed" d="" />
+				<path class="goal-road-dashes" d="" />
+				<path class="goal-path-progress" d="" />
+				<circle class="goal-road-start" cx="80" cy="20" r="5" />
+				<circle class="goal-road-end" cx="80" cy="980" r="6" />
+				<circle class="goal-road-head" cx="80" cy="20" r="6" />
+			</svg>
+			<ol class="goal-steps" aria-label="Five development goal milestones over the next 12 months">
+				{goals.map((goal) => (
+					<li class:list={['goal-step', { 'goal-step--right': goal.number % 2 === 0 }]}>
+						<span class="goal-dot" aria-hidden="true"></span>
+						<span class:list={['goal-date', { 'goal-date--right': goal.number % 2 === 0 }]}>{goal.date}</span>
+						<div class="goal-content">
+							<h3 class="goal-title">{goal.title}</h3>
+							<ul class="goal-details">
+								<li>
+									<span class="goal-detail-label">Why it matters</span>
+									<span class="goal-detail-text">{goal.why}</span>
+								</li>
+								<li>
+									<span class="goal-detail-label">Actions</span>
+									<span class="goal-detail-text">{goal.actions}</span>
+								</li>
+							</ul>
+						</div>
+					</li>
+				))}
+			</ol>
+		</div>
 	</section>
-	<section>
-		<h2>Professional identity</h2>
-		<p>
-			Reflect on how your professional identity has evolved and the impression you want to make on
-			employers.
-		</p>
+
+	<h2>Reading and Resource List</h2>
+	<section class="plan-section">
+		<p>A reading shelf of books to support my development in game design, programming, and user experience.</p>
+		<div class="bookshelf" aria-label="Bookshelf of career development books">
+			<div class="bookshelf-books">
+				{books.map((book) => (
+					<article class="shelf-book">
+						<a class="book-cover-link" href={book.goodreads} target="_blank" rel="noreferrer" aria-label={`View ${book.title} on Goodreads`}>
+							<img class="book-cover" src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
+						</a>
+						<div class="book-shelf-ledge" aria-hidden="true"></div>
+						<div class="book-caption">
+							<h3>{book.title}</h3>
+							<p class="book-author">{book.author}</p>
+							<p>{book.note}</p>
+						</div>
+					</article>
+				))}
+			</div>
+		</div>
+		<div class="other-resources-block">
+			<h3 id="other-resources-heading">Other Resources</h3>
+			<section class="other-resources" aria-labelledby="other-resources-heading">
+				<article class="website-resource">
+					<div class="website-resource-copy">
+						<p class="resource-type">Website by Jon Yablonski</p>
+						<h4><a href="https://lawsofux.com/" target="_blank" rel="noreferrer">Laws of UX</a></h4>
+						<p>An interactive guide to psychology principles that help create clearer, more user-friendly experiences.</p>
+						<a class="resource-visit primary-link" href="https://lawsofux.com/" target="_blank" rel="noreferrer">Visit Laws of UX<span aria-hidden="true">↗</span></a>
+					</div>
+					<a class="resource-preview-link" href="https://lawsofux.com/" target="_blank" rel="noreferrer" aria-label="Open Laws of UX website">
+						<img class="resource-preview-img" src="https://lawsofux.com/home/social.en.png" alt="Laws of UX website preview" loading="lazy" />
+					</a>
+				</article>
+			</section>
+		</div>
 	</section>
-	<section>
-		<h2>Reading and resources</h2>
-		<p>
-			Select five to ten resources that will support your career development, such as books,
-			podcasts, industry publications, or technical learning platforms.
-		</p>
-	</section>
+
 </PortfolioSection>
+
+<script>
+	let cleanupGoalTimeline: (() => void) | undefined;
+
+	const setupGoalTimeline = () => {
+		cleanupGoalTimeline?.();
+		cleanupGoalTimeline = undefined;
+
+		const timeline = document.querySelector<HTMLElement>('.goal-timeline');
+		const pathSvg = timeline?.querySelector<SVGSVGElement>('.goal-path');
+		const casingPath = timeline?.querySelector<SVGPathElement>('.goal-road-casing');
+		const bedPath = timeline?.querySelector<SVGPathElement>('.goal-road-bed');
+		const dashesPath = timeline?.querySelector<SVGPathElement>('.goal-road-dashes');
+		const progressPath = timeline?.querySelector<SVGPathElement>('.goal-path-progress');
+		const startDot = timeline?.querySelector<SVGCircleElement>('.goal-road-start');
+		const endDot = timeline?.querySelector<SVGCircleElement>('.goal-road-end');
+		const headDot = timeline?.querySelector<SVGCircleElement>('.goal-road-head');
+
+		if (
+			!timeline ||
+			!pathSvg ||
+			!casingPath ||
+			!bedPath ||
+			!dashesPath ||
+			!progressPath ||
+			!startDot ||
+			!endDot ||
+			!headDot
+		) {
+			return;
+		}
+
+		const steps = Array.from(timeline.querySelectorAll<HTMLElement>('.goal-step'));
+		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		let pathLength = 0;
+		let startY = 0;
+		let endY = 0;
+		let milestoneLengths: number[] = [];
+		let frame = 0;
+
+		const findLengthAtY = (targetY: number): number => {
+			if (pathLength <= 0) return 0;
+			let low = 0;
+			let high = pathLength;
+			for (let i = 0; i < 20; i += 1) {
+				const mid = (low + high) * 0.5;
+				const pt = progressPath.getPointAtLength(mid);
+				if (pt.y < targetY) {
+					low = mid;
+				} else {
+					high = mid;
+				}
+			}
+			return (low + high) * 0.5;
+		};
+
+		const refreshPath = () => {
+			const svgBounds = pathSvg.getBoundingClientRect();
+			const width = svgBounds.width;
+			const height = svgBounds.height;
+			if (!width || !height) return;
+
+			pathSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+			const centerX = width * 0.5;
+
+			const dotCenters: { x: number; y: number }[] = [];
+			for (const step of steps) {
+				const dot = step.querySelector<HTMLElement>('.goal-dot');
+				if (!dot) continue;
+				const dotBounds = dot.getBoundingClientRect();
+				dotCenters.push({
+					x: dotBounds.left + dotBounds.width * 0.5 - svgBounds.left,
+					y: dotBounds.top + dotBounds.height * 0.5 - svgBounds.top,
+				});
+			}
+
+			if (dotCenters.length === 0) return;
+
+			startY = Math.max(18, dotCenters[0].y - 68);
+			endY = Math.min(height - 18, dotCenters[dotCenters.length - 1].y + 68);
+
+			const points = [{ x: centerX, y: startY }, ...dotCenters, { x: centerX, y: endY }];
+
+			let pathData = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+			for (let index = 0; index < points.length - 1; index += 1) {
+				const from = points[index];
+				const to = points[index + 1];
+				const dy = to.y - from.y;
+				const c1y = from.y + dy * 0.5;
+				const c2y = to.y - dy * 0.5;
+				pathData += ` C ${from.x.toFixed(2)} ${c1y.toFixed(2)}, ${to.x.toFixed(2)} ${c2y.toFixed(2)}, ${to.x.toFixed(2)} ${to.y.toFixed(2)}`;
+			}
+
+			for (const p of [casingPath, bedPath, dashesPath, progressPath]) {
+				p.setAttribute('d', pathData);
+			}
+
+			startDot.setAttribute('cx', centerX.toFixed(2));
+			startDot.setAttribute('cy', startY.toFixed(2));
+			endDot.setAttribute('cx', centerX.toFixed(2));
+			endDot.setAttribute('cy', endY.toFixed(2));
+
+			pathLength = progressPath.getTotalLength();
+			progressPath.style.strokeDasharray = `${pathLength}`;
+			milestoneLengths = dotCenters.map((dot) => findLengthAtY(dot.y));
+		};
+
+		const updatePath = () => {
+			frame = 0;
+			if (pathLength <= 0) return;
+
+			if (reducedMotionQuery.matches) {
+				progressPath.style.strokeDashoffset = '0';
+				headDot.style.opacity = '0';
+				for (const step of steps) {
+					step.classList.add('is-visible');
+				}
+				return;
+			}
+
+			const svgBounds = pathSvg.getBoundingClientRect();
+			const targetViewportY = window.innerHeight * 0.62;
+			const svgDocTop = svgBounds.top + window.scrollY;
+			const startScroll = Math.max(0, svgDocTop + startY - targetViewportY);
+			const maxPageScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+			const rawEndScroll = svgDocTop + endY - targetViewportY;
+			const endScroll = Math.max(startScroll + 1, Math.min(rawEndScroll, maxPageScroll));
+
+			const progress = Math.max(0, Math.min(1, (window.scrollY - startScroll) / (endScroll - startScroll)));
+			const localY = startY + (endY - startY) * progress;
+
+			let drawnLength = 0;
+			if (progress <= 0) {
+				drawnLength = 0;
+			} else if (progress >= 1) {
+				drawnLength = pathLength;
+			} else {
+				drawnLength = findLengthAtY(localY);
+			}
+
+			progressPath.style.strokeDashoffset = `${Math.max(0, pathLength - drawnLength)}`;
+
+			if (drawnLength > 2 && drawnLength < pathLength - 2) {
+				const tip = progressPath.getPointAtLength(drawnLength);
+				headDot.setAttribute('cx', tip.x.toFixed(2));
+				headDot.setAttribute('cy', tip.y.toFixed(2));
+				headDot.style.opacity = '1';
+			} else {
+				headDot.style.opacity = '0';
+			}
+
+			steps.forEach((step, index) => {
+				const targetLen = milestoneLengths[index] ?? Infinity;
+				const isReached = drawnLength >= targetLen - 2;
+				step.classList.toggle('is-visible', isReached);
+			});
+		};
+
+		const schedulePathUpdate = () => {
+			if (!frame) frame = requestAnimationFrame(updatePath);
+		};
+
+		const onResize = () => {
+			refreshPath();
+			schedulePathUpdate();
+		};
+
+		refreshPath();
+		timeline.classList.add('has-scroll-motion');
+		updatePath();
+
+		const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(onResize) : undefined;
+		resizeObserver?.observe(timeline);
+
+		window.addEventListener('scroll', schedulePathUpdate, { passive: true });
+		window.addEventListener('resize', onResize, { passive: true });
+		reducedMotionQuery.addEventListener('change', schedulePathUpdate);
+
+		const onBeforeSwap = () => {
+			resizeObserver?.disconnect();
+			window.removeEventListener('scroll', schedulePathUpdate);
+			window.removeEventListener('resize', onResize);
+			reducedMotionQuery.removeEventListener('change', schedulePathUpdate);
+			document.removeEventListener('astro:before-swap', onBeforeSwap);
+			if (frame) cancelAnimationFrame(frame);
+			cleanupGoalTimeline = undefined;
+		};
+		document.addEventListener('astro:before-swap', onBeforeSwap);
+		cleanupGoalTimeline = onBeforeSwap;
+	};
+
+	document.addEventListener('astro:page-load', setupGoalTimeline);
+	setupGoalTimeline();
+</script>
+
+<style>
+	:global(.section-content .plan-section) {
+		grid-column: 1 / -1;
+	}
+
+	:global(.section-content .plan-section > h2) {
+		color: var(--text);
+	}
+
+	:global(.section-content .bookshelf) {
+		margin: 2rem 0 0;
+		perspective: 1200px;
+	}
+
+	:global(.section-content .bookshelf-books) {
+		--shelf-gap: clamp(1rem, 2.2vw, 1.85rem);
+		align-items: start;
+		column-gap: var(--shelf-gap);
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		padding: 0 clamp(0.25rem, 1.5vw, 1rem);
+		row-gap: 2.25rem;
+	}
+
+	:global(.section-content .shelf-book) {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		position: relative;
+	}
+
+	:global(.section-content .book-cover-link) {
+		aspect-ratio: 2 / 3;
+		background: var(--surface-subtle);
+		border: 1px solid var(--border-strong);
+		border-radius: 3px 6px 4px 2px;
+		box-shadow: 4px 6px 14px rgb(0 0 0 / 28%), inset 5px 0 7px rgb(255 255 255 / 16%);
+		display: block;
+		overflow: hidden;
+		position: relative;
+		transform: rotateY(-4deg);
+		transform-origin: left center;
+		transition: transform 260ms var(--ease-out), box-shadow 260ms ease;
+		z-index: 1;
+	}
+
+	:global(.section-content .shelf-book:hover .book-cover-link) {
+		box-shadow: 8px 14px 22px rgb(0 0 0 / 34%), inset 5px 0 7px rgb(255 255 255 / 22%);
+		transform: translateY(-7px) rotateY(-1.5deg);
+	}
+
+	:global(.section-content .book-cover-link::before) {
+		background: linear-gradient(90deg, rgb(0 0 0 / 28%), transparent 75%);
+		content: '';
+		inset: 0 auto 0 0;
+		pointer-events: none;
+		position: absolute;
+		width: 9px;
+		z-index: 1;
+	}
+
+	:global(.section-content .book-cover) {
+		display: block;
+		height: 100%;
+		object-fit: cover;
+		width: 100%;
+	}
+
+	:global(.section-content .book-shelf-ledge) {
+		background: linear-gradient(180deg, #b88b5e 0%, #835d39 28%, #5e3f27 100%);
+		border-bottom: 1px solid rgb(0 0 0 / 34%);
+		border-top: 1px solid rgb(255 255 255 / 24%);
+		box-shadow: 0 8px 14px -4px rgb(0 0 0 / 28%), inset 0 2px 0 rgb(255 255 255 / 18%);
+		height: 14px;
+		margin: 0 calc(var(--shelf-gap) * -0.5);
+		position: relative;
+		z-index: 2;
+	}
+
+	:global(.section-content .shelf-book:first-child .book-shelf-ledge) {
+		border-radius: 3px 0 0 3px;
+	}
+
+	:global(.section-content .shelf-book:last-child .book-shelf-ledge) {
+		border-radius: 0 3px 3px 0;
+	}
+
+	:global(.section-content .book-caption) {
+		padding: 0.9rem 0.15rem 0;
+	}
+
+	:global(.section-content .book-caption h3) {
+		color: var(--text);
+		font-size: var(--text-sm);
+		line-height: 1.35;
+		margin: 0 0 0.3rem;
+	}
+
+	:global(.section-content .book-caption p) {
+		font-size: var(--text-xs);
+		line-height: 1.5;
+		margin: 0;
+	}
+
+	:global(.section-content .book-caption .book-author) {
+		color: var(--muted);
+		font-weight: 500;
+		margin: 0 0 0.4rem;
+	}
+
+	:global(.section-content .resource-type) {
+		color: var(--muted);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		margin: 0 0 0.35rem;
+	}
+
+	:global(.section-content .other-resources-block) {
+		margin-top: clamp(2.75rem, 5vw, 4rem);
+	}
+
+	:global(.section-content #other-resources-heading) {
+		border-bottom: 1px solid var(--border);
+		color: var(--text);
+		font-size: var(--text-xl);
+		margin: 0 0 1.25rem;
+		padding-bottom: 0.7rem;
+	}
+
+	:global(.section-content .other-resources) {
+		margin-top: 0;
+	}
+
+	:global(.section-content .website-resource) {
+		align-items: center;
+		background: var(--surface-subtle);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		display: grid;
+		gap: clamp(1.25rem, 3vw, 2.25rem);
+		grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+		padding: clamp(1.15rem, 3vw, 1.75rem);
+	}
+
+	:global(.section-content .website-resource-copy) {
+		align-items: flex-start;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	:global(.section-content .website-resource h4) {
+		font-size: var(--text-lg);
+		margin: 0 0 0.5rem;
+	}
+
+	:global(.section-content .website-resource h4 a) {
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	:global(.section-content .website-resource h4 a:hover) {
+		color: var(--accent);
+	}
+
+	:global(.section-content .website-resource-copy p:last-of-type) {
+		margin-bottom: 1.15rem;
+	}
+
+	:global(.section-content .resource-preview-link) {
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-sm);
+		display: block;
+		overflow: hidden;
+		transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms var(--ease-out);
+	}
+
+	:global(.section-content .resource-preview-link:hover) {
+		border-color: var(--accent);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-2px);
+	}
+
+	:global(.section-content .resource-preview-img) {
+		aspect-ratio: 16 / 9;
+		border-radius: 0;
+		display: block;
+		object-fit: cover;
+		width: 100%;
+	}
+
+	:global(.section-content .resource-visit) {
+		align-items: center;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		color: var(--accent);
+		display: flex;
+		flex: 0 0 auto;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		gap: 0.6rem;
+		justify-content: center;
+		padding: 0.85rem 1.15rem;
+		text-decoration: none;
+		transition: background 180ms ease, color 180ms ease;
+		white-space: nowrap;
+	}
+
+	:global(.section-content .resource-visit span) {
+		font-size: 1.15em;
+		transition: transform 180ms ease;
+	}
+
+	:global(.section-content .resource-visit:hover) {
+		background: var(--accent);
+		color: var(--surface);
+	}
+
+	:global(.section-content .resource-visit:hover span) {
+		transform: translate(2px, -2px);
+	}
+
+	:global(.section-content .goal-section) {
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+		padding: 0;
+	}
+
+	:global(.section-content .goal-section:hover) {
+		border-color: transparent;
+		box-shadow: none;
+		transform: none;
+	}
+
+	:global(.section-content .goal-timeline) {
+		margin-top: 1.5rem;
+		padding: 1.5rem 0;
+		position: relative;
+	}
+
+	:global(.section-content .goal-steps) {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		position: relative;
+		z-index: 1;
+	}
+
+	:global(.section-content .goal-path) {
+		height: 100%;
+		left: calc(50% - 80px);
+		overflow: visible;
+		pointer-events: none;
+		position: absolute;
+		top: 0;
+		width: 160px;
+		z-index: 0;
+	}
+
+	:global(.section-content .goal-road-casing),
+	:global(.section-content .goal-road-bed),
+	:global(.section-content .goal-road-dashes),
+	:global(.section-content .goal-path-progress) {
+		fill: none;
+		stroke-linecap: round;
+	}
+
+	:global(.section-content .goal-road-casing) {
+		stroke: var(--border-strong);
+		stroke-width: 18;
+	}
+
+	:global(.section-content .goal-road-bed) {
+		stroke: var(--surface-subtle);
+		stroke-width: 13;
+	}
+
+	:global(.section-content .goal-road-dashes) {
+		stroke: color-mix(in srgb, var(--muted) 40%, transparent);
+		stroke-dasharray: 6 9;
+		stroke-width: 2;
+	}
+
+	:global(.section-content .goal-path-progress) {
+		stroke: var(--accent);
+		stroke-dasharray: 0 99999;
+		stroke-dashoffset: 0;
+		stroke-width: 6;
+	}
+
+	:global(.section-content .goal-road-start) {
+		fill: var(--surface);
+		stroke: var(--accent);
+		stroke-width: 2.5;
+	}
+
+	:global(.section-content .goal-road-end) {
+		fill: var(--accent);
+		stroke: var(--surface);
+		stroke-width: 2.5;
+	}
+
+	:global(.section-content .goal-road-head) {
+		fill: var(--accent);
+		filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 65%, transparent));
+		opacity: 0;
+		stroke: var(--surface);
+		stroke-width: 2.5;
+		transition: opacity 160ms ease;
+	}
+
+	:global(.section-content .goal-timeline.has-scroll-motion .goal-content) {
+		opacity: 0;
+		pointer-events: none;
+		transform: translateX(-24px);
+		transition: opacity 300ms ease, transform 360ms var(--ease-out);
+	}
+
+	:global(.section-content .goal-timeline.has-scroll-motion .goal-step--right .goal-content) {
+		transform: translateX(24px);
+	}
+
+	:global(.section-content .goal-timeline.has-scroll-motion .goal-step.is-visible .goal-content) {
+		opacity: 1;
+		pointer-events: auto;
+		transform: translateX(0);
+	}
+
+	:global(.section-content .goal-timeline.has-scroll-motion .goal-date) {
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(-50%) scale(0.84);
+		transition: opacity 280ms ease, transform 340ms var(--ease-out);
+	}
+
+	:global(.section-content .goal-timeline.has-scroll-motion .goal-step.is-visible .goal-date) {
+		opacity: 1;
+		pointer-events: auto;
+		transform: translateY(-50%) scale(1);
+	}
+
+	:global(.section-content .goal-step) {
+		--marker-offset: 0px;
+		align-items: center;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
+		max-width: none;
+		min-height: 196px;
+		padding: 1rem 0;
+		position: relative;
+		width: 100%;
+	}
+
+	:global(.section-content .goal-step:nth-child(odd)) {
+		--marker-offset: 36px;
+	}
+
+	:global(.section-content .goal-step:nth-child(even)) {
+		--marker-offset: -36px;
+	}
+
+	:global(.section-content .goal-content) {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
+		grid-column: 1;
+		grid-row: 1;
+		margin-right: 0.75rem;
+		min-width: 0;
+		padding: clamp(1rem, 2vw, 1.35rem);
+		text-align: left;
+	}
+
+	:global(.section-content .goal-step--right .goal-content) {
+		grid-column: 3;
+		margin-left: 0.75rem;
+		margin-right: 0;
+		text-align: left;
+	}
+
+	:global(.section-content .goal-dot) {
+		background: var(--surface);
+		border: 3px solid var(--border-strong);
+		border-radius: 50%;
+		box-shadow: 0 0 0 2px var(--surface);
+		display: block;
+		grid-column: 2;
+		grid-row: 1;
+		height: 18px;
+		justify-self: center;
+		position: relative;
+		transform: translateX(var(--marker-offset));
+		transition:
+			transform 360ms var(--ease-out),
+			border-color 280ms ease,
+			background-color 280ms ease,
+			box-shadow 360ms ease;
+		width: 18px;
+		z-index: 2;
+	}
+
+	:global(.section-content .goal-timeline.has-scroll-motion .goal-step:not(.is-visible) .goal-dot) {
+		transform: translateX(var(--marker-offset)) scale(0.84);
+	}
+
+	:global(.section-content .goal-step.is-visible .goal-dot),
+	:global(.section-content .goal-timeline:not(.has-scroll-motion) .goal-dot) {
+		background: var(--accent);
+		border-color: var(--surface);
+		box-shadow: 0 0 0 3px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+		transform: translateX(var(--marker-offset)) scale(1.1);
+	}
+
+	:global(.section-content .goal-date) {
+		background: var(--surface);
+		border: 1px solid var(--border-strong);
+		border-radius: 999px;
+		box-shadow: var(--shadow-sm);
+		color: var(--text);
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		line-height: 1;
+		padding: 0.45rem 0.75rem;
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		white-space: nowrap;
+		z-index: 3;
+	}
+
+	:global(.section-content .goal-date--right) {
+		left: calc(50% - 14px);
+	}
+
+	:global(.section-content .goal-date:not(.goal-date--right)) {
+		right: calc(50% - 14px);
+	}
+
+	:global(.section-content .goal-title) {
+		border-bottom: 1px solid var(--border);
+		color: var(--text);
+		font-size: var(--text-lg);
+		line-height: 1.35;
+		margin: 0 0 0.85rem;
+		padding-bottom: 0.7rem;
+	}
+
+	:global(.section-content .goal-details) {
+		display: grid;
+		gap: 0.65rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	:global(.section-content .goal-details li) {
+		padding-left: 0.95rem;
+		position: relative;
+	}
+
+	:global(.section-content .goal-details li::before) {
+		background: var(--border-strong);
+		border-radius: 50%;
+		content: '';
+		height: 5px;
+		left: 0;
+		position: absolute;
+		top: 0.55rem;
+		width: 5px;
+	}
+
+	:global(.section-content .goal-detail-label) {
+		color: var(--muted);
+		display: block;
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		margin-bottom: 0.15rem;
+		text-transform: uppercase;
+	}
+
+	:global(.section-content .goal-detail-text) {
+		color: var(--text);
+		display: block;
+		font-size: var(--text-sm);
+		line-height: 1.55;
+	}
+
+	:global(.section-content .plan-section > p:last-child) {
+		margin-bottom: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.section-content .goal-path-progress),
+		:global(.section-content .goal-content),
+		:global(.section-content .goal-date),
+		:global(.section-content .goal-dot),
+		:global(.section-content .goal-road-head),
+		:global(.section-content .book-cover-link) {
+			transition: none !important;
+		}
+	}
+
+	@media (max-width: 1049px) {
+		:global(.section-content .bookshelf-books) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 700px) {
+		:global(.section-content .bookshelf-books) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: 2rem;
+		}
+
+		:global(.section-content .website-resource) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		:global(.section-content .goal-path) {
+			left: 0;
+			width: 76px;
+		}
+
+		:global(.section-content .goal-road-casing) {
+			stroke-width: 14;
+		}
+
+		:global(.section-content .goal-road-bed) {
+			stroke-width: 10;
+		}
+
+		:global(.section-content .goal-path-progress) {
+			stroke-width: 4.5;
+		}
+
+		:global(.section-content .goal-step) {
+			gap: 0.45rem 0.75rem;
+			grid-template-columns: 76px minmax(0, 1fr);
+			min-height: 0;
+			padding: 1rem 0;
+		}
+
+		:global(.section-content .goal-step:nth-child(odd)) {
+			--marker-offset: 14px;
+		}
+
+		:global(.section-content .goal-step:nth-child(even)) {
+			--marker-offset: -14px;
+		}
+
+		:global(.section-content .goal-dot) {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+			justify-self: center;
+		}
+
+		:global(.section-content .goal-date),
+		:global(.section-content .goal-date--right),
+		:global(.section-content .goal-date:not(.goal-date--right)) {
+			grid-column: 2;
+			grid-row: 1;
+			justify-self: start;
+			left: auto;
+			position: static;
+			right: auto;
+			top: auto;
+			transform: none;
+		}
+
+		:global(.section-content .goal-timeline.has-scroll-motion .goal-date) {
+			transform: translateY(6px) scale(0.92);
+		}
+
+		:global(.section-content .goal-timeline.has-scroll-motion .goal-step.is-visible .goal-date) {
+			transform: translateY(0) scale(1);
+		}
+
+		:global(.section-content .goal-content),
+		:global(.section-content .goal-step--right .goal-content) {
+			grid-column: 2;
+			grid-row: 2;
+			margin: 0;
+			text-align: left;
+		}
+
+		:global(.section-content .goal-timeline.has-scroll-motion .goal-content),
+		:global(.section-content .goal-timeline.has-scroll-motion .goal-step--right .goal-content) {
+			transform: translateX(18px);
+		}
+
+		:global(.section-content .goal-timeline.has-scroll-motion .goal-step.is-visible .goal-content) {
+			transform: translateX(0);
+		}
+	}
+</style>

@@ -25,16 +25,12 @@
 		if (!context) return;
 
 		const curtain = canvas.closest<HTMLElement>('[data-page-curtain]');
-		const biographySection = document.querySelector<HTMLElement>('.hero-band');
-		const isAboutPage = window.location.pathname === '/' || window.location.pathname === '/index.html';
 		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 		let width = 0;
 		let height = 0;
 		let particles: Particle[] = [];
-		let biographyParticles: Particle[] = [];
-		let lowerPageParticles: Particle[] = [];
 		let accentColor = '#0F766E';
 		let highlightColor = '#0cc380';
 		let isDark = false;
@@ -48,7 +44,7 @@
 		const readThemeColors = () => {
 			const styles = getComputedStyle(document.documentElement);
 			accentColor = styles.getPropertyValue('--accent').trim() || '#0F766E';
-			highlightColor = styles.getPropertyValue('--highlight').trim() || '#0cc380';
+			highlightColor = styles.getPropertyValue('--highlight').trim() || accentColor;
 			const themeAttr = document.documentElement.dataset.theme;
 			isDark = themeAttr === 'dark' || (themeAttr !== 'light' && colorSchemeQuery.matches);
 		};
@@ -73,15 +69,7 @@
 				};
 			});
 
-			if (isAboutPage && biographySection) {
-				biographyParticles = createGroup(baseCount * 10);
-				lowerPageParticles = createGroup(baseCount * 2);
-				particles = [];
-			} else {
-				particles = createGroup(baseCount * 2);
-				biographyParticles = [];
-				lowerPageParticles = [];
-			}
+			particles = createGroup(baseCount * 2);
 		};
 
 		const resize = () => {
@@ -129,8 +117,8 @@
 
 			const linkDistance = 125;
 			const pointerRadius = 140;
-			const baseDotAlpha = isDark ? 0.34 : 0.24;
-			const baseLineAlpha = isDark ? 0.11 : 0.08;
+			const baseDotAlpha = isDark ? 0.34 : 0.44;
+			const baseLineAlpha = isDark ? 0.11 : 0.17;
 			context.save();
 			context.beginPath();
 			context.rect(0, clipTop, width, clipBottom - clipTop);
@@ -157,7 +145,7 @@
 					const distance = Math.hypot(a.x - pointer.x, a.y - pointer.y);
 					if (distance < pointerRadius) {
 						context.strokeStyle = highlightColor;
-						context.globalAlpha = (1 - distance / pointerRadius) * (isDark ? 0.22 : 0.18);
+						context.globalAlpha = (1 - distance / pointerRadius) * (isDark ? 0.22 : 0.3);
 						context.beginPath();
 						context.moveTo(a.x, a.y);
 						context.lineTo(pointer.x, pointer.y);
@@ -170,7 +158,7 @@
 				const distance = pointer ? Math.hypot(p.x - pointer.x, p.y - pointer.y) : pointerRadius;
 				const nearPointer = distance < pointerRadius ? 1 - distance / pointerRadius : 0;
 				context.fillStyle = nearPointer > 0.25 ? highlightColor : accentColor;
-				context.globalAlpha = Math.min(0.85, p.alpha * baseDotAlpha * 2.2 + nearPointer * 0.35);
+				context.globalAlpha = Math.min(0.9, p.alpha * baseDotAlpha * 2.3 + nearPointer * 0.4);
 				context.beginPath();
 				context.arc(p.x, p.y, p.radius + nearPointer * 0.85, 0, Math.PI * 2);
 				context.fill();
@@ -185,17 +173,7 @@
 				: height;
 			if (clipBottom <= 0) return;
 
-			if (!isAboutPage || !biographySection) {
-				drawParticleLayer(particles, 0, clipBottom, animateMotion);
-				return;
-			}
-
-			const bioRect = biographySection.getBoundingClientRect();
-			const biographyTop = Math.max(0, bioRect.top);
-			const biographyBottom = Math.min(clipBottom, height, bioRect.bottom);
-			const lowerPageTop = Math.max(0, Math.min(clipBottom, bioRect.bottom));
-			drawParticleLayer(biographyParticles, biographyTop, biographyBottom, animateMotion);
-			drawParticleLayer(lowerPageParticles, lowerPageTop, clipBottom, animateMotion);
+			drawParticleLayer(particles, 0, clipBottom, animateMotion);
 		};
 
 		const tick = () => {

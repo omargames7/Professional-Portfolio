@@ -1,21 +1,130 @@
 ---
+import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
+import hackathonTeamPhoto from '../assets/images/Tines1.jpeg';
+import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
 ---
 
 <PortfolioSection
 	title="Professional and industry"
-	description="A reflection on Career Connect and your interactions with employers and industry representatives."
+	description=""
 >
-	<section>
-		<h2>Expectations</h2>
-		<p>Reflect on what you expected before Career Connect or related industry events.</p>
+	<h2 class="hackathon-heading">Tines × Immersive Software Engineering Hackathon</h2>
+
+	<section class="hackathon-row">
+		<div class="hackathon-copy">
+			<p>The day started with the presenters at Tines giving us a talk about their newest tool, Tines 3B. It is an environment that allows companies to build, deploy and manage Applications using AI agents and automated workflows. Then we were shown how to play around with it for a couple of minutes before we started the hackathon.</p>
+			<p>When the hackathon started we formed teams of 4-5 people and were given three issues we could solve or use as inspiration for our project. We came up with VolunteerHub using one of the issues as inspiration, is it a website where Organisaations can create charities and manage all the volunteers who sign up to it, and volunteers can easily join and contribute to the charities.</p>
+		</div>
+		<figure class="hackathon-photo">
+			<div class="photo-frame">
+				<Image src={hackathonTalkPhoto} alt="Tines speakers giving their talk." loading="lazy" />
+			</div>
+		</figure>
 	</section>
-	<section>
-		<h2>Employer insights</h2>
-		<p>Describe what you learned about employers, residency opportunities, and the industry.</p>
-	</section>
-	<section>
-		<h2>Conversations and next actions</h2>
-		<p>Consider which interactions stood out and what you plan to do as a result.</p>
+
+	<section class="hackathon-row hackathon-row--reverse">
+		<figure class="hackathon-photo">
+			<div class="photo-frame">
+				<Image src={hackathonTeamPhoto} alt="Presenting our website to the classroom." loading="lazy" />
+			</div>
+		</figure>
+		<div class="hackathon-copy">
+			<p>This hackathon was my first ever hackathon and I learned so much from it:</p>
+			<ul>
+				<li>How to collaborate on a big team project.</li>
+				<li>Public speaking and presentation skills.</li>
+				<li>Quickly finishing a project under a time constraint.</li>
+			</ul>
+			<p>But not everything was perfect, we had multiple issues thoughout, we had issues implementing a database and during the last minute we decided to scrap it and create fake demo accounts while presenting. We also spent too long during the preperation phase which came back to bite us later.</p>
+		</div>
 	</section>
 </PortfolioSection>
+
+<style>
+	:global(.section-content .hackathon-row) {
+		align-items: center;
+		column-gap: clamp(1.5rem, 5vw, 4.5rem);
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+		row-gap: 1.5rem;
+	}
+
+	:global(.section-content .hackathon-copy) {
+		color: var(--text);
+		min-width: 0;
+	}
+
+	:global(.section-content .hackathon-copy p) {
+		color: var(--text);
+	}
+
+	:global(.section-content .hackathon-heading) {
+		color: var(--text);
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+
+	:global(.section-content .hackathon-photo) {
+		margin: 0;
+		min-width: 0;
+	}
+
+	:global(.section-content .photo-frame) {
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
+		overflow: hidden;
+		transition:
+			border-color 220ms ease,
+			box-shadow 260ms ease,
+			transform 260ms var(--ease-out);
+	}
+
+	:global(.section-content .photo-frame img) {
+		aspect-ratio: 4 / 3;
+		display: block;
+		object-fit: cover;
+		transition: transform 450ms var(--ease-out), filter 300ms ease;
+		width: 100%;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		:global(.section-content .hackathon-photo:hover .photo-frame) {
+			border-color: var(--accent);
+			box-shadow: var(--shadow-md);
+			transform: translateY(-4px);
+		}
+
+		:global(.section-content .hackathon-photo:hover img) {
+			filter: saturate(1.08);
+			transform: scale(1.045);
+		}
+	}
+
+	:global(.section-content .hackathon-photo figcaption) {
+		color: var(--muted);
+		font-size: var(--text-xs);
+		margin-top: 0.65rem;
+		text-align: center;
+	}
+
+	@media (max-width: 700px) {
+		:global(.section-content .hackathon-row) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		:global(.section-content .hackathon-row--reverse .hackathon-copy) {
+			order: -1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.section-content .photo-frame),
+		:global(.section-content .photo-frame img) {
+			transition: none;
+		}
+	}
+</style>
