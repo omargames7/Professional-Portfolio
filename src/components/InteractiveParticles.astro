@@ -48,7 +48,7 @@
 		const readThemeColors = () => {
 			const styles = getComputedStyle(document.documentElement);
 			accentColor = styles.getPropertyValue('--accent').trim() || '#0F766E';
-			highlightColor = styles.getPropertyValue('--highlight').trim() || '#0cc380';
+			highlightColor = styles.getPropertyValue('--highlight').trim() || accentColor;
 			const themeAttr = document.documentElement.dataset.theme;
 			isDark = themeAttr === 'dark' || (themeAttr !== 'light' && colorSchemeQuery.matches);
 		};

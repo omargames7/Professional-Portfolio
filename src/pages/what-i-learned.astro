@@ -1,11 +1,41 @@
 ---
 import PortfolioSection from '../layouts/PortfolioSection.astro';
+
+const talkSlots = [1, 2, 3, 4];
 ---
 
 <PortfolioSection
 	title="What I learned from others"
 	description="Reflections on at least four guest speakers, industry talks, employer events, or professional engagement activities."
 >
+	{talkSlots.map((talkNumber) => (
+		<div class="talk-group">
+			<h2 class="talk-heading">Talk {talkNumber} — Add talk title</h2>
+
+			<section class="talk-row">
+				<div class="talk-copy">
+					<p><strong>Speaker or organisation:</strong> Add the speaker, organisation, or event name.</p>
+					<p><strong>Talk overview:</strong> Summarise what the speaker discussed.</p>
+				</div>
+				<figure class="talk-photo">
+					<div class="talk-photo-placeholder" aria-hidden="true">Talk {talkNumber} image</div>
+					<figcaption>Add a photo or slide from this talk</figcaption>
+				</figure>
+			</section>
+
+			<section class="talk-row talk-row--reverse">
+				<figure class="talk-photo">
+					<div class="talk-photo-placeholder" aria-hidden="true">Talk {talkNumber} image</div>
+					<figcaption>Add another photo or slide</figcaption>
+				</figure>
+				<div class="talk-copy">
+					<p><strong>Key takeaways:</strong> Add the main ideas or advice you took from this talk.</p>
+					<p><strong>Reflection:</strong> Explain what surprised you and how it could shape your career.</p>
+				</div>
+			</section>
+		</div>
+	))}
+
 	<section>
 		<h2>Key messages</h2>
 		<p>Identify the ideas and advice that stood out from each speaker or event.</p>
@@ -22,3 +52,71 @@ import PortfolioSection from '../layouts/PortfolioSection.astro';
 		<p>Connect what you learned to the choices you may make in your professional development.</p>
 	</section>
 </PortfolioSection>
+
+<style>
+	:global(.section-content .talk-group) {
+		display: grid;
+		gap: 1rem;
+		grid-column: 1 / -1;
+	}
+
+	:global(.section-content .talk-heading) {
+		color: var(--accent);
+		margin: 0;
+	}
+
+	:global(.section-content .talk-row) {
+		align-items: center;
+		column-gap: clamp(1.5rem, 5vw, 4.5rem);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+		row-gap: 1.5rem;
+	}
+
+	:global(.section-content .talk-copy) {
+		color: var(--text);
+		min-width: 0;
+	}
+
+	:global(.section-content .talk-copy p) {
+		color: var(--text);
+	}
+
+	:global(.section-content .talk-photo) {
+		margin: 0;
+		min-width: 0;
+	}
+
+	:global(.section-content .talk-photo-placeholder) {
+		align-items: center;
+		aspect-ratio: 4 / 3;
+		background: var(--surface-subtle);
+		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius-md);
+		color: var(--muted);
+		display: flex;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		justify-content: center;
+		padding: 1rem;
+		text-align: center;
+	}
+
+	:global(.section-content .talk-photo figcaption) {
+		color: var(--muted);
+		font-size: var(--text-xs);
+		margin-top: 0.65rem;
+		text-align: center;
+	}
+
+	@media (max-width: 700px) {
+		:global(.section-content .talk-row) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		:global(.section-content .talk-row--reverse .talk-copy) {
+			order: -1;
+		}
+	}
+</style>

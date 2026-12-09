@@ -6,12 +6,12 @@ interface Props {
 const { headingLevel = 'h2' } = Astro.props;
 
 const pages = [
-	{ number: '01', name: 'Learn More', href: '/learn-more/', labelTheme: 'accent', code: 'LRN-01' },
-	{ number: '02', name: 'What I Learned From Others', href: '/what-i-learned/', labelTheme: 'neutral', code: 'REF-02' },
-	{ number: '03', name: 'Industry & Career Connect', href: '/professional-industry/', labelTheme: 'blue', code: 'IND-03' },
-	{ number: '04', name: 'Beyond the Classroom', href: '/beyond-classroom/', labelTheme: 'red', code: 'EXT-04' },
-	{ number: '05', name: 'How I Developed This Year', href: '/development/', labelTheme: 'accent', code: 'DEV-05' },
-	{ number: '06', name: 'Where Am I Going Next', href: '/next-steps/', labelTheme: 'neutral', code: 'NXT-06' },
+	{ number: '01', name: 'Learn More', href: '/learn-more/', labelTheme: 'red', code: 'LRN-01' },
+	{ number: '02', name: 'What I Learned From Others', href: '/what-i-learned/', labelTheme: 'blue', code: 'REF-02' },
+	{ number: '03', name: 'Professional and industry', href: '/professional-industry/', labelTheme: 'yellow', code: 'IND-03' },
+	{ number: '04', name: 'Beyond the Classroom', href: '/beyond-classroom/', labelTheme: 'green', code: 'EXT-04' },
+	{ number: '05', name: 'How I Developed This Year', href: '/development/', labelTheme: 'magenta', code: 'DEV-05' },
+	{ number: '06', name: 'Where Am I Going Next', href: '/next-steps/', labelTheme: 'orange', code: 'NXT-06' },
 ];
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -1308,10 +1308,14 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		--lbl-blue-b: #244775;
 		--lbl-red-a: #c6533e;
 		--lbl-red-b: #8c3424;
-		--lbl-accent-a: #168c82;
-		--lbl-accent-b: #0d5c55;
-		--lbl-neutral-a: #3a4249;
-		--lbl-neutral-b: #242a2f;
+		--lbl-yellow-a: #d6aa35;
+		--lbl-yellow-b: #8b681b;
+		--lbl-green-a: #27865d;
+		--lbl-green-b: #15563d;
+		--lbl-magenta-a: #b94b87;
+		--lbl-magenta-b: #70264f;
+		--lbl-orange-a: #d97932;
+		--lbl-orange-b: #984414;
 
 		--cart-d: clamp(16px, 2vw, 22px);
 
@@ -1500,14 +1504,24 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		background: #df664e;
 	}
 
-	.cartridge--accent .cart-tab-stripe,
-	.cartridge--accent .cart-top-tab {
-		background: var(--accent);
+	.cartridge--yellow .cart-tab-stripe,
+	.cartridge--yellow .cart-top-tab {
+		background: #f2c94c;
 	}
 
-	.cartridge--neutral .cart-tab-stripe,
-	.cartridge--neutral .cart-top-tab {
-		background: #8a99a6;
+	.cartridge--green .cart-tab-stripe,
+	.cartridge--green .cart-top-tab {
+		background: #42bd82;
+	}
+
+	.cartridge--magenta .cart-tab-stripe,
+	.cartridge--magenta .cart-top-tab {
+		background: #df68a9;
+	}
+
+	.cartridge--orange .cart-tab-stripe,
+	.cartridge--orange .cart-top-tab {
+		background: #f2994a;
 	}
 
 	.cart-ribs {
@@ -1588,12 +1602,20 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		background: linear-gradient(155deg, var(--lbl-red-a), var(--lbl-red-b));
 	}
 
-	.cartridge--accent .cart-label-print {
-		background: linear-gradient(155deg, var(--lbl-accent-a), var(--lbl-accent-b));
+	.cartridge--yellow .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-yellow-a), var(--lbl-yellow-b));
 	}
 
-	.cartridge--neutral .cart-label-print {
-		background: linear-gradient(155deg, var(--lbl-neutral-a), var(--lbl-neutral-b));
+	.cartridge--green .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-green-a), var(--lbl-green-b));
+	}
+
+	.cartridge--magenta .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-magenta-a), var(--lbl-magenta-b));
+	}
+
+	.cartridge--orange .cart-label-print {
+		background: linear-gradient(155deg, var(--lbl-orange-a), var(--lbl-orange-b));
 	}
 
 	.cart-label-grain {
