@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { PORTFOLIO_SECTIONS } from '../consts';
 
 interface Props {
 	title: string;
@@ -7,9 +8,20 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
+const currentPath = normalizePath(Astro.url.pathname);
+const currentIndex = PORTFOLIO_SECTIONS.findIndex(
+	(section) => normalizePath(section.href) === currentPath,
+);
+const prevSection = currentIndex > 0 ? PORTFOLIO_SECTIONS[currentIndex - 1] : null;
+const nextSection =
+	currentIndex >= 0 && currentIndex < PORTFOLIO_SECTIONS.length - 1
+		? PORTFOLIO_SECTIONS[currentIndex + 1]
+		: null;
 ---
 
-<BaseLayout title={`${title} | Omar Bahnasi`} description={description} showHeader={false}>
+<BaseLayout title={`${title} | Omar Bahnasi`} description={description} showHeader={false} showFooter={false}>
 	<button
 		class="console-eject-btn"
 		type="button"
@@ -56,6 +68,73 @@ const { title, description } = Astro.props;
 			<slot />
 		</div>
 	</main>
+	<nav class="section-footer-nav" aria-label="Cartridge switcher">
+		<div class="section-footer-inner">
+			<div class="deck-header" aria-hidden="true">
+				<span class="deck-status">
+					<span class="deck-led"></span>
+					<span>Cartridge Deck // Swap Slot</span>
+				</span>
+				<span class="deck-meta">
+					{currentIndex >= 0 && (
+						<span class="deck-slot-badge">
+							Slot {PORTFOLIO_SECTIONS[currentIndex].number} / 0{PORTFOLIO_SECTIONS.length}
+						</span>
+					)}
+					<span class="deck-ribs">
+						<span></span><span></span><span></span><span></span>
+					</span>
+				</span>
+			</div>
+			<div class="section-footer-pager">
+				{prevSection ? (
+					<a
+						class="section-pager-link section-pager-link--prev"
+						href={prevSection.href}
+						style={`--slot-color: ${prevSection.color}`}
+						data-cartridge-link
+					>
+						<span class="section-pager-eyebrow">Previous Slot · {prevSection.number}</span>
+						<span class="section-pager-title">
+							<span aria-hidden="true">←</span> {prevSection.name}
+						</span>
+					</a>
+				) : (
+					<span class="section-pager-spacer" aria-hidden="true"></span>
+				)}
+				{nextSection && (
+					<a
+						class="section-pager-link section-pager-link--next"
+						href={nextSection.href}
+						style={`--slot-color: ${nextSection.color}`}
+						data-cartridge-link
+					>
+						<span class="section-pager-eyebrow">Next Slot · {nextSection.number}</span>
+						<span class="section-pager-title">
+							{nextSection.name} <span aria-hidden="true">→</span>
+						</span>
+					</a>
+				)}
+			</div>
+			<div class="section-footer-links" aria-label="All portfolio sections">
+				{PORTFOLIO_SECTIONS.map((section) => {
+					const isCurrent = normalizePath(section.href) === currentPath;
+					return (
+						<a
+							class:list={['section-pill', { 'is-current': isCurrent }]}
+							href={section.href}
+							style={`--slot-color: ${section.color}`}
+							aria-current={isCurrent ? 'page' : undefined}
+							data-cartridge-link={isCurrent ? undefined : ''}
+						>
+							<span class="pill-code">{section.number}</span>
+							<span>{section.name}</span>
+						</a>
+					);
+				})}
+			</div>
+		</div>
+	</nav>
 </BaseLayout>
 
 <script>
@@ -121,10 +200,48 @@ const { title, description } = Astro.props;
 		window.addEventListener('scroll', updateScrollControls, { passive: true });
 		updateScrollControls();
 
+		const cartridgeLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-cartridge-link]'));
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const onCartridgeSwapClick = (event: MouseEvent) => {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+			const link = event.currentTarget as HTMLAnchorElement;
+			const targetHref = link.getAttribute('href');
+			if (!targetHref) return;
+
+			if (targetHref === '/') {
+				event.preventDefault();
+				onEject();
+				return;
+			}
+
+			if (reducedMotion.matches) return;
+
+			event.preventDefault();
+			try {
+				sessionStorage.setItem(
+					'ob-eject-return',
+					JSON.stringify({ path: window.location.pathname, nextHref: targetHref }),
+				);
+			} catch {
+				// Ignore storage errors in restricted contexts
+			}
+
+			document.documentElement.dataset.transition = 'cartridge-zoom';
+			try {
+				navigate('/');
+			} catch {
+				delete document.documentElement.dataset.transition;
+				window.location.assign(targetHref);
+			}
+		};
+
+		cartridgeLinks.forEach((link) => link.addEventListener('click', onCartridgeSwapClick));
+
 		cleanupSectionControls = () => {
 			btn.removeEventListener('click', onEject);
 			backToTop.removeEventListener('click', onBackToTop);
 			window.removeEventListener('scroll', updateScrollControls);
+			cartridgeLinks.forEach((link) => link.removeEventListener('click', onCartridgeSwapClick));
 		};
 	};
 
@@ -424,7 +541,7 @@ const { title, description } = Astro.props;
 	}
 
 	.section-content :global(p) {
-		color: var(--muted);
+		color: var(--text);
 	}
 
 	.section-content :global(p:last-child),
@@ -433,17 +550,273 @@ const { title, description } = Astro.props;
 	}
 
 	.section-content :global(ul) {
-		color: var(--muted);
+		color: var(--text);
 		padding-left: 1.25rem;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.section-content :global(section) {
+		.section-content :global(section),
+		.section-pager-link,
+		.section-pill {
 			transition: none;
 		}
 
-		.section-content :global(section:hover) {
+		.section-content :global(section:hover),
+		.section-pager-link:hover {
 			transform: none;
+		}
+	}
+
+	.section-footer-nav {
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--footer-bg) 92%, var(--surface)) 0%,
+			var(--footer-bg) 100%
+		);
+		border-top: 1px solid var(--border-strong);
+		box-shadow:
+			0 -8px 24px color-mix(in srgb, var(--text) 6%, transparent),
+			inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent);
+		margin-top: clamp(2rem, 4vw, 3rem);
+		width: 100%;
+	}
+
+	.section-footer-inner {
+		display: grid;
+		gap: 1.15rem;
+		margin: 0 auto;
+		max-width: var(--container-max);
+		padding: clamp(1.4rem, 3vw, 2.1rem) var(--container-padding) clamp(1.75rem, 3.5vw, 2.5rem);
+	}
+
+	.deck-header {
+		align-items: center;
+		border-bottom: 1px solid var(--border);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		justify-content: space-between;
+		padding-bottom: 0.85rem;
+	}
+
+	.deck-status {
+		align-items: center;
+		color: var(--muted);
+		display: inline-flex;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		gap: 0.55rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.deck-led {
+		background: var(--highlight);
+		border-radius: 999px;
+		box-shadow: 0 0 8px color-mix(in srgb, var(--highlight) 75%, transparent);
+		height: 8px;
+		width: 8px;
+	}
+
+	.deck-meta {
+		align-items: center;
+		display: inline-flex;
+		gap: 0.75rem;
+	}
+
+	.deck-slot-badge {
+		background: var(--surface-subtle);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		padding: 0.2rem 0.55rem;
+		text-transform: uppercase;
+	}
+
+	.deck-ribs {
+		display: inline-flex;
+		gap: 3px;
+	}
+
+	.deck-ribs span {
+		background: color-mix(in srgb, var(--text) 20%, transparent);
+		border-radius: 999px;
+		display: block;
+		height: 12px;
+		width: 2px;
+	}
+
+	.section-footer-pager {
+		display: grid;
+		gap: 0.9rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.section-pager-link {
+		background: var(--surface);
+		border: 1px solid color-mix(in srgb, var(--slot-color, var(--border-strong)) 45%, var(--border-strong));
+		border-radius: var(--radius-md);
+		box-shadow:
+			var(--shadow-sm),
+			inset 0 -2px 0 color-mix(in srgb, var(--text) 6%, transparent);
+		color: var(--text);
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.95rem 1.15rem;
+		text-decoration: none;
+		transition:
+			border-color 180ms ease,
+			box-shadow 180ms ease,
+			transform 180ms var(--ease-out);
+	}
+
+	.section-pager-link--prev {
+		border-left: 4px solid var(--slot-color, var(--accent));
+	}
+
+	.section-pager-link--next {
+		align-items: flex-end;
+		border-right: 4px solid var(--slot-color, var(--accent));
+		text-align: right;
+	}
+
+	.section-pager-link:hover {
+		border-color: var(--slot-color, var(--accent));
+		box-shadow:
+			var(--shadow-md),
+			0 0 0 1px color-mix(in srgb, var(--slot-color, var(--accent)) 35%, transparent);
+		color: var(--text);
+		transform: translateY(-2px);
+	}
+
+	.section-pager-eyebrow {
+		color: var(--slot-color, var(--muted));
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.section-pager-title {
+		color: var(--text);
+		font-family: var(--font-heading);
+		font-size: var(--text-base);
+		font-weight: 600;
+		transition: color 180ms ease;
+	}
+
+	.section-pager-link:hover .section-pager-title {
+		color: var(--slot-color, var(--accent));
+	}
+
+	.section-footer-links {
+		display: flex;
+		flex-wrap: nowrap;
+		gap: 0.45rem;
+		justify-content: center;
+		padding-top: 0.25rem;
+	}
+
+	.section-pill {
+		align-items: center;
+		background: var(--surface);
+		border: 1px solid color-mix(in srgb, var(--slot-color, var(--border-strong)) 45%, var(--border-strong));
+		border-radius: var(--radius-sm);
+		box-shadow:
+			inset 0 3px 0 var(--slot-color, var(--border-strong)),
+			inset 0 -2px 0 color-mix(in srgb, var(--text) 6%, transparent);
+		color: var(--muted);
+		display: inline-flex;
+		font-family: var(--font-body);
+		font-size: 0.73rem;
+		font-weight: 500;
+		gap: 0.38rem;
+		justify-content: center;
+		padding: 0.48rem 0.65rem 0.4rem;
+		text-decoration: none;
+		transition:
+			border-color 160ms ease,
+			color 160ms ease,
+			box-shadow 160ms ease,
+			transform 160ms var(--ease-out);
+		white-space: nowrap;
+	}
+
+	.pill-code {
+		color: var(--slot-color, var(--text));
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		font-weight: 700;
+	}
+
+	.section-pill:hover {
+		border-color: var(--slot-color, var(--accent));
+		box-shadow:
+			inset 0 3px 0 var(--slot-color, var(--accent)),
+			0 4px 12px color-mix(in srgb, var(--slot-color, var(--accent)) 22%, transparent);
+		color: var(--text);
+		transform: translateY(-1px);
+	}
+
+	.section-pill.is-current {
+		background: color-mix(in srgb, var(--slot-color, var(--accent)) 18%, var(--surface));
+		border-color: var(--slot-color, var(--accent));
+		box-shadow:
+			inset 0 3px 0 var(--slot-color, var(--accent)),
+			0 0 14px color-mix(in srgb, var(--slot-color, var(--accent)) 28%, transparent);
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.section-pill.is-current .pill-code {
+		color: var(--slot-color, var(--accent));
+	}
+
+	:global(html.is-console-preview) .section-footer-nav {
+		display: none;
+	}
+
+	@media (max-width: 1080px) {
+		.section-footer-links {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.section-pill {
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.section-footer-pager {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.section-footer-links {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.section-pager-spacer {
+			display: none;
+		}
+
+		.section-pager-link--next {
+			align-items: flex-start;
+			text-align: left;
+		}
+	}
+
+	@media print {
+		.section-footer-nav {
+			display: none;
 		}
 	}
 </style>
