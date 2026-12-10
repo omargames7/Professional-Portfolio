@@ -1,56 +1,98 @@
 ---
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 
-const talkSlots = [1, 2, 3, 4];
 ---
 
 <PortfolioSection
 	title="What I learned from others"
 	description="Reflections on at least four guest speakers, industry talks, employer events, or professional engagement activities."
 >
-	{talkSlots.map((talkNumber) => (
-		<div class="talk-group">
-			<h2 class="talk-heading">Talk {talkNumber} — Add talk title</h2>
+	<div class="talk-group">
+		<h2 class="talk-heading">Gillian Place Talk</h2>
+		<section class="talk-row">
+			<div class="talk-copy">
+				<p><strong>Talk overview:</strong> [Add a summary of Gillian Place’s talk]</p>
+			</div>
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 1 image</div>
+			</figure>
+		</section>
+		<section class="talk-row talk-row--reverse">
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 1 image</div>
+			</figure>
+			<div class="talk-copy">
+				<p><strong>Key takeaways:</strong> [Add the main ideas or advice from talk 1]</p>
+				<p><strong>Reflection:</strong> [Add your reflection on talk 1]</p>
+			</div>
+		</section>
+	</div>
 
-			<section class="talk-row">
-				<div class="talk-copy">
-					<p><strong>Speaker or organisation:</strong> Add the speaker, organisation, or event name.</p>
-					<p><strong>Talk overview:</strong> Summarise what the speaker discussed.</p>
-				</div>
-				<figure class="talk-photo">
-					<div class="talk-photo-placeholder" aria-hidden="true">Talk {talkNumber} image</div>
-					<figcaption>Add a photo or slide from this talk</figcaption>
-				</figure>
-			</section>
+	<div class="talk-group">
+		<h2 class="talk-heading">Talk 2: [Add talk title]</h2>
+		<section class="talk-row">
+			<div class="talk-copy">
+				<p><strong>Speaker or organisation:</strong> [Add speaker, organisation, or event name]</p>
+				<p><strong>Talk overview:</strong> [Add a summary of talk 2]</p>
+			</div>
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 2 image</div>
+			</figure>
+		</section>
+		<section class="talk-row talk-row--reverse">
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 2 image</div>
+			</figure>
+			<div class="talk-copy">
+				<p><strong>Key takeaways:</strong> [Add the main ideas or advice from talk 2]</p>
+				<p><strong>Reflection:</strong> [Add your reflection on talk 2]</p>
+			</div>
+		</section>
+	</div>
 
-			<section class="talk-row talk-row--reverse">
-				<figure class="talk-photo">
-					<div class="talk-photo-placeholder" aria-hidden="true">Talk {talkNumber} image</div>
-					<figcaption>Add another photo or slide</figcaption>
-				</figure>
-				<div class="talk-copy">
-					<p><strong>Key takeaways:</strong> Add the main ideas or advice you took from this talk.</p>
-					<p><strong>Reflection:</strong> Explain what surprised you and how it could shape your career.</p>
-				</div>
-			</section>
-		</div>
-	))}
+	<div class="talk-group">
+		<h2 class="talk-heading">Talk 3: [Add talk title]</h2>
+		<section class="talk-row">
+			<div class="talk-copy">
+				<p><strong>Speaker or organisation:</strong> [Add speaker, organisation, or event name]</p>
+				<p><strong>Talk overview:</strong> [Add a summary of talk 3]</p>
+			</div>
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 3 image</div>
+			</figure>
+		</section>
+		<section class="talk-row talk-row--reverse">
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 3 image</div>
+			</figure>
+			<div class="talk-copy">
+				<p><strong>Key takeaways:</strong> [Add the main ideas or advice from talk 3]</p>
+				<p><strong>Reflection:</strong> [Add your reflection on talk 3]</p>
+			</div>
+		</section>
+	</div>
 
-	<section>
-		<h2>Key messages</h2>
-		<p>Identify the ideas and advice that stood out from each speaker or event.</p>
-	</section>
-	<section>
-		<h2>New perspectives</h2>
-		<p>
-			Consider what surprised you and which lessons challenged or changed the way you think about
-			software careers.
-		</p>
-	</section>
-	<section>
-		<h2>Future decisions</h2>
-		<p>Connect what you learned to the choices you may make in your professional development.</p>
-	</section>
+	<div class="talk-group">
+		<h2 class="talk-heading">Talk 4: [Add talk title]</h2>
+		<section class="talk-row">
+			<div class="talk-copy">
+				<p><strong>Speaker or organisation:</strong> [Add speaker, organisation, or event name]</p>
+				<p><strong>Talk overview:</strong> [Add a summary of talk 4]</p>
+			</div>
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 4 image</div>
+			</figure>
+		</section>
+		<section class="talk-row talk-row--reverse">
+			<figure class="talk-photo">
+				<div class="talk-photo-placeholder" aria-hidden="true">Talk 4 image</div>
+			</figure>
+			<div class="talk-copy">
+				<p><strong>Key takeaways:</strong> [Add the main ideas or advice from talk 4]</p>
+				<p><strong>Reflection:</strong> [Add your reflection on talk 4]</p>
+			</div>
+		</section>
+	</div>
 </PortfolioSection>
 
 <style>
