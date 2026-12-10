@@ -60,9 +60,14 @@ const talkSlots = [1, 2, 3, 4];
 		grid-column: 1 / -1;
 	}
 
+	:global(.section-content .talk-group + .talk-group) {
+		margin-top: 1.25rem;
+	}
+
 	:global(.section-content .talk-heading) {
 		color: var(--text);
-		margin: 0;
+		margin: 0 0 -0.35rem;
+		text-align: center;
 	}
 
 	:global(.section-content .talk-row) {
