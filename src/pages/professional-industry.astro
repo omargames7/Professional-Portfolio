@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import hackathonTeamPhoto from '../assets/images/Tines1.jpeg';
 import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
+import whopathonPhoto from '../assets/images/Whopathon.jpg';
 ---
 
 <PortfolioSection
@@ -14,7 +15,7 @@ import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
 	<section class="hackathon-row">
 		<div class="hackathon-copy">
 			<p>The day started with the presenters at Tines giving us a talk about their newest tool, Tines 3B. It is an environment that allows companies to build, deploy and manage Applications using AI agents and automated workflows. Then we were shown how to play around with it for a couple of minutes before we started the hackathon.</p>
-			<p>When the hackathon started we formed teams of 4-5 people and were given three issues we could solve or use as inspiration for our project. We came up with VolunteerHub using one of the issues as inspiration, is it a website where Organisaations can create charities and manage all the volunteers who sign up to it, and volunteers can easily join and contribute to the charities.</p>
+			<p>The hackathon consisted of teams of 4-5 people. Our team came up with VolunteerHub, is it a website where Organisaations can create charities and manage all the volunteers who sign up to it, and volunteers can easily join and contribute to the charities.</p>
 		</div>
 		<figure class="hackathon-photo">
 			<div class="photo-frame">
@@ -36,8 +37,20 @@ import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
 				<li>Public speaking and presentation skills.</li>
 				<li>Quickly finishing a project under a time constraint.</li>
 			</ul>
-			<p>But not everything was perfect, we had multiple issues thoughout, we had issues implementing a database and during the last minute we decided to scrap it and create fake demo accounts while presenting. We also spent too long during the preperation phase which came back to bite us later.</p>
+			<p>But not everything was perfect, we had multiple issues thoughout development, particularly when implementing a database. Due to the time constraints we instead created demo accounts. And I knew then that it is okay to leave features behind before it gets more expensive</p>
 		</div>
+	</section>
+
+	<h2 class="hackathon-heading">John Hill's Whopathon</h2>
+
+	<section class="whopathon-feature">
+		<p>John hill, Vice president of Story and former senior executive at Techstars, started by giving us a short talk about his career and experiences. Then he introduced us to whop, whop is an online platform that allows people to create and sell digital businessess. He gave us a short tour around Whop and how to use it, then we started the <em>"Whopathon"</em> (A hackathon but using Whop).</p>
+		<figure class="hackathon-photo">
+			<div class="photo-frame">
+				<Image src={whopathonPhoto} alt="Whopathon participants gathered together after the event" loading="lazy" />
+			</div>
+		</figure>
+		<p>After an hour or so I came up with Studysistant, A hub for everything study related, from flashcards to pomodoro timers. Its goal is to help the user with combining study material using AI, organising time and much more. Overall it was a fun event where I learnt how to use a new service and create a demo for an idea I've had for a while now.</p>
 	</section>
 </PortfolioSection>
 
@@ -50,6 +63,31 @@ import hackathonTalkPhoto from '../assets/images/Tines2.jpeg';
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		padding: clamp(1.25rem, 3vw, 2.25rem);
 		row-gap: 1.5rem;
+	}
+
+	:global(.section-content .whopathon-feature) {
+		align-items: center;
+		display: grid;
+		gap: 1.25rem;
+		grid-column: 1 / -1;
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+		text-align: center;
+	}
+
+	:global(.section-content .whopathon-feature > p) {
+		max-width: 75ch;
+		width: 100%;
+	}
+
+	:global(.section-content .whopathon-feature .hackathon-photo) {
+		width: min(100%, 1000px);
+	}
+
+	:global(.section-content .whopathon-feature .photo-frame img) {
+		aspect-ratio: auto;
+		height: auto;
+		object-fit: contain;
 	}
 
 	:global(.section-content .hackathon-copy) {
