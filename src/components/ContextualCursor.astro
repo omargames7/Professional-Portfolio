@@ -29,6 +29,22 @@
 		<span class="cursor-label" data-cursor-label>Insert cartridge</span>
 		<span class="cursor-description" data-cursor-description></span>
 		<svg
+			class="cursor-link-arrow"
+			viewBox="0 0 16 16"
+			width="15"
+			height="15"
+			fill="none"
+			aria-hidden="true"
+		>
+			<path
+				d="M4.5 11.5 11.5 4.5M6.25 4.5h5.25v5.25"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		</svg>
+		<svg
 			class="cursor-arrow"
 			viewBox="0 0 16 16"
 			width="13"
@@ -44,6 +60,19 @@
 				stroke-linejoin="round"
 			/>
 		</svg>
+	</span>
+</div>
+<div
+	class="cursor-info-box"
+	data-cursor-info-box
+	data-active="false"
+	data-kind="skill"
+	data-placement="below"
+	transition:persist="cursor-info-box"
+	aria-hidden="true"
+>
+	<span class="cursor-info-content">
+		<span class="cursor-info-text" data-cursor-info-text></span>
 	</span>
 </div>
 
@@ -65,6 +94,9 @@
 		const cursor = document.querySelector<HTMLElement>('[data-contextual-cursor]');
 		if (!cursor) return;
 
+		const infoBox = document.querySelector<HTMLElement>('[data-cursor-info-box]');
+		const infoContent = infoBox?.querySelector<HTMLElement>('.cursor-info-content');
+		const infoText = infoBox?.querySelector<HTMLElement>('[data-cursor-info-text]');
 		const label = cursor.querySelector<HTMLElement>('[data-cursor-label]');
 		const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
 		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -77,7 +109,8 @@
 		let currentX = -100;
 		let currentY = -100;
 		let rafId = 0;
-		let currentState: 'default' | 'interactive' | 'cartridge' | 'eject' | 'skill' = 'default';
+		let currentState: 'default' | 'interactive' | 'cartridge' | 'eject' | 'skill' | 'book' = 'default';
+		let currentInteractiveKind: 'link' | 'button' | '' = '';
 		let currentSkillTitle = '';
 		let currentSkillDescription = '';
 		let currentSkillElement: HTMLElement | null = null;
@@ -92,6 +125,7 @@
 				hasMoved = false;
 				cursor.dataset.visible = 'false';
 				cursor.dataset.state = 'default';
+				if (infoBox) infoBox.dataset.active = 'false';
 				currentState = 'default';
 				currentSkillElement = null;
 				if (rafId) {
@@ -102,40 +136,56 @@
 		};
 
 		const setState = (
-			nextState: 'default' | 'interactive' | 'cartridge' | 'eject' | 'skill',
+			nextState: 'default' | 'interactive' | 'cartridge' | 'eject' | 'skill' | 'book',
 			skill?: { title: string; description: string },
+			interactiveKind: 'link' | 'button' | '' = '',
 		) => {
-			const nextSkillTitle = nextState === 'skill' ? skill?.title || '' : '';
-			const nextSkillDescription = nextState === 'skill' ? skill?.description || '' : '';
+			const hasInfo = nextState === 'skill' || nextState === 'book';
+			const nextSkillTitle = hasInfo ? skill?.title || '' : '';
+			const nextSkillDescription = hasInfo ? skill?.description || '' : '';
+			const nextInteractiveKind = nextState === 'interactive' ? interactiveKind : '';
 			if (
 				currentState === nextState &&
+				currentInteractiveKind === nextInteractiveKind &&
 				currentSkillTitle === nextSkillTitle &&
 				currentSkillDescription === nextSkillDescription
 			) return;
 			currentState = nextState;
+			currentInteractiveKind = nextInteractiveKind;
 			currentSkillTitle = nextSkillTitle;
 			currentSkillDescription = nextSkillDescription;
 			cursor.dataset.state = nextState;
-			if (nextState === 'skill') {
-				if (label) label.textContent = currentSkillTitle;
-				const description = cursor.querySelector<HTMLElement>('[data-cursor-description]');
-				if (description) description.textContent = currentSkillDescription;
-			} else if (nextState === 'cartridge') {
-				cursor.dataset.cartridgeDrop = 'false';
-				cursor.dataset.ejectPop = 'false';
-				if (label) label.textContent = 'Insert cartridge';
-			} else if (nextState === 'eject') {
-				cursor.dataset.cartridgeDrop = 'false';
-				cursor.dataset.ejectPop = 'false';
-				if (label) label.textContent = 'Eject to console';
+			if (nextInteractiveKind) {
+				cursor.dataset.interactiveKind = nextInteractiveKind;
+			} else {
+				delete cursor.dataset.interactiveKind;
+			}
+			if (hasInfo) {
+				if (infoBox && infoText) {
+					infoBox.dataset.kind = nextState;
+					infoText.textContent = currentSkillDescription;
+					infoBox.dataset.active = 'true';
+				}
+			} else {
+				if (infoBox) infoBox.dataset.active = 'false';
+				if (nextState === 'cartridge') {
+					cursor.dataset.cartridgeDrop = 'false';
+					cursor.dataset.ejectPop = 'false';
+					if (label) label.textContent = 'Insert cartridge';
+				} else if (nextState === 'eject') {
+					cursor.dataset.cartridgeDrop = 'false';
+					cursor.dataset.ejectPop = 'false';
+					if (label) label.textContent = 'Eject to console';
+				}
 			}
 		};
 
 		const resolveStateFromElement = (
 			el: Element | null,
-		): 'default' | 'interactive' | 'cartridge' | 'eject' | 'skill' => {
+		): 'default' | 'interactive' | 'cartridge' | 'eject' | 'skill' | 'book' => {
 			if (!el) return 'default';
 
+			if (el.closest('[data-book-cursor]')) return 'book';
 			if (el.closest('[data-skill-cursor]')) return 'skill';
 
 			const cartridge = el.closest('.page-cartridge');
@@ -163,6 +213,15 @@
 		};
 
 		const updateStateFromElement = (el: Element | null) => {
+			const book = el?.closest<HTMLElement>('[data-book-cursor]');
+			if (book) {
+				currentSkillElement = book;
+				setState('book', {
+					title: book.dataset.infoTitle || 'Book',
+					description: book.dataset.infoDescription || '',
+				});
+				return;
+			}
 			const skill = el?.closest<HTMLElement>('[data-skill-cursor]');
 			currentSkillElement = skill || null;
 			if (skill) {
@@ -172,23 +231,39 @@
 				});
 				return;
 			}
-			setState(resolveStateFromElement(el));
+			const nextState = resolveStateFromElement(el);
+			if (nextState === 'interactive') {
+				const interactive = el?.closest('a, button, [role="button"], summary, input, select, textarea, label[for]');
+				const kind = interactive?.matches('a[href]') ? 'link' : 'button';
+				setState('interactive', undefined, kind);
+				return;
+			}
+			setState(nextState);
 		};
 
 		const renderPosition = () => {
-			if (currentState === 'skill' && currentSkillElement?.isConnected) {
-				const bounds = currentSkillElement.getBoundingClientRect();
-				const halfWidth = cursor.offsetWidth / 2;
-				const halfHeight = cursor.offsetHeight / 2;
-				const x = Math.max(halfWidth + 8, Math.min(bounds.left + bounds.width / 2, window.innerWidth - halfWidth - 8));
-				const spaceBelow = window.innerHeight - bounds.bottom;
-				const placeAbove = spaceBelow < cursor.offsetHeight + 16 && bounds.top > cursor.offsetHeight + 16;
-				const y = placeAbove ? bounds.top - 8 : bounds.bottom + 8;
-				const verticalAnchor = placeAbove ? '-100%' : '0';
-				cursor.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, ${verticalAnchor})`;
-				return;
-			}
 			cursor.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+
+			if (infoBox && infoContent && (currentState === 'skill' || currentState === 'book') && currentSkillElement?.isConnected) {
+				const bounds = currentSkillElement.getBoundingClientRect();
+				const boxWidth = infoContent.offsetWidth || (currentState === 'book' ? 272 : 292);
+				const boxHeight = infoContent.offsetHeight || 80;
+				const halfWidth = boxWidth / 2;
+				const targetCenterX = bounds.left + bounds.width / 2;
+				const x = Math.max(halfWidth + 8, Math.min(targetCenterX, window.innerWidth - halfWidth - 8));
+				const spaceBelow = window.innerHeight - bounds.bottom;
+				const preferAbove = currentState === 'book' || currentSkillElement.dataset.infoPlacement === 'above';
+				const placeAbove = preferAbove
+					? bounds.top > boxHeight + 16
+					: spaceBelow < boxHeight + 16 && bounds.top > boxHeight + 16;
+				const gap = currentState === 'book' ? 14 : 8;
+				const centerY = placeAbove
+					? bounds.top - gap - boxHeight / 2
+					: bounds.bottom + gap + boxHeight / 2;
+				infoBox.dataset.placement = placeAbove ? 'above' : 'below';
+				infoBox.style.setProperty('--tail-offset', `${(targetCenterX - x).toFixed(2)}px`);
+				infoBox.style.transform = `translate3d(${x.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+			}
 		};
 
 		const tick = () => {
@@ -202,7 +277,7 @@
 				return;
 			}
 
-			const ease = 0.45;
+			const ease = 0.65;
 			const dx = targetX - currentX;
 			const dy = targetY - currentY;
 
@@ -301,6 +376,7 @@
 				visible = false;
 				cursor.dataset.visible = 'false';
 				cursor.dataset.pressed = 'false';
+				if (infoBox) infoBox.dataset.active = 'false';
 			}
 		};
 
@@ -308,6 +384,7 @@
 			visible = false;
 			cursor.dataset.visible = 'false';
 			cursor.dataset.pressed = 'false';
+			if (infoBox) infoBox.dataset.active = 'false';
 		};
 
 		const refreshContext = () => {
@@ -392,9 +469,27 @@
 	}
 
 	.contextual-cursor[data-state='interactive'] {
-		--cursor-size: 24px;
-		background: color-mix(in srgb, var(--highlight) 82%, transparent);
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 24%, transparent);
+		--cursor-size: 34px;
+		background: color-mix(in srgb, var(--highlight) 90%, transparent);
+		box-shadow:
+			0 0 0 4px color-mix(in srgb, var(--highlight) 24%, transparent),
+			0 6px 16px color-mix(in srgb, var(--highlight) 26%, transparent);
+	}
+
+	.contextual-cursor[data-state='interactive'][data-interactive-kind='button'] {
+		--cursor-size: 30px;
+		background: color-mix(in srgb, var(--highlight) 22%, transparent);
+		border: 2px solid var(--highlight);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--highlight) 18%, transparent);
+	}
+
+	.contextual-cursor[data-state='interactive'][data-interactive-kind='button']::after {
+		background: var(--highlight);
+		border-radius: 999px;
+		content: '';
+		height: 7px;
+		position: absolute;
+		width: 7px;
 	}
 
 	.contextual-cursor[data-state='cartridge'],
@@ -407,6 +502,48 @@
 	}
 
 	.contextual-cursor[data-state='skill'] {
+		--cursor-size: 8px;
+		box-shadow:
+			0 0 0 2px color-mix(in srgb, var(--surface) 82%, transparent),
+			0 2px 8px color-mix(in srgb, var(--highlight) 36%, transparent);
+	}
+
+	.contextual-cursor[data-state='book'] {
+		--cursor-size: 22px;
+		box-shadow:
+			0 0 0 2.5px color-mix(in srgb, var(--surface) 88%, transparent),
+			0 4px 12px color-mix(in srgb, var(--highlight) 36%, transparent);
+	}
+
+	.cursor-info-box {
+		--box-size: 13px;
+		align-items: center;
+		background: var(--highlight);
+		border-radius: 999px;
+		box-shadow: 0 2px 10px color-mix(in srgb, var(--highlight) 28%, transparent);
+		display: flex;
+		height: var(--box-size);
+		justify-content: center;
+		left: 0;
+		opacity: 0;
+		overflow: hidden;
+		pointer-events: none;
+		position: fixed;
+		top: 0;
+		transform: translate3d(-100px, -100px, 0) translate(-50%, 0);
+		transition:
+			width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 160ms 160ms ease,
+			background-color 180ms ease,
+			box-shadow 220ms ease;
+		user-select: none;
+		width: var(--box-size);
+		will-change: transform, width, height;
+		z-index: 9998;
+	}
+
+	.cursor-info-box[data-active='true'] {
 		align-items: stretch;
 		background: var(--surface);
 		border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
@@ -415,8 +552,122 @@
 		height: auto;
 		max-width: min(292px, calc(100vw - 28px));
 		min-height: 0;
-		overflow: hidden;
+		opacity: 1;
+		transition:
+			width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 160ms ease,
+			background-color 180ms ease,
+			box-shadow 220ms ease;
 		width: 292px;
+	}
+
+	.cursor-info-box[data-active='true'][data-kind='book'] {
+		border-radius: 16px;
+		box-shadow: 0 14px 30px color-mix(in srgb, var(--text) 15%, transparent);
+		overflow: visible;
+		width: 272px;
+	}
+
+	.cursor-info-box[data-kind='book']::before,
+	.cursor-info-box[data-kind='book']::after {
+		content: '';
+		height: 12px;
+		left: calc(50% + var(--tail-offset, 0px));
+		opacity: 0;
+		pointer-events: none;
+		position: absolute;
+		transition: opacity 100ms ease;
+		width: 12px;
+	}
+
+	.cursor-info-box[data-active='true'][data-kind='book']::before,
+	.cursor-info-box[data-active='true'][data-kind='book']::after {
+		opacity: 1;
+		transition-delay: 80ms;
+	}
+
+	.cursor-info-box[data-kind='book'][data-placement='above']::before,
+	.cursor-info-box[data-kind='book'][data-placement='above']::after {
+		bottom: -7px;
+		transform: translateX(-50%) rotate(45deg);
+	}
+
+	.cursor-info-box[data-kind='book'][data-placement='above']::before {
+		background: color-mix(in srgb, var(--accent) 42%, var(--border));
+	}
+
+	.cursor-info-box[data-kind='book'][data-placement='above']::after {
+		background: var(--surface);
+		bottom: -5.5px;
+	}
+
+	.cursor-info-box[data-kind='book'][data-placement='below']::before,
+	.cursor-info-box[data-kind='book'][data-placement='below']::after {
+		top: -7px;
+		transform: translateX(-50%) rotate(45deg);
+	}
+
+	.cursor-info-box[data-kind='book'][data-placement='below']::before {
+		background: color-mix(in srgb, var(--accent) 42%, var(--border));
+	}
+
+	.cursor-info-box[data-kind='book'][data-placement='below']::after {
+		background: var(--surface);
+		top: -5.5px;
+	}
+
+	.cursor-info-content {
+		align-items: center;
+		box-sizing: border-box;
+		color: var(--text);
+		display: flex;
+		flex-shrink: 0;
+		justify-content: center;
+		opacity: 0;
+		padding: 0.9rem 1rem;
+		transform: translateY(-4px) scale(0.76);
+		transition:
+			opacity 160ms ease,
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+		width: min(292px, calc(100vw - 28px));
+	}
+
+	.cursor-info-box[data-kind='book'] .cursor-info-content {
+		padding: 0.85rem 1rem;
+		transform-origin: bottom center;
+		width: min(272px, calc(100vw - 28px));
+	}
+
+	.cursor-info-box[data-kind='book'][data-placement='below'] .cursor-info-content {
+		transform-origin: top center;
+	}
+
+	.cursor-info-box[data-active='true'] .cursor-info-content {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+		transition-delay: 40ms;
+	}
+
+	.cursor-info-box[data-active='true'][data-kind='book'] .cursor-info-content {
+		animation: book-page-open 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.cursor-info-text {
+		color: var(--accent);
+		display: block;
+		font-family: var(--font-body);
+		font-size: 1.125rem;
+		font-weight: 450;
+		letter-spacing: 0;
+		line-height: 1.45;
+		text-align: center;
+		width: 100%;
+	}
+
+	.cursor-info-box[data-kind='book'] .cursor-info-text {
+		font-size: 0.98rem;
+		line-height: 1.5;
 	}
 
 	.contextual-cursor[data-pressed='true'][data-state='default'] {
@@ -424,7 +675,7 @@
 	}
 
 	.contextual-cursor[data-pressed='true'][data-state='interactive'] {
-		--cursor-size: 19px;
+		--cursor-size: 27px;
 	}
 
 	.contextual-cursor[data-pressed='true'][data-state='cartridge'],
@@ -472,9 +723,27 @@
 	}
 
 	.cursor-arrow,
-	.cursor-eject-arrow {
+	.cursor-eject-arrow,
+	.cursor-link-arrow {
 		display: none;
 		flex-shrink: 0;
+	}
+
+	.contextual-cursor[data-state='interactive'][data-interactive-kind='link'] .cursor-link-arrow,
+	.contextual-cursor[data-state='book'] .cursor-link-arrow {
+		display: block;
+	}
+
+	.contextual-cursor[data-state='book'] .cursor-link-arrow {
+		height: 12px;
+		width: 12px;
+	}
+
+	.contextual-cursor[data-state='interactive'][data-interactive-kind='link'] .cursor-label,
+	.contextual-cursor[data-state='interactive'][data-interactive-kind='link'] .cursor-description,
+	.contextual-cursor[data-state='book'] .cursor-label,
+	.contextual-cursor[data-state='book'] .cursor-description {
+		display: none;
 	}
 
 	.contextual-cursor[data-state='cartridge'] .cursor-arrow {
@@ -482,7 +751,9 @@
 	}
 
 	.contextual-cursor[data-state='skill'] .cursor-arrow,
-	.contextual-cursor[data-state='skill'] .cursor-eject-arrow {
+	.contextual-cursor[data-state='skill'] .cursor-eject-arrow,
+	.contextual-cursor[data-state='book'] .cursor-arrow,
+	.contextual-cursor[data-state='book'] .cursor-eject-arrow {
 		display: none;
 	}
 
@@ -502,32 +773,34 @@
 		}
 	}
 
+	.contextual-cursor[data-state='interactive'][data-interactive-kind='link'] .cursor-content,
+	.contextual-cursor[data-state='book'] .cursor-content,
 	.contextual-cursor[data-state='cartridge'] .cursor-content,
-	.contextual-cursor[data-state='eject'] .cursor-content,
-	.contextual-cursor[data-state='skill'] .cursor-content {
+	.contextual-cursor[data-state='eject'] .cursor-content {
 		opacity: 1;
 		transform: translateY(0) scale(1);
 		transition-delay: 40ms;
 	}
 
-	.contextual-cursor[data-state='skill'] .cursor-content {
-		align-items: center;
-		box-sizing: border-box;
-		color: var(--text);
-		gap: 0.45rem;
-		justify-content: center;
-		padding: 0.9rem 1rem;
-		width: 100%;
+	.contextual-cursor[data-state='interactive'][data-interactive-kind='link'] .cursor-content,
+	.contextual-cursor[data-state='book'] .cursor-content {
+		padding: 0;
+		transition-delay: 0ms;
 	}
 
-	.contextual-cursor[data-state='skill'] .cursor-label {
-		display: none;
-	}
-
-	.contextual-cursor[data-state='skill'] .cursor-description {
-		box-sizing: border-box;
-		display: block;
-		width: 100%;
+	@keyframes book-page-open {
+		0% {
+			opacity: 0;
+			transform: perspective(700px) rotateX(-24deg) rotateY(-8deg) scale(0.88) translateY(8px);
+		}
+		60% {
+			opacity: 1;
+			transform: perspective(700px) rotateX(3deg) rotateY(1.5deg) scale(1.015) translateY(-2px);
+		}
+		100% {
+			opacity: 1;
+			transform: perspective(700px) rotateX(0deg) rotateY(0deg) scale(1) translateY(0);
+		}
 	}
 
 	.contextual-cursor[data-cartridge-drop='true'] .cursor-content {
@@ -549,14 +822,18 @@
 	}
 
 	@media (hover: none), (pointer: coarse), print {
-		.contextual-cursor {
+		.contextual-cursor,
+		.cursor-info-box {
 			display: none !important;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.contextual-cursor,
+		.cursor-info-box,
+		.cursor-info-content,
 		.cursor-content {
+			animation: none !important;
 			transition: opacity 80ms ease;
 		}
 	}

@@ -1,26 +1,67 @@
 ---
+import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
+import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jpeg';
 ---
 
 <PortfolioSection
 	title="How I developed this year"
-	description="Evidence of academic and professional development, and how I will apply what I learned."
+	description=""
 >
-	<section>
-		<h2>Required programme evidence</h2>
-		<p>
-			Include evidence of completing the Library Skills Programme and Assignment Toolkit.
-		</p>
-	</section>
-	<section>
-		<h2>Learning and application</h2>
-		<p>
-			Reflect on workshops, training, certifications, projects, professional events, or team-based
-			learning. Explain what you learned and how you applied it.
-		</p>
-	</section>
-	<section>
-		<h2>Next steps</h2>
-		<p>Identify what development remains and how you plan to continue building on this year’s learning.</p>
+	<h2 class="workshop-heading">Interview workshop</h2>
+	<section class="interview-workshop">
+		<div class="workshop-copy">
+			<p>[Add a paragraph about what you learned during the interview workshop.]</p>
+		</div>
+		<figure class="workshop-photo">
+			<div class="workshop-photo-frame">
+				<Image src={interviewWorkshopPhoto} alt="A speaker leading an interview skills workshop" loading="lazy" />
+			</div>
+		</figure>
 	</section>
 </PortfolioSection>
+
+<style>
+	:global(.section-content > .workshop-heading) {
+		color: var(--text);
+		grid-column: 1 / -1;
+		margin-bottom: -0.75rem;
+	}
+
+	:global(.section-content .interview-workshop) {
+		align-items: center;
+		display: grid;
+		gap: clamp(1.25rem, 3vw, 2.25rem);
+		grid-column: 1 / -1;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	:global(.section-content .workshop-copy p) {
+		margin-bottom: 0;
+	}
+
+	:global(.section-content .workshop-photo) {
+		margin: 0;
+		min-width: 0;
+	}
+
+	:global(.section-content .workshop-photo-frame) {
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
+		overflow: hidden;
+	}
+
+	:global(.section-content .workshop-photo-frame img) {
+		aspect-ratio: 4 / 3;
+		display: block;
+		object-fit: cover;
+		width: 100%;
+	}
+
+	@media (max-width: 700px) {
+		:global(.section-content .interview-workshop) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

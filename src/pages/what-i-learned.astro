@@ -1,56 +1,68 @@
 ---
 import PortfolioSection from '../layouts/PortfolioSection.astro';
+import gillianTalkImage from '../assets/images/Gillian talk image.jpeg';
+import fourthYearInsightsImage1 from '../assets/images/4th year insights_1.jpeg';
+import fourthYearInsightsImage2 from '../assets/images/4th year insights_2.jpeg';
 
-const talkSlots = [1, 2, 3, 4];
 ---
 
 <PortfolioSection
 	title="What I learned from others"
-	description="Reflections on at least four guest speakers, industry talks, employer events, or professional engagement activities."
+	description=""
 >
-	{talkSlots.map((talkNumber) => (
-		<div class="talk-group">
-			<h2 class="talk-heading">Talk {talkNumber} — Add talk title</h2>
+	<div class="talk-group">
+		<h2 class="talk-heading">Gillian Place's Talk</h2>
+		<section class="talk-row talk-row--wrap">
+			<figure class="talk-photo">
+				<img class="talk-photo-image" src={gillianTalkImage.src} alt="Gillian Place presenting a slide with career advice" loading="lazy" />
+			</figure>
+			<div class="talk-copy">
+				<p>Gillian gave us a talk about her career and the challenges she faced. Growing up she had no idea what software engineering even was. What drove her to pick software was her will to solve problems and help people, she travelled the world and realised software was a global job that opens a lot of oppertunities. This makes me realise the importance of software engineering and how integral it is.</p>
+				<p>She made huge decisions throughout her career and one thing she told us to remember is to <em>"make sure you are in good company when making big decisions in your life, and make sure the company supports you".</em> The last thing i would want when making a big change in my life, is for something bad to happen at the job.</p>
+				<p>Another quote she said that really stuck with me is <em>"Building right is different from building the right thing".</em> It made me realise how when i approached many of my projects and did good progress I still felt like it was irrelevant or "not enough", even if the issue was that it didnt fit with the specific project.</p>
+			</div>
+		</section>
+	</div>
 
-			<section class="talk-row">
-				<div class="talk-copy">
-					<p><strong>Speaker or organisation:</strong> Add the speaker, organisation, or event name.</p>
-					<p><strong>Talk overview:</strong> Summarise what the speaker discussed.</p>
-				</div>
-				<figure class="talk-photo">
-					<div class="talk-photo-placeholder" aria-hidden="true">Talk {talkNumber} image</div>
-					<figcaption>Add a photo or slide from this talk</figcaption>
-				</figure>
-			</section>
+	<div class="talk-group">
+		<h2 class="talk-heading">Engineering careers, startup lessons and AI</h2>
+		<section class="talk-row talk-row--text">
+			<div class="talk-copy">
+				<p>[Add your paragraphs, bullet points, and reflections about this talk here.]</p>
+			</div>
+		</section>
+	</div>
 
-			<section class="talk-row talk-row--reverse">
-				<figure class="talk-photo">
-					<div class="talk-photo-placeholder" aria-hidden="true">Talk {talkNumber} image</div>
-					<figcaption>Add another photo or slide</figcaption>
-				</figure>
-				<div class="talk-copy">
-					<p><strong>Key takeaways:</strong> Add the main ideas or advice you took from this talk.</p>
-					<p><strong>Reflection:</strong> Explain what surprised you and how it could shape your career.</p>
-				</div>
-			</section>
-		</div>
-	))}
+	<div class="talk-group">
+		<h2 class="talk-heading">Large-company vs startup residency experiences</h2>
+		<section class="talk-row talk-row--text">
+			<div class="talk-copy">
+				<p>[Add your paragraphs, bullet points, and reflections about this talk here.]</p>
+			</div>
+		</section>
+	</div>
 
-	<section>
-		<h2>Key messages</h2>
-		<p>Identify the ideas and advice that stood out from each speaker or event.</p>
-	</section>
-	<section>
-		<h2>New perspectives</h2>
-		<p>
-			Consider what surprised you and which lessons challenged or changed the way you think about
-			software careers.
-		</p>
-	</section>
-	<section>
-		<h2>Future decisions</h2>
-		<p>Connect what you learned to the choices you may make in your professional development.</p>
-	</section>
+	<div class="talk-group">
+		<h2 class="talk-heading">ISE insights</h2>
+		<section class="talk-row talk-row--gillian">
+			<div class="talk-copy">
+				<p><strong>Speaker or organisation:</strong> [Add speaker, organisation, or event name]</p>
+				<p><strong>Talk overview:</strong> [Add a summary of talk 4]</p>
+			</div>
+			<figure class="talk-photo">
+				<img class="talk-photo-image" src={fourthYearInsightsImage1.src} alt="Students presenting during the ISE Insights talk" loading="lazy" />
+			</figure>
+		</section>
+		<section class="talk-row talk-row--reverse">
+			<figure class="talk-photo">
+				<img class="talk-photo-image" src={fourthYearInsightsImage2.src} alt="A student speaking during the ISE Insights event" loading="lazy" />
+			</figure>
+			<div class="talk-copy">
+				<p><strong>Key takeaways:</strong> [Add the main ideas or advice from talk 4]</p>
+				<p><strong>Reflection:</strong> [Add your reflection on talk 4]</p>
+			</div>
+		</section>
+	</div>
 </PortfolioSection>
 
 <style>
@@ -60,9 +72,14 @@ const talkSlots = [1, 2, 3, 4];
 		grid-column: 1 / -1;
 	}
 
+	:global(.section-content .talk-group + .talk-group) {
+		margin-top: 1.25rem;
+	}
+
 	:global(.section-content .talk-heading) {
 		color: var(--text);
-		margin: 0;
+		margin: 0 0 -0.35rem;
+		text-align: center;
 	}
 
 	:global(.section-content .talk-row) {
@@ -72,6 +89,25 @@ const talkSlots = [1, 2, 3, 4];
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		padding: clamp(1.25rem, 3vw, 2.25rem);
 		row-gap: 1.5rem;
+	}
+
+	:global(.section-content .talk-row--text) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:global(.section-content .talk-row--wrap) {
+		display: flow-root;
+	}
+
+	:global(.section-content .talk-row--wrap .talk-photo) {
+		float: right;
+		margin: 0 0 1rem clamp(1.5rem, 3.5vw, 2.5rem);
+		width: min(50%, 500px);
+	}
+
+	:global(.section-content .talk-row--wrap .talk-copy p),
+	:global(.section-content .talk-row--wrap .talk-copy li) {
+		max-width: none;
 	}
 
 	:global(.section-content .talk-copy) {
@@ -103,6 +139,15 @@ const talkSlots = [1, 2, 3, 4];
 		text-align: center;
 	}
 
+	:global(.section-content .talk-photo-image) {
+		aspect-ratio: 4 / 3;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		display: block;
+		object-fit: cover;
+		width: 100%;
+	}
+
 	:global(.section-content .talk-photo figcaption) {
 		color: var(--muted);
 		font-size: var(--text-xs);
@@ -118,5 +163,21 @@ const talkSlots = [1, 2, 3, 4];
 		:global(.section-content .talk-row--reverse .talk-copy) {
 			order: -1;
 		}
+
+		:global(.section-content .talk-row--wrap) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		:global(.section-content .talk-row--wrap .talk-copy) {
+			order: -1;
+		}
+
+		:global(.section-content .talk-row--wrap .talk-photo) {
+			float: none;
+			margin: 0;
+			width: 100%;
+		}
+
 	}
 </style>

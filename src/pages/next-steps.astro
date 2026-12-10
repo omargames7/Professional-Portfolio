@@ -44,42 +44,42 @@ const books = [
 		author: 'Jason Schreier',
 		cover: 'https://is1-ssl.mzstatic.com/image/thumb/Publication127/v4/99/6a/34/996a3412-23ca-e1ea-0921-4436609c22b9/9780062651242_marketingimage.jpg/1200x1200wz.jpg',
 		goodreads: 'https://www.goodreads.com/book/show/34376766-blood-sweat-and-pixels',
-		note: 'Behind-the-scenes stories about the teams and challenges behind major games.',
+		note: 'A behind the scenes look at the challenges of making video games.',
 	},
 	{
 		title: 'The Art of Game Design: A Book of Lenses',
 		author: 'Jesse Schell',
 		cover: 'https://image.aladin.co.kr/product/3577/20/cover500/1466598646_2.jpg',
 		goodreads: 'https://www.goodreads.com/book/show/24425219-the-art-of-game-design',
-		note: 'A practical set of perspectives and questions for improving game ideas.',
+		note: 'A guide to understanding and designing better games.',
 	},
 	{
 		title: 'The Pragmatic Programmer',
 		author: 'Andy Hunt and Dave Thomas',
 		cover: 'https://images-us.bookshop.org/ingram/9780135957059.jpg?v=enc-v1',
 		goodreads: 'https://www.goodreads.com/book/show/52715562-the-pragmatic-programmer',
-		note: 'Guidance on writing adaptable software and building strong programming habits.',
+		note: 'A guide to becoming a better software developer.',
 	},
 	{
 		title: 'Press Reset: Ruin and Recovery in the Video Game Industry',
 		author: 'Jason Schreier',
 		cover: 'https://is1-ssl.mzstatic.com/image/thumb/Publication115/v4/a1/05/70/a10570fa-b5ed-0b49-95f9-0e0cf8d35703/9781538735480.jpg/1200x1200wz.jpg',
 		goodreads: 'https://www.goodreads.com/book/show/59005953-press-reset',
-		note: 'An account of studio closures and the people rebuilding their careers afterward.',
+		note: 'An exploration of the business and working conditions behind the gaming industry.',
 	},
 	{
 		title: 'The Psychology of Video Games',
 		author: 'Celia Hodent',
 		cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1602180088i/55599730.jpg',
 		goodreads: 'https://www.goodreads.com/book/show/53398295',
-		note: 'Explores how psychology can inform game design and player experience.',
+		note: 'An introduction to the psychology behind video games and their players.',
 	},
 	{
 		title: 'Universal Principles of Design',
 		author: 'William Lidwell, Kritina Holden, and Jill Butler',
 		cover: 'https://pictures.abebooks.com/isbn/9781592530076-uk.jpg',
 		goodreads: 'https://www.goodreads.com/book/show/130730.Universal_Principles_of_Design',
-		note: 'A visual reference for design principles that can improve usability and clarity.',
+		note: 'A collection of fundamental principles for creating effective designs.',
 	},
 ];
 ---
@@ -124,34 +124,42 @@ const books = [
 		</div>
 	</section>
 
-	<h2>Reading and Resource List</h2>
+	<h2>Resources I find interesting</h2>
 	<section class="plan-section">
-		<p>A reading shelf of books to support my development in game design, programming, and user experience.</p>
+		<h3 id="other-resources-heading">Books</h3>
 		<div class="bookshelf" aria-label="Bookshelf of career development books">
 			<div class="bookshelf-books">
 				{books.map((book) => (
 					<article class="shelf-book">
-						<a class="book-cover-link" href={book.goodreads} target="_blank" rel="noreferrer" aria-label={`View ${book.title} on Goodreads`}>
+						<a
+							class="book-cover-link"
+							href={book.goodreads}
+							target="_blank"
+							rel="noreferrer"
+							data-book-cursor
+							data-info-title={book.title}
+							data-info-description={book.note}
+							aria-label={`View ${book.title} on Goodreads. ${book.note}`}
+						>
 							<img class="book-cover" src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
 						</a>
 						<div class="book-shelf-ledge" aria-hidden="true"></div>
 						<div class="book-caption">
 							<h3>{book.title}</h3>
 							<p class="book-author">{book.author}</p>
-							<p>{book.note}</p>
 						</div>
 					</article>
 				))}
 			</div>
 		</div>
 		<div class="other-resources-block">
-			<h3 id="other-resources-heading">Other Resources</h3>
+			<h3 id="other-resources-heading">Websites</h3>
 			<section class="other-resources" aria-labelledby="other-resources-heading">
 				<article class="website-resource">
 					<div class="website-resource-copy">
 						<p class="resource-type">Website by Jon Yablonski</p>
 						<h4><a href="https://lawsofux.com/" target="_blank" rel="noreferrer">Laws of UX</a></h4>
-						<p>An interactive guide to psychology principles that help create clearer, more user-friendly experiences.</p>
+						<p>An interactive guide of the psychology behind good User experience principles.</p>
 						<a class="resource-visit primary-link" href="https://lawsofux.com/" target="_blank" rel="noreferrer">Visit Laws of UX<span aria-hidden="true">↗</span></a>
 					</div>
 					<a class="resource-preview-link" href="https://lawsofux.com/" target="_blank" rel="noreferrer" aria-label="Open Laws of UX website">
@@ -364,8 +372,9 @@ const books = [
 		grid-column: 1 / -1;
 	}
 
-	:global(.section-content .plan-section > h2) {
-		color: var(--text);
+	:global(.section-content .resource-intro) {
+		max-width: none;
+		width: 100%;
 	}
 
 	:global(.section-content .bookshelf) {
@@ -374,12 +383,12 @@ const books = [
 	}
 
 	:global(.section-content .bookshelf-books) {
-		--shelf-gap: clamp(1rem, 2.2vw, 1.85rem);
+		--shelf-gap: clamp(0.45rem, 0.9vw, 0.75rem);
 		align-items: start;
 		column-gap: var(--shelf-gap);
 		display: grid;
 		grid-template-columns: repeat(6, minmax(0, 1fr));
-		padding: 0 clamp(0.25rem, 1.5vw, 1rem);
+		padding: 0 clamp(0.25rem, 1vw, 0.75rem);
 		row-gap: 2.25rem;
 	}
 
@@ -484,8 +493,9 @@ const books = [
 		border-bottom: 1px solid var(--border);
 		color: var(--text);
 		font-size: var(--text-xl);
-		margin: 0 0 1.25rem;
+		margin: 0 0 1rem;
 		padding-bottom: 0.7rem;
+		text-align: center;
 	}
 
 	:global(.section-content .other-resources) {
