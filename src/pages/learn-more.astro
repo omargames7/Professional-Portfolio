@@ -39,29 +39,26 @@ const values = [
 const hobbies = [
 	{
 		title: 'Archery',
-		align: 'right',
 		image: archeryImage,
 		paragraphs: [
-			'[Add a paragraph about archery, how you got started, and what you enjoy about it.]',
-			'[Add another paragraph about practice, focus, or memorable moments.]',
+			'I have been playing archery for more than a year now and I usually play during the summer since i bought my own recurve bow. I usually go shooting with my family.',
+			'I am also a member of the archery club in UL of which I attend the beginner lessons.',
 		],
 	},
 	{
 		title: 'Developing games',
-		align: 'left',
 		image: developingGamesImage,
 		paragraphs: [
-			'[Add a paragraph about developing games in your free time and what draws you to it.]',
-			'[Add another paragraph about engines, game jams, or ideas you like experimenting with.]',
+			'For the past 4 years I have been using the unity game engine to develop videogames along with other tools for art, sound effects, etc. I learnt to use it from youtube tutorials and a lot of small unfinished projects',
+			'I am an active member of the games development society where we hang out to talk about games, learn new tools through workshops or participate in game jams.',
 		],
 	},
 	{
-		title: 'Playing card games',
-		align: 'right',
+		title: 'Playing Tabletop games',
 		image: cardGamesImage,
 		paragraphs: [
-			'[Add a paragraph about this hobby or activity and why you enjoy it.]',
-			'[Add another paragraph about how it keeps you balanced away from the keyboard.]',
+			'I am a big fan of playing tabletop games, some of my favourites are Monopoly and Catan but my all time favourite is the pokemon trading card game, I would usually play it with my siblings every once in a while.',
+			'I also regularly attend the games society events almost weekly to play with my friends.',
 		],
 	},
 ];
@@ -147,12 +144,12 @@ const hobbies = [
 
 		<div class="afk-hobbies-list">
 			{hobbies.map((hobby) => (
-				<section class:list={['hobby-row', 'hobby-row--wrap', hobby.align === 'left' && 'hobby-row--wrap-left']}>
-					<figure class="hobby-photo">
-						<img src={hobby.image.src} alt={hobby.title} loading="lazy" />
-					</figure>
+				<section class="hobby-row">
 					<div class="hobby-copy">
 						<h3>{hobby.title}</h3>
+						<figure class="hobby-photo">
+							<img src={hobby.image.src} alt={hobby.title} loading="lazy" />
+						</figure>
 						{hobby.paragraphs.map((text) => (
 							<p>{text}</p>
 						))}
@@ -601,11 +598,12 @@ const hobbies = [
 	.afk-hobbies-list {
 		display: grid;
 		gap: 1.5rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		margin: -80vh auto 0;
 		max-width: var(--container-max);
 		padding: 0 var(--container-padding) clamp(3rem, 6vw, 4.5rem);
 		position: relative;
-		z-index: 2;
+		z-index: 4;
 	}
 
 	.hobby-row {
@@ -613,30 +611,19 @@ const hobbies = [
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
-		display: flow-root;
 		padding: clamp(1.25rem, 3vw, 2.25rem);
-	}
-
-	.hobby-row--wrap .hobby-photo {
-		float: right;
-		margin: 0 0 1rem clamp(1.5rem, 3.5vw, 2.5rem);
-		width: min(44%, 440px);
-	}
-
-	.hobby-row--wrap-left .hobby-photo {
-		float: left;
-		margin: 0 clamp(1.5rem, 3.5vw, 2.5rem) 1rem 0;
 	}
 
 	.hobby-photo {
 		min-width: 0;
+		margin: 0 0 1rem;
+		width: 100%;
 	}
 
 	.hobby-photo img {
-		aspect-ratio: 4 / 3;
 		border-radius: var(--radius-md);
 		display: block;
-		object-fit: cover;
+		height: auto;
 		width: 100%;
 	}
 
@@ -756,20 +743,11 @@ const hobbies = [
 			margin-top: 1.5rem;
 		}
 
-		.hobby-row--wrap {
-			display: grid;
-			gap: 1.25rem;
+	}
+
+	@media (max-width: 600px) {
+		.afk-hobbies-list {
 			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.hobby-row--wrap .hobby-copy {
-			order: -1;
-		}
-
-		.hobby-row--wrap .hobby-photo {
-			float: none;
-			margin: 0;
-			width: 100%;
 		}
 	}
 
