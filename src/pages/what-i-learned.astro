@@ -1,8 +1,9 @@
 ---
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import gillianTalkImage from '../assets/images/Gillian talk image.jpeg';
-import fourthYearInsightsImage1 from '../assets/images/4th year insights_1.jpeg';
-import fourthYearInsightsImage2 from '../assets/images/4th year insights_2.jpeg';
+import georgeDierbergerImage1 from '../assets/images/George Dierberger1.jpg';
+import georgeDierbergerImage2 from '../assets/images/George Dierberger2.jpg';
+import ISEJourneyImage from '../assets/images/ISE journey.jpg';
 
 ---
 
@@ -25,41 +26,43 @@ import fourthYearInsightsImage2 from '../assets/images/4th year insights_2.jpeg'
 	</div>
 
 	<div class="talk-group">
-		<h2 class="talk-heading">Engineering careers, startup lessons and AI</h2>
-		<section class="talk-row talk-row--text">
+		<h2 class="talk-heading">The ISE journey</h2>
+		<section class="talk-row talk-row--wrap talk-row--wrap-left">
 			<div class="talk-copy">
-				<p>[Add your paragraphs, bullet points, and reflections about this talk here.]</p>
+				<p>We had 3rd year students Óran Fleming and Ciaran Lynch tell us about the importance of choosing the residencies. An important piece of advise they gave us was to pick an internship not because of the money of "because it would look good on a CV", but for the learning and building your portfolio; It made me think about the true meaning of these residencies. Another great tip they gave us was to start in a bigger company and gradually transition to a startup. I agree with this, since I would like to first experience what actual software development is like in a Lower risk environment before making major contributions.</p>
+				<figure class="talk-photo">
+					<img class="talk-photo-image" src={ISEJourneyImage.src} alt="Students presenting during the ISE Insights talk" loading="lazy" />
+				</figure>
+				<p>They then spoke about how as an intern you are at the bottom of the company and so it is harder for your contributions to get seen, then they discussed a couple of ways to stand out as an intern:</p>
+				<ul>
+					<li>Building relationships with your colleagues.</li>
+					<li>Building up good reputation and trust.</li>
+					<li>Making an impact in the company.</li>
+					<li>The first couple of weeks are the most important.</li>
+				</ul>
+				<p>I found these points to be extremely important and I will be trying to focus on them during my upcoming residency</p>
 			</div>
 		</section>
 	</div>
 
 	<div class="talk-group">
-		<h2 class="talk-heading">Large-company vs startup residency experiences</h2>
-		<section class="talk-row talk-row--text">
-			<div class="talk-copy">
-				<p>[Add your paragraphs, bullet points, and reflections about this talk here.]</p>
-			</div>
-		</section>
-	</div>
-
-	<div class="talk-group">
-		<h2 class="talk-heading">ISE insights</h2>
-		<section class="talk-row talk-row--gillian">
-			<div class="talk-copy">
-				<p><strong>Speaker or organisation:</strong> [Add speaker, organisation, or event name]</p>
-				<p><strong>Talk overview:</strong> [Add a summary of talk 4]</p>
-			</div>
+		<h2 class="talk-heading">George Dierberger</h2>
+		<section class="talk-row talk-row--wrap">
 			<figure class="talk-photo">
-				<img class="talk-photo-image" src={fourthYearInsightsImage1.src} alt="Students presenting during the ISE Insights talk" loading="lazy" />
-			</figure>
-		</section>
-		<section class="talk-row talk-row--reverse">
-			<figure class="talk-photo">
-				<img class="talk-photo-image" src={fourthYearInsightsImage2.src} alt="A student speaking during the ISE Insights event" loading="lazy" />
+				<img class="talk-photo-image" src={georgeDierbergerImage1.src} alt="George Dierberger presenting during his talk" loading="lazy" />
 			</figure>
 			<div class="talk-copy">
-				<p><strong>Key takeaways:</strong> [Add the main ideas or advice from talk 4]</p>
-				<p><strong>Reflection:</strong> [Add your reflection on talk 4]</p>
+				<p></p>
+				<p></p>
+			</div>
+		</section>
+		<section class="talk-row talk-row--wrap talk-row--wrap-left">
+			<figure class="talk-photo">
+				<img class="talk-photo-image" src={georgeDierbergerImage2.src} alt="George Dierberger speaking with students" loading="lazy" />
+			</figure>
+			<div class="talk-copy">
+				<p></p>
+				<p></p>
 			</div>
 		</section>
 	</div>
@@ -105,6 +108,16 @@ import fourthYearInsightsImage2 from '../assets/images/4th year insights_2.jpeg'
 		width: min(50%, 500px);
 	}
 
+	:global(.section-content .talk-row--wrap-left .talk-photo) {
+		float: left;
+		margin: 0.35rem clamp(1.5rem, 3.5vw, 2.5rem) 0.5rem 0;
+	}
+
+	:global(.section-content .talk-row--wrap-left ul) {
+		list-style-position: inside;
+		padding-left: 0;
+	}
+
 	:global(.section-content .talk-row--wrap .talk-copy p),
 	:global(.section-content .talk-row--wrap .talk-copy li) {
 		max-width: none;
@@ -140,11 +153,11 @@ import fourthYearInsightsImage2 from '../assets/images/4th year insights_2.jpeg'
 	}
 
 	:global(.section-content .talk-photo-image) {
-		aspect-ratio: 4 / 3;
-		border: 1px solid var(--border-strong);
+		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
 		display: block;
-		object-fit: cover;
+		height: auto;
 		width: 100%;
 	}
 

@@ -12,11 +12,7 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 
 	<h2 class="hackathon-heading">Games Development Society Game Jam</h2>
 
-	<section class="hackathon-row">
-		<div class="hackathon-copy">
-			<p>During the start of university, I joined the games development society. In their second week, they hosted a game jam with a total of 11 participants. The game jam was on the theme "Nature" and we had 2 weeks to develop a game. I formed a team with 2 other people, which I was the lead programmer.</p>
-			<p>The game we created was called <a href="https://omargames7.itch.io/petrichor">Petrichor</a>. In it you grow a garden and defend the plants from pests. We got a lot of user feedback and ended up winning first place in the game jam!</p>
-		</div>
+	<section class="hackathon-row hackathon-row--wrap">
 		<figure class="hackathon-photo">
 			<div class="photo-frame">
 				<Image
@@ -26,9 +22,13 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 				/>
 			</div>
 		</figure>
+		<div class="hackathon-copy">
+			<p>During the start of university, I joined the games development society. In their second week, they hosted a game jam with a total of 11 participants. The game jam was on the theme "Nature" and we had 2 weeks to develop a game. I formed a team with 2 other people, which I was the lead programmer.</p>
+			<p>The game we created was called <a href="https://omargames7.itch.io/petrichor">Petrichor</a>. In it you grow a garden and defend the plants from pests. We got a lot of user feedback and ended up winning first place in the game jam!</p>
+		</div>
 	</section>
 
-	<section class="hackathon-row hackathon-row--reverse">
+	<section class="hackathon-row hackathon-row--wrap hackathon-row--wrap-left">
 		<figure class="hackathon-photo">
 			<div class="photo-frame">
 				<Image
@@ -48,13 +48,30 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 
 <style>
 	:global(.section-content .hackathon-row) {
-		align-items: center;
-		column-gap: clamp(1.5rem, 5vw, 4.5rem);
-		display: grid;
+		display: flow-root;
 		grid-column: 1 / -1;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		padding: clamp(1.25rem, 3vw, 2.25rem);
-		row-gap: 1.5rem;
+	}
+
+	:global(.section-content .hackathon-row--wrap .hackathon-photo) {
+		float: right;
+		margin: 0 0 0.75rem clamp(1.25rem, 3vw, 2rem);
+		width: min(50%, 500px);
+	}
+
+	:global(.section-content .hackathon-row--wrap-left .hackathon-photo) {
+		float: left;
+		margin: 0 clamp(1.25rem, 3vw, 2rem) 0.75rem 0;
+	}
+
+	:global(.section-content .hackathon-row--wrap-left ul) {
+		list-style-position: inside;
+		padding-left: 0;
+	}
+
+	:global(.section-content .hackathon-row--wrap .hackathon-copy p),
+	:global(.section-content .hackathon-row--wrap .hackathon-copy li) {
+		max-width: none;
 	}
 
 	:global(.section-content .hackathon-copy) {
@@ -80,31 +97,12 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		overflow: hidden;
-		transition:
-			border-color 220ms ease,
-			box-shadow 260ms ease,
-			transform 260ms var(--ease-out);
 	}
 
 	:global(.section-content .photo-frame img) {
-		aspect-ratio: 4 / 3;
 		display: block;
-		object-fit: cover;
-		transition: transform 450ms var(--ease-out), filter 300ms ease;
+		height: auto;
 		width: 100%;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		:global(.section-content .hackathon-photo:hover .photo-frame) {
-			border-color: var(--accent);
-			box-shadow: var(--shadow-md);
-			transform: translateY(-4px);
-		}
-
-		:global(.section-content .hackathon-photo:hover img) {
-			filter: saturate(1.08);
-			transform: scale(1.045);
-		}
 	}
 
 	:global(.section-content .hackathon-photo figcaption) {
@@ -115,19 +113,20 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 	}
 
 	@media (max-width: 700px) {
-		:global(.section-content .hackathon-row) {
+		:global(.section-content .hackathon-row--wrap) {
+			display: grid;
+			gap: 1.5rem;
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		:global(.section-content .hackathon-row--reverse .hackathon-copy) {
+		:global(.section-content .hackathon-row--wrap .hackathon-copy) {
 			order: -1;
 		}
-	}
 
-	@media (prefers-reduced-motion: reduce) {
-		:global(.section-content .photo-frame),
-		:global(.section-content .photo-frame img) {
-			transition: none;
+		:global(.section-content .hackathon-row--wrap .hackathon-photo) {
+			float: none;
+			margin: 0;
+			width: 100%;
 		}
 	}
 </style>
