@@ -202,6 +202,10 @@
 				return 'eject';
 			}
 
+			if (el.closest('[data-cursor-plain]')) {
+				return 'default';
+			}
+
 			const interactive = el.closest(
 				'a, button, [role="button"], summary, input, select, textarea, label[for]',
 			);

@@ -1,187 +1,787 @@
 ---
 import PortfolioSection from '../layouts/PortfolioSection.astro';
+import MechanicalKeyboard3D from '../components/MechanicalKeyboard3D.astro';
+import auraImage from '../assets/images/Aura.png';
+import archeryImage from '../assets/images/archery.jpeg';
+import developingGamesImage from '../assets/images/Developing games.png';
+import cardGamesImage from '../assets/images/pokemon playing.jpg';
 
 const strengths = [
 	{
-		label: 'Strength 01',
-		title: '[Key Strength 1]',
-		summary: '[Describe this strength and how it helps you build software or work in a team.]',
+		title: 'Curiosity',
+		summary: 'I am always curious to learn more tools, programming languages and how everything technological works',
 	},
 	{
-		label: 'Strength 02',
-		title: '[Key Strength 2]',
-		summary: '[Describe this strength and how it shows up in your projects or studies.]',
+		title: 'Creativity',
+		summary: 'I like approaching problems from another prespective more than repeating what someone else has done.',
 	},
 	{
-		label: 'Strength 03',
-		title: '[Key Strength 3]',
-		summary: '[Describe this strength and why it matters to your engineering approach.]',
+		title: 'Communication',
+		summary: 'I try to ensure everyone in the team has a voice and that we combine our knowledge and ideas to achieve success.',
 	},
 ];
 
 const values = [
 	{
-		number: '01',
-		title: '[Professional Value 1]',
-		summary: '[Explain what this value means to you and why it is important in your work.]',
+		title: 'Reliability',
+		summary: 'What reliability means to me is being an integral part of the team where if anything goes wrong, people can depend on you for help. I always strive to be reliable as in the workspace I want to be seen as not another developer, but as one that can get stuff done.',
 	},
 	{
-		number: '02',
-		title: '[Professional Value 2]',
-		summary: '[Explain what this value means to you and how it guides your decisions.]',
+		title: 'Collaboration',
+		summary: 'I believe the most important part of developing software is collaboration, two people working together get more done than three people working alone, when collaborating, you share ideas, help each other, and combine your strengths to produce an even better result.',
 	},
 	{
-		number: '03',
-		title: '[Professional Value 3]',
-		summary: '[Explain what this value means to you and what standard it sets for your work.]',
+		title: 'Adaptability',
+		summary: 'I find adapting to your work environment really important, what you already know doesnt matter when you are put in a new area, but it is how quickly you adapt to the technologies used, that matters. I am always curious to learn new tools and i always try to when i work with others.',
 	},
 ];
 
-const valueExamples = [
+const hobbies = [
 	{
-		valueRef: 'Value 01',
-		title: '[Example for Value 1]',
-		summary: '[Describe a specific project, hackathon, or team experience where you demonstrated this value.]',
+		title: 'Archery',
+		image: archeryImage,
+		paragraphs: [
+			'I have been playing archery for more than a year now and I usually play during the summer since i bought my own recurve bow. I usually go shooting with my family.',
+			'I am also a member of the archery club in UL of which I attend the beginner lessons.',
+		],
 	},
 	{
-		valueRef: 'Value 02',
-		title: '[Example for Value 2]',
-		summary: '[Describe a specific situation where you put this value into practice and what the outcome was.]',
+		title: 'Developing games',
+		image: developingGamesImage,
+		paragraphs: [
+			'For the past 4 years I have been using the unity game engine to develop videogames along with other tools for art, sound effects, etc. I learnt to use it from youtube tutorials and a lot of small unfinished projects',
+			'I am an active member of the games development society where we hang out to talk about games, learn new tools through workshops or participate in game jams.',
+		],
 	},
 	{
-		valueRef: 'Value 03',
-		title: '[Example for Value 3]',
-		summary: '[Describe a concrete moment from university, a society, or a project that reflects this value.]',
+		title: 'Playing Tabletop games',
+		image: cardGamesImage,
+		paragraphs: [
+			'I am a big fan of playing tabletop games, some of my favourites are Monopoly and Catan but my all time favourite is the pokemon trading card game, I would usually play it with my siblings every once in a while.',
+			'I also regularly attend the games society events almost weekly to play with my friends.',
+		],
 	},
 ];
 ---
 
 <PortfolioSection
-	title="Learn more"
-	description="A closer look at my strengths, the professional values I care about, how I put them into practice, and what I enjoy outside of coding."
+	title="Learn More"
+	description=""
 >
-	<h2>Key Strengths</h2>
-	{strengths.map((item) => (
-		<section class="learn-card">
-			<span class="learn-eyebrow">{item.label}</span>
-			<h3>{item.title}</h3>
-			<p>{item.summary}</p>
-		</section>
-	))}
+	<div class="mind-story-track" data-mind-track>
+		<div class="mind-sticky-stage">
+			<div class="mind-stage-titles">
+				<h2 class="mind-phase-title" data-title-strengths>Key Strengths</h2>
+				<p class="mind-phase-hint" data-strengths-hint>Hover over a bubble to see more details</p>
+				<h2 class="mind-phase-title" data-title-values>Professional Values</h2>
+				<p class="mind-phase-hint" data-values-hint>Hover over a bubble to see more details</p>
+			</div>
 
-	<h2>Three Professional Values</h2>
-	{values.map((value) => (
-		<section class="learn-card learn-card--value">
-			<span class="learn-eyebrow">Value {value.number}</span>
-			<h3>{value.title}</h3>
-			<p>{value.summary}</p>
-		</section>
-	))}
+			<div class="mind-center-stage">
+				<figure class="aura-figure">
+					<img src={auraImage.src} alt="Portrait of Omar Bahnasi" loading="eager" />
+				</figure>
 
-	<h2>Examples That Demonstrate These Values</h2>
-	{valueExamples.map((example) => (
-		<section class="learn-card learn-card--example">
-			<span class="learn-eyebrow">Demonstrating {example.valueRef}</span>
-			<h3>{example.title}</h3>
-			<p>{example.summary}</p>
-		</section>
-	))}
+				<div class="bubble-field" data-bubbles-strengths>
+					{strengths.map((item, idx) => (
+						<article
+							class:list={['thought-bubble', `thought-bubble--pos-${idx}`]}
+							data-strength-bubble={idx}
+							tabindex="0"
+						>
+							<span class="bubble-trail" aria-hidden="true">
+								<i></i><i></i><i></i>
+							</span>
+							<div class="bubble-cloud">
+								<h3>{item.title}</h3>
+								<div class="bubble-detail">
+									<p>{item.summary}</p>
+								</div>
+							</div>
+						</article>
+					))}
+				</div>
 
-	<h2>Away from the Keyboard</h2>
-	<section class="afk-card">
-		<div class="afk-intro">
-			<span class="learn-eyebrow">Life Outside Code</span>
-			<h3>What keeps me curious and balanced</h3>
-			<p>[Add a short introduction about what you enjoy doing when you step away from your desk.]</p>
+				<div class="bubble-field" data-bubbles-values>
+					{values.map((value, idx) => (
+						<article
+							class:list={['thought-bubble', 'thought-bubble--value', `thought-bubble--pos-${idx}`]}
+							data-value-bubble={idx}
+							tabindex="0"
+						>
+							<span class="bubble-trail" aria-hidden="true">
+								<i></i><i></i><i></i>
+							</span>
+							<div class="bubble-cloud">
+								<h3>{value.title}</h3>
+								<div class="bubble-detail">
+									<div class="bubble-detail-inner">
+										<p>{value.summary}</p>
+									</div>
+								</div>
+							</div>
+						</article>
+					))}
+				</div>
+			</div>
 		</div>
-		<div class="afk-grid">
-			<div class="afk-item">
-				<h4>[Interest / Hobby 1]</h4>
-				<p>[Add a few sentences about this hobby or activity and why you enjoy it.]</p>
-			</div>
-			<div class="afk-item">
-				<h4>[Interest / Hobby 2]</h4>
-				<p>[Add a few sentences about this hobby or activity and why you enjoy it.]</p>
-			</div>
-			<div class="afk-item">
-				<h4>[Interest / Hobby 3]</h4>
-				<p>[Add a few sentences about this hobby or activity and why you enjoy it.]</p>
+	</div>
+
+	<div class="afk-story-track" data-afk-track>
+		<div class="afk-curtain-track" data-curtain-track>
+			<div class="afk-sticky-stage">
+				<div class="afk-title-layer">
+					<div class="afk-title-mover" data-title-mover>
+						<h2>Away from the Keyboard</h2>
+					</div>
+				</div>
+
+				<div class="keyboard-curtain" data-keyboard-curtain>
+					<MechanicalKeyboard3D />
+				</div>
 			</div>
 		</div>
-	</section>
+
+		<div class="afk-hobbies-list">
+			{hobbies.map((hobby) => (
+				<section class="hobby-row">
+					<div class="hobby-copy">
+						<h3>{hobby.title}</h3>
+						<figure class="hobby-photo">
+							<img src={hobby.image.src} alt={hobby.title} loading="lazy" />
+						</figure>
+						{hobby.paragraphs.map((text) => (
+							<p>{text}</p>
+						))}
+					</div>
+				</section>
+			))}
+		</div>
+	</div>
 </PortfolioSection>
 
+<script>
+	const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// --- ACT 1: Centered Aura.png + Scroll-Driven Thought Bubbles ---
+	const mindTrack = document.querySelector<HTMLElement>('[data-mind-track]');
+	const titleStrengths = document.querySelector<HTMLElement>('[data-title-strengths]');
+	const strengthsHint = document.querySelector<HTMLElement>('[data-strengths-hint]');
+	const valuesHint = document.querySelector<HTMLElement>('[data-values-hint]');
+	const titleValues = document.querySelector<HTMLElement>('[data-title-values]');
+	const strengthBubbles = Array.from(document.querySelectorAll<HTMLElement>('[data-strength-bubble]'));
+	const valueBubbles = Array.from(document.querySelectorAll<HTMLElement>('[data-value-bubble]'));
+
+	// --- ACT 2: Keyboard Slide-Down -> Large Title Shrink-Up ---
+	const curtainTrack = document.querySelector<HTMLElement>('[data-curtain-track]');
+	const keyboardCurtain = document.querySelector<HTMLElement>('[data-keyboard-curtain]');
+	const titleMover = document.querySelector<HTMLElement>('[data-title-mover]');
+
+	const setBubblePhase = (
+		bubbles: HTMLElement[],
+		inStart: number,
+		inSpan: number,
+		burstStart: number,
+		progress: number,
+	) => {
+		bubbles.forEach((b, idx) => {
+			const appearAt = inStart + idx * inSpan;
+			const isBurst = progress >= burstStart;
+			const isVisible = progress >= appearAt && !isBurst;
+			b.classList.toggle('is-visible', isVisible);
+			b.classList.toggle('is-burst', isBurst);
+		});
+	};
+
+	const updateScrollStory = () => {
+		if (prefersReducedMotion || window.innerWidth <= 820) {
+			titleStrengths?.classList.add('is-active');
+			strengthsHint?.classList.add('is-active');
+			valuesHint?.classList.add('is-active');
+			titleValues?.classList.add('is-active');
+			strengthBubbles.forEach((b) => {
+				b.classList.add('is-visible');
+				b.classList.remove('is-burst');
+			});
+			valueBubbles.forEach((b) => {
+				b.classList.add('is-visible');
+				b.classList.remove('is-burst');
+			});
+			if (keyboardCurtain) {
+				keyboardCurtain.style.setProperty('--curtain-push', '0');
+				keyboardCurtain.classList.remove('is-cleared');
+			}
+			if (titleMover) titleMover.style.setProperty('--title-dock', '1');
+			return;
+		}
+
+		if (mindTrack) {
+			const rect = mindTrack.getBoundingClientRect();
+			const scrollable = Math.max(1, mindTrack.offsetHeight - window.innerHeight);
+			const progress = clamp01(-rect.top / scrollable);
+
+			// 0.00 -> 0.06: only Aura.png visible
+			// 0.06 -> 0.44: "Key Strengths" title + 3 strength bubbles emerge
+			// 0.44 -> 0.52: strength bubbles burst & title hides
+			const showStrengthsTitle = progress >= 0.06 && progress < 0.45;
+			titleStrengths?.classList.toggle('is-active', showStrengthsTitle);
+			strengthsHint?.classList.toggle('is-active', showStrengthsTitle);
+			setBubblePhase(strengthBubbles, 0.1, 0.08, 0.44, progress);
+
+			// 0.52 -> 0.88: "Professional Values" title + 3 value bubbles emerge
+			// 0.88 -> 1.00: value bubbles burst & title hides -> only Aura.png remains
+			const showValuesTitle = progress >= 0.52 && progress < 0.89;
+			titleValues?.classList.toggle('is-active', showValuesTitle);
+			valuesHint?.classList.toggle('is-active', showValuesTitle);
+			setBubblePhase(valueBubbles, 0.55, 0.08, 0.88, progress);
+		}
+
+		if (curtainTrack && keyboardCurtain && titleMover) {
+			const rect = curtainTrack.getBoundingClientRect();
+			const scrollable = Math.max(1, curtainTrack.offsetHeight - window.innerHeight);
+			const progress = clamp01(-rect.top / scrollable);
+
+			// Keyboard is only active when curtainTrack has reached the viewport and keyboard is centered
+			const isCentered = rect.top <= window.innerHeight * 0.15 && progress < 0.25;
+			keyboardCurtain.dataset.kbdActive = isCentered ? 'true' : 'false';
+
+			// 0.00 -> 0.22: keyboard holds; 0.22 -> 0.58: keyboard slides down offscreen
+			const pushProgress = clamp01((progress - 0.22) / 0.36);
+			keyboardCurtain.style.setProperty('--curtain-push', pushProgress.toFixed(4));
+			keyboardCurtain.classList.toggle('is-cleared', pushProgress >= 0.12);
+
+			// 0.58 -> 0.92: large centered title moves up and shrinks to normal size
+			const dockProgress = clamp01((progress - 0.58) / 0.34);
+			titleMover.style.setProperty('--title-dock', dockProgress.toFixed(4));
+		}
+	};
+
+	let rafId = 0;
+	const onScroll = () => {
+		if (rafId) return;
+		rafId = window.requestAnimationFrame(() => {
+			rafId = 0;
+			updateScrollStory();
+		});
+	};
+
+	window.addEventListener('scroll', onScroll, { passive: true });
+	window.addEventListener('resize', onScroll, { passive: true });
+	updateScrollStory();
+</script>
+
 <style>
-	:global(.section-content .learn-card) {
-		display: flex;
-		flex-direction: column;
-		gap: 0.65rem;
+	:global(.section-heading) {
+		position: relative;
+		z-index: 2;
 	}
 
-	:global(.section-content .learn-eyebrow) {
-		color: var(--accent);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	:global(.section-content .learn-card h3),
-	:global(.section-content .afk-intro h3) {
-		color: var(--text);
-		font-size: var(--text-lg);
-		margin: 0;
-	}
-
-	:global(.section-content .learn-card p),
-	:global(.section-content .afk-intro p),
-	:global(.section-content .afk-item p) {
-		color: var(--muted);
-		font-size: var(--text-sm);
-		line-height: 1.65;
-		margin: 0;
-	}
-
-	:global(.section-content .learn-card--value) {
-		border-top: 3px solid var(--accent);
-	}
-
-	:global(.section-content .learn-card--example) {
-		background: var(--surface-subtle);
-	}
-
-	:global(.section-content .afk-card) {
-		display: grid;
-		gap: 1.5rem;
+	:global(.section-content .mind-story-track),
+	:global(.section-content .afk-story-track) {
 		grid-column: 1 / -1;
 	}
 
-	:global(.section-content .afk-intro) {
-		display: grid;
-		gap: 0.5rem;
-		max-width: 68ch;
+	/* --- ACT 1: CENTERED AURA + THOUGHT BUBBLES --- */
+	.mind-story-track {
+		height: 380vh;
+		margin-inline: calc(50% - 50vw);
+		margin-top: calc(-1 * clamp(14.5rem, 20vw, 17rem));
+		position: relative;
+		width: 100vw;
+		z-index: 1;
 	}
 
-	:global(.section-content .afk-grid) {
-		display: grid;
-		gap: 1rem;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-	}
-
-	:global(.section-content .afk-item) {
-		background: var(--surface-subtle);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
+	.mind-sticky-stage {
+		align-items: center;
+		background: rgba(0, 0, 0, 0.35);
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
-		padding: 1.15rem;
+		height: 100vh;
+		justify-content: flex-end;
+		overflow: hidden;
+		padding: 0 clamp(1.5rem, 4vw, 3.5rem);
+		position: sticky;
+		top: 0;
 	}
 
-	:global(.section-content .afk-item h4) {
+	.mind-stage-titles {
+		left: 0;
+		pointer-events: none;
+		position: absolute;
+		right: 0;
+		top: clamp(5.5rem, 11vh, 6.75rem);
+		z-index: 5;
+	}
+
+	.mind-phase-title {
 		color: var(--text);
-		font-size: var(--text-base);
+		left: 50%;
 		margin: 0;
+		opacity: 0;
+		position: absolute;
+		text-align: center;
+		top: 0;
+		transform: translate(-50%, -14px);
+		transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+		white-space: nowrap;
+	}
+
+	:global(.section-content .mind-stage-titles h2.mind-phase-title) {
+		font-size: clamp(3rem, 2.5rem + 2.5vw, 4.25rem);
+	}
+
+	.mind-phase-title.is-active {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+
+	.mind-phase-hint {
+		color: var(--text-muted, var(--text));
+		left: 50%;
+		margin: 0;
+		opacity: 0;
+		position: absolute;
+		text-align: center;
+		top: 5.25rem;
+		transform: translate(-50%, -8px);
+		transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+		white-space: nowrap;
+	}
+
+	.mind-phase-hint.is-active {
+		opacity: 0.8;
+		transform: translate(-50%, 0);
+	}
+
+	.mind-center-stage {
+		align-items: flex-end;
+		display: flex;
+		flex: 1;
+		justify-content: center;
+		max-width: 1400px;
+		position: relative;
+		width: 100%;
+	}
+
+	.aura-figure {
+		align-items: flex-end;
+		display: flex;
+		justify-content: center;
+		margin: 0;
+		position: relative;
+		width: clamp(540px, 68vw, 1000px);
+		z-index: 2;
+	}
+
+	.aura-figure img {
+		display: block;
+		filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.28));
+		height: auto;
+		max-height: 76vh;
+		object-fit: contain;
+		width: 100%;
+	}
+
+	.bubble-field {
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+		z-index: 4;
+	}
+
+	.thought-bubble {
+		opacity: 0;
+		pointer-events: none;
+		position: absolute;
+		transform: scale(0.55) translateY(20px);
+		transition:
+			opacity 360ms var(--ease-out),
+			transform 420ms cubic-bezier(0.34, 1.45, 0.64, 1);
+		width: clamp(260px, 28vw, 370px);
+	}
+
+	.thought-bubble.is-visible {
+		opacity: 1;
+		pointer-events: auto;
+		transform: scale(1) translateY(0);
+	}
+
+	.thought-bubble.is-burst {
+		opacity: 0;
+		pointer-events: none;
+		transform: scale(1.22);
+		transition: opacity 220ms ease-in, transform 240ms ease-in;
+	}
+
+	/* Bubble Positions Radiating From Head */
+	.thought-bubble--pos-0 {
+		left: clamp(7rem, 22vw, 19rem);
+		top: 28%;
+	}
+
+	.thought-bubble--pos-1 {
+		right: clamp(1.5rem, 10vw, 9rem);
+		top: 40%;
+	}
+
+	.thought-bubble--pos-2 {
+		bottom: 26%;
+		left: clamp(2rem, 8vw, 11rem);
+	}
+
+	/* Connector Circles Trailing Toward Head */
+	.bubble-trail {
+		display: flex;
+		gap: 8px;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	.bubble-trail i {
+		background: var(--surface);
+		border: 1.5px solid var(--border-strong);
+		border-radius: 50%;
+		box-shadow: var(--shadow-sm);
+		display: block;
+	}
+
+	.bubble-trail i:nth-child(1) { height: 18px; width: 18px; }
+	.bubble-trail i:nth-child(2) { height: 13px; width: 13px; }
+	.bubble-trail i:nth-child(3) { height: 9px; width: 9px; }
+
+	.thought-bubble--pos-0 .bubble-trail {
+		right: 80px;
+		bottom: -10px;
+		transform: rotate(42deg);
+		transform-origin: left center;
+	}
+
+	.thought-bubble--pos-1 .bubble-trail {
+		bottom: -18px;
+		flex-direction: row-reverse;
+		left: -38px;
+		transform: rotate(-28deg);
+	}
+
+	.thought-bubble--pos-2 .bubble-trail {
+		right: -42px;
+		top: 22%;
+		transform: rotate(-10deg);
+	}
+
+	/* Cloud Bubble Card */
+	.bubble-cloud {
+		background: var(--surface);
+		border: 2px solid var(--border-strong);
+		border-radius: 34px;
+		box-shadow: var(--shadow-md);
+		cursor: pointer;
+		padding: 1.35rem 1.75rem;
+		text-align: center;
+		transition:
+			border-color 200ms ease,
+			box-shadow 220ms ease,
+			transform 220ms var(--ease-out);
+	}
+
+	.thought-bubble.is-visible:hover,
+	.thought-bubble.is-visible:focus-within {
+		z-index: 10;
+	}
+
+	.thought-bubble.is-visible:hover .bubble-cloud,
+	.thought-bubble.is-visible:focus-within .bubble-cloud {
+		border-color: var(--accent);
+		box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+		transform: translateY(-4px) scale(1.03);
+	}
+
+	.bubble-cloud h3 {
+		color: var(--text);
+		font-size: var(--text-xl);
+		margin: 0;
+	}
+
+	.bubble-detail {
+		display: grid;
+		grid-template-rows: 0fr;
+		opacity: 0;
+		transition: grid-template-rows 280ms var(--ease-out), opacity 240ms ease, margin-top 240ms ease;
+	}
+
+	.thought-bubble.is-visible:hover .bubble-detail,
+	.thought-bubble.is-visible:focus-within .bubble-detail {
+		grid-template-rows: 1fr;
+		margin-top: 0.65rem;
+		opacity: 1;
+	}
+
+	.bubble-detail-inner {
+		overflow: hidden;
+	}
+
+	.bubble-detail > p,
+	.bubble-detail-inner > p {
+		color: var(--muted);
+		font-size: var(--text-sm);
+		line-height: 1.55;
+		margin: 0;
+		overflow: hidden;
+		text-align: left;
+	}
+
+	/* --- ACT 2: KEYBOARD SLIDES DOWN -> LARGE TITLE SHRINKS UP -> HOBBY SECTIONS --- */
+	.afk-story-track {
+		border-top: 1px solid var(--border);
+		margin-inline: calc(50% - 50vw);
+		margin-top: -1.5rem;
+		position: relative;
+		width: 100vw;
+	}
+
+	.afk-curtain-track {
+		height: 380vh;
+		position: relative;
+	}
+
+	.afk-sticky-stage {
+		height: 100vh;
+		overflow: hidden;
+		position: sticky;
+		top: 0;
+		z-index: 3;
+	}
+
+	.afk-title-layer {
+		margin: 0 auto;
+		max-width: var(--container-max);
+		padding: 6.5rem var(--container-padding) 0;
+		position: relative;
+		z-index: 1;
+	}
+
+	.afk-title-mover {
+		--title-dock: 0;
+		text-align: center;
+		transform:
+			translateY(calc((1 - var(--title-dock)) * 34vh))
+			scale(calc(1 + (1 - var(--title-dock)) * 1.1));
+		transform-origin: center center;
+		will-change: transform;
+	}
+
+	.afk-title-mover h2 {
+		color: var(--text);
+		margin: 0;
+	}
+
+	.keyboard-curtain {
+		--curtain-push: 0;
+		align-items: center;
+		background: transparent;
+		display: flex;
+		inset: 0;
+		justify-content: center;
+		padding: 0;
+		position: absolute;
+		transform: translateY(calc(var(--curtain-push) * 110%));
+		will-change: transform;
+		z-index: 4;
+	}
+
+	.keyboard-curtain.is-cleared {
+		pointer-events: none;
+	}
+
+	/* Normal scrolling hobby sections left right below the docked title */
+	.afk-hobbies-list {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin: -80vh auto 0;
+		max-width: var(--container-max);
+		padding: 0 var(--container-padding) clamp(3rem, 6vw, 4.5rem);
+		position: relative;
+		z-index: 4;
+	}
+
+	.hobby-row {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+	}
+
+	.hobby-photo {
+		min-width: 0;
+		margin: 0 0 1rem;
+		width: 100%;
+	}
+
+	.hobby-photo img {
+		border-radius: var(--radius-md);
+		display: block;
+		height: auto;
+		width: 100%;
+	}
+
+	.hobby-copy {
+		color: var(--text);
+		min-width: 0;
+	}
+
+	.hobby-copy h3 {
+		color: var(--text);
+		font-size: var(--text-xl);
+		margin: 0 0 0.65rem;
+	}
+
+	.hobby-copy p {
+		color: var(--text);
+		max-width: none;
+	}
+
+	.hobby-copy p:last-child {
+		margin-bottom: 0;
+	}
+
+	@media (max-width: 820px) {
+		.mind-story-track,
+		.afk-curtain-track {
+			height: auto;
+			margin-top: 0;
+			min-height: auto;
+		}
+
+		.mind-sticky-stage,
+		.afk-sticky-stage {
+			height: auto;
+			padding-top: 1.5rem;
+			position: static;
+		}
+
+		.mind-stage-titles {
+			height: auto;
+			margin-bottom: 1rem;
+		}
+
+		.mind-phase-title {
+			opacity: 1;
+			position: static;
+			transform: none;
+		}
+
+		.mind-phase-hint {
+			left: auto;
+			margin: 0.35rem 0 0;
+			opacity: 0.8;
+			position: static;
+			transform: none;
+			white-space: normal;
+		}
+
+		:global(.section-content .mind-stage-titles h2.mind-phase-title) {
+			font-size: clamp(2.5rem, 7vw, 3.25rem);
+		}
+
+		.mind-phase-title + .mind-phase-title {
+			display: none;
+		}
+
+		.mind-center-stage {
+			flex-direction: column;
+			gap: 1.25rem;
+		}
+
+		.aura-figure {
+			width: min(70%, 240px);
+		}
+
+		.bubble-field {
+			display: grid;
+			gap: 0.9rem;
+			pointer-events: auto;
+			position: static;
+			width: 100%;
+		}
+
+		.thought-bubble {
+			opacity: 1;
+			pointer-events: auto;
+			position: static;
+			transform: none;
+			width: 100%;
+		}
+
+		.bubble-trail {
+			display: none;
+		}
+
+		.bubble-detail {
+			grid-template-rows: 1fr;
+			margin-top: 0.45rem;
+			opacity: 1;
+		}
+
+		.keyboard-curtain {
+			padding-block: 1.5rem;
+			position: static;
+			transform: none;
+		}
+
+		.afk-title-layer {
+			padding-top: 2.5rem;
+		}
+
+		.afk-title-mover {
+			transform: none;
+		}
+
+		.afk-hobbies-list {
+			margin-top: 1.5rem;
+		}
+
+	}
+
+	@media (max-width: 600px) {
+		.afk-hobbies-list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mind-story-track,
+		.afk-curtain-track {
+			height: auto;
+			margin-top: 0;
+			min-height: auto;
+		}
+
+		.mind-sticky-stage,
+		.afk-sticky-stage {
+			height: auto;
+			position: static;
+		}
+
+		.thought-card,
+		.keyboard-curtain {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
+
+		.keyboard-curtain {
+			position: static;
+		}
+
+		.afk-title-mover {
+			transform: none;
+		}
+
+		.afk-hobbies-list {
+			margin-top: 1.5rem;
+		}
 	}
 </style>

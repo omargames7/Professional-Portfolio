@@ -113,7 +113,7 @@ const {
 						),
 					).filter(
 						(target) =>
-							!target.closest('header, footer') &&
+							!target.closest('header, footer, [data-no-magnetic]') &&
 							!target.matches(':disabled, [aria-disabled="true"]') &&
 							!target.classList.contains('carousel-dot') &&
 							!target.classList.contains('console-eject-btn'),
