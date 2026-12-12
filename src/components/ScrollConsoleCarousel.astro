@@ -8,10 +8,10 @@ const { headingLevel = 'h2' } = Astro.props;
 const pages = [
 	{ number: '01', name: 'Learn More', href: '/learn-more/', labelTheme: 'red', code: 'LRN-01' },
 	{ number: '02', name: 'What I Learned From Others', href: '/what-i-learned/', labelTheme: 'blue', code: 'REF-02' },
-	{ number: '03', name: 'Professional and industry', href: '/professional-industry/', labelTheme: 'yellow', code: 'IND-03' },
+	{ number: '03', name: 'Professional and Industry', href: '/professional-industry/', labelTheme: 'yellow', code: 'IND-03' },
 	{ number: '04', name: 'Beyond the Classroom', href: '/beyond-classroom/', labelTheme: 'green', code: 'EXT-04' },
 	{ number: '05', name: 'How I Developed This Year', href: '/development/', labelTheme: 'magenta', code: 'DEV-05' },
-	{ number: '06', name: 'Where Am I Going Next', href: '/next-steps/', labelTheme: 'orange', code: 'NXT-06' },
+	{ number: '06', name: 'Where Am I Going Next?', href: '/next-steps/', labelTheme: 'orange', code: 'NXT-06' },
 ];
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -1597,7 +1597,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			inset 0 2px 5px rgba(0, 0, 0, 0.85),
 			0 1px 0 rgba(255, 255, 255, 0.1);
 		flex: 1;
-		margin: 6% 1.5% 5%;
+		margin: 4% 1.5% 3%;
 		padding: 3px;
 		position: relative;
 		z-index: 1;
@@ -1606,13 +1606,13 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	.cart-label-print {
 		border-radius: 4px;
 		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-		color: var(--hw-paper);
+		color: #ffffff;
 		display: flex;
 		flex-direction: column;
 		height: 100%;
 		justify-content: space-between;
 		overflow: hidden;
-		padding: 7% 8% 6%;
+		padding: 5% 6% 4%;
 		position: relative;
 	}
 
@@ -1673,22 +1673,24 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 	}
 
 	.cart-label-divider {
-		background: rgba(255, 255, 255, 0.26);
+		background: rgba(255, 255, 255, 0.3);
 		height: 1px;
-		margin: 4% 0;
+		margin: 3% 0;
 		position: relative;
 		z-index: 1;
 	}
 
 	.cart-label-title {
+		color: #ffffff;
 		font-family: var(--font-body);
-		font-size: clamp(0.76rem, 1vw, 0.94rem);
-		font-weight: 600;
-		line-height: 1.2;
+		font-size: clamp(0.95rem, 1.35vw, 1.22rem);
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		line-height: 1.18;
 		margin: auto 0;
 		overflow-wrap: anywhere;
 		position: relative;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
 		z-index: 1;
 	}
 
