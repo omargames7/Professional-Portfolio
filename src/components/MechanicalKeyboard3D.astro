@@ -1,0 +1,832 @@
+---
+---
+
+<div class="kbd3d-root" data-kbd3d-root data-no-magnetic>
+	<p class="kbd3d-hint" aria-hidden="true">Type on your keyboard or click any key</p>
+	<div class="kbd3d-stage" data-kbd3d-stage data-cursor-plain>
+		<canvas class="kbd3d-canvas" data-kbd3d-canvas aria-label="Interactive 3D TKL mechanical keyboard"></canvas>
+	</div>
+</div>
+
+<script>
+	import * as THREE from 'three';
+	import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+	interface KeySpec {
+		code: string;
+		label: string;
+		w?: number;
+		tone?: 'alpha' | 'mod' | 'accent';
+	}
+
+	interface KeyInstance {
+		code: string;
+		label: string;
+		tone: 'alpha' | 'mod' | 'accent';
+		group: THREE.Group;
+		capMesh: THREE.Mesh;
+		capMat: THREE.MeshStandardMaterial;
+		topMat: THREE.MeshStandardMaterial;
+		ledMat: THREE.MeshBasicMaterial;
+		baseY: number;
+		currentY: number;
+		velocityY: number;
+		targetY: number;
+		glow: number;
+		worldX: number;
+		worldZ: number;
+	}
+
+	const root = document.querySelector<HTMLElement>('[data-kbd3d-root]');
+	const stage = document.querySelector<HTMLElement>('[data-kbd3d-stage]');
+	const canvas = document.querySelector<HTMLCanvasElement>('[data-kbd3d-canvas]');
+
+	if (root && stage && canvas) {
+		const U = 1.0;
+		const GAP = 0.08;
+		const STEP = U + GAP;
+		const BLOCK_GAP = 0.42;
+
+		const KEYBOARD_LED_COLOR = '#0F766E';
+
+		const roundedRectShape = (w: number, h: number, r: number) => {
+			const s = new THREE.Shape();
+			const hw = w / 2;
+			const hh = h / 2;
+			const rad = Math.min(r, hw * 0.45, hh * 0.45);
+			s.moveTo(-hw + rad, -hh);
+			s.lineTo(hw - rad, -hh);
+			s.quadraticCurveTo(hw, -hh, hw, -hh + rad);
+			s.lineTo(hw, hh - rad);
+			s.quadraticCurveTo(hw, hh, hw - rad, hh);
+			s.lineTo(-hw + rad, hh);
+			s.quadraticCurveTo(-hw, hh, -hw, hh - rad);
+			s.lineTo(-hw, -hh + rad);
+			s.quadraticCurveTo(-hw, -hh, -hw + rad, -hh);
+			return s;
+		};
+
+		const rowHeightMap = [0.54, 0.52, 0.47, 0.44, 0.46];
+		const rowTiltMap = [0.11, 0.09, 0.04, -0.02, -0.07];
+
+		const createKeycapGeometry = (uWidth: number, rowProfile = 3) => {
+			const baseW = uWidth * U + (uWidth - 1) * GAP - 0.03;
+			const baseD = U - 0.03;
+			const height = rowHeightMap[rowProfile] ?? 0.46;
+			const topTilt = rowTiltMap[rowProfile] ?? 0;
+
+			const shape = roundedRectShape(baseW, baseD, 0.09);
+			const geom = new THREE.ExtrudeGeometry(shape, {
+				depth: height,
+				bevelEnabled: true,
+				bevelThickness: 0.07,
+				bevelSize: 0.055,
+				bevelSegments: 3,
+				curveSegments: 5,
+			});
+
+			geom.rotateX(-Math.PI / 2);
+
+			const pos = geom.attributes.position;
+			const maxY = height + 0.07;
+			for (let i = 0; i < pos.count; i++) {
+				const x = pos.getX(i);
+				const y = pos.getY(i);
+				const z = pos.getZ(i);
+				const t = Math.max(0, Math.min(1, y / maxY));
+				const scaleX = 1 - t * (0.18 / Math.max(1, uWidth * 0.72));
+				const scaleZ = 1 - t * 0.2;
+				const slantY = t * (-z * topTilt);
+				let dish = 0;
+				if (y > height * 0.9) {
+					const nx = x / (baseW * 0.5);
+					dish = -0.018 * Math.max(0, 1 - nx * nx * 0.65);
+				}
+				pos.setXYZ(i, x * scaleX, y + slantY + dish, z * scaleZ);
+			}
+			geom.computeVertexNormals();
+			return geom;
+		};
+
+		const createLegendTexture = (
+			label: string,
+			tone: 'alpha' | 'mod' | 'accent',
+			planeW: number,
+			planeD: number,
+		) => {
+			const aspect = Math.max(1, planeW / planeD);
+			const texH = 256;
+			const texW = Math.round(texH * aspect);
+			const texCanvas = document.createElement('canvas');
+			texCanvas.width = texW;
+			texCanvas.height = texH;
+			const ctx = texCanvas.getContext('2d')!;
+
+			ctx.clearRect(0, 0, texW, texH);
+
+			ctx.fillStyle = tone === 'accent' ? '#ffffff' : tone === 'mod' ? '#d5e0db' : '#f4f7f5';
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+
+			const isDual = label.includes(' ') && label.length === 3;
+			const fontSize = isDual ? 74 : label.length >= 4 ? 66 : label.length >= 2 ? 78 : 112;
+			ctx.font = `600 ${fontSize}px "Inter", "JetBrains Mono", sans-serif`;
+			ctx.fillText(label, texW / 2, texH / 2);
+
+			const tex = new THREE.CanvasTexture(texCanvas);
+			tex.colorSpace = THREE.SRGBColorSpace;
+			tex.anisotropy = 4;
+			return tex;
+		};
+
+		// --- Scene, Renderer, Studio Environment ---
+		const renderer = new THREE.WebGLRenderer({
+			canvas,
+			antialias: true,
+			alpha: true,
+			powerPreference: 'high-performance',
+		});
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+		renderer.shadowMap.enabled = false;
+		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+		renderer.toneMappingExposure = 1.15;
+		renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+		const scene = new THREE.Scene();
+
+		const pmrem = new THREE.PMREMGenerator(renderer);
+		const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+		scene.environment = envTex;
+		scene.environmentIntensity = 0.65;
+
+		const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 120);
+
+		const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x111827, 0.55);
+		scene.add(hemiLight);
+
+		const keyLight = new THREE.DirectionalLight(0xfff8ef, 2.2);
+		keyLight.position.set(-7, 15, 10);
+		scene.add(keyLight);
+
+		const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.15);
+		rimLight.position.set(11, 8, -9);
+		scene.add(rimLight);
+
+		const frontFill = new THREE.DirectionalLight(0xe2e8f0, 0.6);
+		frontFill.position.set(4, 5, 14);
+		scene.add(frontFill);
+
+		// --- Keyboard Assembly Group ---
+		const boardGroup = new THREE.Group();
+		scene.add(boardGroup);
+
+		const mainWidth = 15 * U + 14 * GAP;
+		const navWidth = 3 * U + 2 * GAP;
+		const totalKeysWidth = mainWidth + BLOCK_GAP + navWidth;
+		const totalKeysDepth = 6 * U + 5 * GAP + 0.35;
+
+		const bezelX = 0.72;
+		const bezelZ = 0.68;
+		const caseW = totalKeysWidth + bezelX * 2;
+		const caseD = totalKeysDepth + bezelZ * 2;
+		const caseH = 1.18;
+
+		// CNC Anodized Aluminum Lower/Outer Chassis
+		const chassisShape = roundedRectShape(caseW, caseD, 0.38);
+		const chassisGeom = new THREE.ExtrudeGeometry(chassisShape, {
+			depth: caseH,
+			bevelEnabled: true,
+			bevelThickness: 0.1,
+			bevelSize: 0.1,
+			bevelSegments: 4,
+			curveSegments: 8,
+		});
+		chassisGeom.rotateX(-Math.PI / 2);
+
+		const chassisMat = new THREE.MeshStandardMaterial({
+			color: 0x1b2026,
+			metalness: 0.78,
+			roughness: 0.3,
+		});
+		const chassisMesh = new THREE.Mesh(chassisGeom, chassisMat);
+		chassisMesh.position.y = -caseH;
+		boardGroup.add(chassisMesh);
+
+		// Top Bezel Rim Frame
+		const outerRim = roundedRectShape(caseW + 0.04, caseD + 0.04, 0.38);
+		const innerHole = roundedRectShape(totalKeysWidth + 0.28, totalKeysDepth + 0.28, 0.14);
+		outerRim.holes.push(innerHole);
+
+		const bezelGeom = new THREE.ExtrudeGeometry(outerRim, {
+			depth: 0.36,
+			bevelEnabled: true,
+			bevelThickness: 0.06,
+			bevelSize: 0.05,
+			bevelSegments: 3,
+			curveSegments: 6,
+		});
+		bezelGeom.rotateX(-Math.PI / 2);
+
+		const bezelMat = new THREE.MeshStandardMaterial({
+			color: 0x222830,
+			metalness: 0.72,
+			roughness: 0.34,
+		});
+		const bezelMesh = new THREE.Mesh(bezelGeom, bezelMat);
+		bezelMesh.position.y = 0.02;
+		boardGroup.add(bezelMesh);
+
+		// Matte Dark Switch Plate
+		const plateGeom = new THREE.BoxGeometry(totalKeysWidth + 0.35, 0.12, totalKeysDepth + 0.35);
+		const plateMat = new THREE.MeshStandardMaterial({
+			color: 0x0e1115,
+			metalness: 0.35,
+			roughness: 0.72,
+		});
+		const plateMesh = new THREE.Mesh(plateGeom, plateMat);
+		plateMesh.position.y = 0.05;
+		boardGroup.add(plateMesh);
+
+		// --- Build All TKL Keycaps ---
+		const keys: KeyInstance[] = [];
+		const keyByCode = new Map<string, KeyInstance>();
+		const keycapMeshes: THREE.Mesh[] = [];
+		const geomCache = new Map<string, THREE.BufferGeometry>();
+
+		const getKeyGeom = (w: number, rowProfile: number) => {
+			const cacheKey = `${w}_${rowProfile}`;
+			if (!geomCache.has(cacheKey)) {
+				geomCache.set(cacheKey, createKeycapGeometry(w, rowProfile));
+			}
+			return geomCache.get(cacheKey)!;
+		};
+
+		const switchHousingMat = new THREE.MeshStandardMaterial({
+			color: 0x161a1f,
+			metalness: 0.2,
+			roughness: 0.65,
+		});
+
+		const originX = -totalKeysWidth / 2;
+		const originZ = -totalKeysDepth / 2;
+
+		let activeRgbColor = new THREE.Color(KEYBOARD_LED_COLOR);
+		let rgbBrightness = 1;
+
+		const addKey = (spec: KeySpec, centerX: number, centerZ: number, rowProfile = 3) => {
+			const w = spec.w ?? 1;
+			const tone = spec.tone ?? 'alpha';
+			const keyGroup = new THREE.Group();
+			keyGroup.position.set(centerX, 0.11, centerZ);
+			boardGroup.add(keyGroup);
+
+			const housing = new THREE.Mesh(
+				new THREE.BoxGeometry(0.56, 0.22, 0.56),
+				switchHousingMat,
+			);
+			housing.position.y = 0.08;
+			keyGroup.add(housing);
+
+			// Per-key RGB LED diffuser on switch plate (background only, beneath keys)
+			const ledW = w * U + (w - 1) * GAP + 0.1;
+			const ledMat = new THREE.MeshBasicMaterial({
+				color: activeRgbColor.clone(),
+				transparent: true,
+				opacity: 0.16,
+				depthWrite: false,
+			});
+			const ledPlane = new THREE.Mesh(new THREE.PlaneGeometry(ledW, U + 0.1), ledMat);
+			ledPlane.rotation.x = -Math.PI / 2;
+			ledPlane.position.y = 0.015;
+			keyGroup.add(ledPlane);
+
+			const baseColor =
+				tone === 'accent'
+					? 0x1f3a37
+					: tone === 'mod'
+						? 0x20252b
+						: 0x2c323b;
+
+			const capMat = new THREE.MeshStandardMaterial({
+				color: baseColor,
+				metalness: 0.08,
+				roughness: 0.58,
+			});
+
+			const capMesh = new THREE.Mesh(getKeyGeom(w, rowProfile), capMat);
+			capMesh.position.y = 0.16;
+			capMesh.userData.keyCode = spec.code;
+			keyGroup.add(capMesh);
+
+			const topW = (w * U + (w - 1) * GAP - 0.03) * (1 - 0.18 / Math.max(1, w * 0.72)) * 0.84;
+			const topD = (U - 0.03) * 0.76;
+			const legendTex = createLegendTexture(spec.label, tone, topW, topD);
+			const topMat = new THREE.MeshStandardMaterial({
+				map: legendTex,
+				transparent: true,
+				alphaTest: 0.05,
+				roughness: 0.65,
+				metalness: 0.04,
+				polygonOffset: true,
+				polygonOffsetFactor: -1,
+			});
+			const keyH = rowHeightMap[rowProfile] ?? 0.46;
+			const topTilt = rowTiltMap[rowProfile] ?? 0;
+			const topMesh = new THREE.Mesh(new THREE.PlaneGeometry(topW, topD), topMat);
+			topMesh.rotation.x = -Math.PI / 2 + Math.atan(topTilt);
+			topMesh.position.y = keyH + 0.075;
+			capMesh.add(topMesh);
+
+			const instance: KeyInstance = {
+				code: spec.code,
+				label: spec.label,
+				tone,
+				group: keyGroup,
+				capMesh,
+				capMat,
+				topMat,
+				ledMat,
+				baseY: 0.16,
+				currentY: 0.16,
+				velocityY: 0,
+				targetY: 0.16,
+				glow: 0,
+				worldX: centerX,
+				worldZ: centerZ,
+			};
+
+			keys.push(instance);
+			keyByCode.set(spec.code, instance);
+			keycapMeshes.push(capMesh);
+		};
+
+		// Row 0: Function Row
+		const fnZ = originZ + U / 2;
+		addKey({ code: 'Escape', label: 'Esc', tone: 'accent' }, originX + U / 2, fnZ, 0);
+
+		const fGroups: Array<{ startU: number; keys: KeySpec[] }> = [
+			{
+				startU: 2,
+				keys: [
+					{ code: 'F1', label: 'F1' },
+					{ code: 'F2', label: 'F2' },
+					{ code: 'F3', label: 'F3' },
+					{ code: 'F4', label: 'F4' },
+				],
+			},
+			{
+				startU: 6.5,
+				keys: [
+					{ code: 'F5', label: 'F5', tone: 'mod' },
+					{ code: 'F6', label: 'F6', tone: 'mod' },
+					{ code: 'F7', label: 'F7', tone: 'mod' },
+					{ code: 'F8', label: 'F8', tone: 'mod' },
+				],
+			},
+			{
+				startU: 11,
+				keys: [
+					{ code: 'F9', label: 'F9' },
+					{ code: 'F10', label: 'F10' },
+					{ code: 'F11', label: 'F11' },
+					{ code: 'F12', label: 'F12' },
+				],
+			},
+		];
+
+		fGroups.forEach((grp) => {
+			grp.keys.forEach((k, idx) => {
+				const cx = originX + (grp.startU + idx) * STEP + U / 2;
+				addKey(k, cx, fnZ, 0);
+			});
+		});
+
+		const navOriginX = originX + mainWidth + BLOCK_GAP;
+		[
+			{ code: 'PrintScreen', label: 'Prt', tone: 'mod' as const },
+			{ code: 'ScrollLock', label: 'Scr', tone: 'mod' as const },
+			{ code: 'Pause', label: 'Pau', tone: 'mod' as const },
+		].forEach((k, idx) => {
+			addKey(k, navOriginX + idx * STEP + U / 2, fnZ, 0);
+		});
+
+		const mainRows: KeySpec[][] = [
+			[
+				{ code: 'Backquote', label: '` ~', tone: 'mod' },
+				{ code: 'Digit1', label: '1 !' },
+				{ code: 'Digit2', label: '2 @' },
+				{ code: 'Digit3', label: '3 #' },
+				{ code: 'Digit4', label: '4 $' },
+				{ code: 'Digit5', label: '5 %' },
+				{ code: 'Digit6', label: '6 ^' },
+				{ code: 'Digit7', label: '7 &' },
+				{ code: 'Digit8', label: '8 *' },
+				{ code: 'Digit9', label: '9 (' },
+				{ code: 'Digit0', label: '0 )' },
+				{ code: 'Minus', label: '- _' },
+				{ code: 'Equal', label: '= +' },
+				{ code: 'Backspace', label: '←', w: 2, tone: 'mod' },
+			],
+			[
+				{ code: 'Tab', label: 'Tab', w: 1.5, tone: 'mod' },
+				{ code: 'KeyQ', label: 'Q' },
+				{ code: 'KeyW', label: 'W' },
+				{ code: 'KeyE', label: 'E' },
+				{ code: 'KeyR', label: 'R' },
+				{ code: 'KeyT', label: 'T' },
+				{ code: 'KeyY', label: 'Y' },
+				{ code: 'KeyU', label: 'U' },
+				{ code: 'KeyI', label: 'I' },
+				{ code: 'KeyO', label: 'O' },
+				{ code: 'KeyP', label: 'P' },
+				{ code: 'BracketLeft', label: '[ {' },
+				{ code: 'BracketRight', label: '] }' },
+				{ code: 'Backslash', label: '\\ |', w: 1.5, tone: 'mod' },
+			],
+			[
+				{ code: 'CapsLock', label: 'Caps', w: 1.75, tone: 'mod' },
+				{ code: 'KeyA', label: 'A' },
+				{ code: 'KeyS', label: 'S' },
+				{ code: 'KeyD', label: 'D' },
+				{ code: 'KeyF', label: 'F' },
+				{ code: 'KeyG', label: 'G' },
+				{ code: 'KeyH', label: 'H' },
+				{ code: 'KeyJ', label: 'J' },
+				{ code: 'KeyK', label: 'K' },
+				{ code: 'KeyL', label: 'L' },
+				{ code: 'Semicolon', label: '; :' },
+				{ code: 'Quote', label: "' \"" },
+				{ code: 'Enter', label: 'Enter', w: 2.25, tone: 'accent' },
+			],
+			[
+				{ code: 'ShiftLeft', label: 'Shift', w: 2.25, tone: 'mod' },
+				{ code: 'KeyZ', label: 'Z' },
+				{ code: 'KeyX', label: 'X' },
+				{ code: 'KeyC', label: 'C' },
+				{ code: 'KeyV', label: 'V' },
+				{ code: 'KeyB', label: 'B' },
+				{ code: 'KeyN', label: 'N' },
+				{ code: 'KeyM', label: 'M' },
+				{ code: 'Comma', label: ', <' },
+				{ code: 'Period', label: '. >' },
+				{ code: 'Slash', label: '/ ?' },
+				{ code: 'ShiftRight', label: 'Shift', w: 2.75, tone: 'mod' },
+			],
+			[
+				{ code: 'ControlLeft', label: 'Ctrl', w: 1.25, tone: 'mod' },
+				{ code: 'MetaLeft', label: 'Win', w: 1.25, tone: 'mod' },
+				{ code: 'AltLeft', label: 'Alt', w: 1.25, tone: 'mod' },
+				{ code: 'Space', label: '—', w: 6.25 },
+				{ code: 'AltRight', label: 'Alt', w: 1.25, tone: 'mod' },
+				{ code: 'Fn', label: 'Fn', w: 1.25, tone: 'mod' },
+				{ code: 'ContextMenu', label: 'Menu', w: 1.25, tone: 'mod' },
+				{ code: 'ControlRight', label: 'Ctrl', w: 1.25, tone: 'mod' },
+			],
+		];
+
+		const mainStartZ = fnZ + STEP + 0.35;
+		const mainRowProfiles = [1, 2, 3, 4, 4];
+		mainRows.forEach((row, rIdx) => {
+			let cursorX = originX;
+			const rz = mainStartZ + rIdx * STEP;
+			const profile = mainRowProfiles[rIdx] ?? 3;
+			row.forEach((spec) => {
+				const w = spec.w ?? 1;
+				const physicalW = w * U + (w - 1) * GAP;
+				addKey(spec, cursorX + physicalW / 2, rz, profile);
+				cursorX += physicalW + GAP;
+			});
+		});
+
+		const navRows: Array<{ rowIdx: number; items: Array<{ col: number; spec: KeySpec }> }> = [
+			{
+				rowIdx: 0,
+				items: [
+					{ col: 0, spec: { code: 'Insert', label: 'Ins', tone: 'mod' } },
+					{ col: 1, spec: { code: 'Home', label: 'Home', tone: 'mod' } },
+					{ col: 2, spec: { code: 'PageUp', label: 'PgUp', tone: 'mod' } },
+				],
+			},
+			{
+				rowIdx: 1,
+				items: [
+					{ col: 0, spec: { code: 'Delete', label: 'Del', tone: 'mod' } },
+					{ col: 1, spec: { code: 'End', label: 'End', tone: 'mod' } },
+					{ col: 2, spec: { code: 'PageDown', label: 'PgDn', tone: 'mod' } },
+				],
+			},
+			{
+				rowIdx: 3,
+				items: [{ col: 1, spec: { code: 'ArrowUp', label: '↑', tone: 'mod' } }],
+			},
+			{
+				rowIdx: 4,
+				items: [
+					{ col: 0, spec: { code: 'ArrowLeft', label: '←', tone: 'mod' } },
+					{ col: 1, spec: { code: 'ArrowDown', label: '↓', tone: 'mod' } },
+					{ col: 2, spec: { code: 'ArrowRight', label: '→', tone: 'mod' } },
+				],
+			},
+		];
+
+		navRows.forEach(({ rowIdx, items }) => {
+			const rz = mainStartZ + rowIdx * STEP;
+			const profile = mainRowProfiles[rowIdx] ?? 3;
+			items.forEach(({ col, spec }) => {
+				addKey(spec, navOriginX + col * STEP + U / 2, rz, profile);
+			});
+		});
+
+		// --- Apply Light Mode Teal/Cyan (#0F766E) Across All Modes ---
+		keys.forEach((k) => {
+			if (k.tone === 'accent') {
+				k.capMat.color.copy(activeRgbColor).lerp(new THREE.Color(0x11161b), 0.38);
+			}
+		});
+
+		// --- Full-Screen Fit Camera with 5-Degree Top-Down Angle ---
+		const updateCamera = () => {
+			const w = stage.clientWidth || window.innerWidth;
+			const h = stage.clientHeight || window.innerHeight;
+			camera.aspect = w / h;
+
+			const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+			const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * camera.aspect);
+
+			// Fit full keyboard width & height across the viewport
+			const distForWidth = (caseW * 0.54) / Math.tan(hFovRad / 2);
+			const distForHeight = (caseD * 0.62) / Math.tan(vFovRad / 2);
+			const dist = Math.max(distForWidth, distForHeight);
+
+			const tiltRad = THREE.MathUtils.degToRad(5);
+			camera.position.set(0, dist * Math.cos(tiltRad), dist * Math.sin(tiltRad));
+			camera.lookAt(0, 0, 0);
+			camera.updateProjectionMatrix();
+			renderer.setSize(w, h, false);
+		};
+
+		updateCamera();
+		window.addEventListener('resize', updateCamera, { passive: true });
+
+		// --- Web Audio Mechanical Switch Sound Synthesizer ---
+		let audioCtx: AudioContext | null = null;
+		let noiseBuffer: AudioBuffer | null = null;
+
+		const ensureAudio = () => {
+			if (!audioCtx) {
+				const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+				if (!AudioCtor) return null;
+				audioCtx = new AudioCtor();
+			}
+			if (audioCtx.state === 'suspended') {
+				audioCtx.resume().catch(() => {});
+			}
+			if (!noiseBuffer && audioCtx) {
+				const len = Math.floor(audioCtx.sampleRate * 0.04);
+				noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+				const data = noiseBuffer.getChannelData(0);
+				for (let i = 0; i < len; i++) {
+					data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+				}
+			}
+			return audioCtx;
+		};
+
+		const playSwitchSound = (isDown: boolean, pitchFactor = 1) => {
+			const ctx = ensureAudio();
+			if (!ctx || !noiseBuffer) return;
+			const now = ctx.currentTime;
+
+			const noise = ctx.createBufferSource();
+			noise.buffer = noiseBuffer;
+
+			const filter = ctx.createBiquadFilter();
+			filter.type = 'bandpass';
+			filter.frequency.setValueAtTime((isDown ? 1850 : 2500) * pitchFactor, now);
+			filter.Q.setValueAtTime(isDown ? 1.8 : 2.4, now);
+
+			const noiseGain = ctx.createGain();
+			noiseGain.gain.setValueAtTime(isDown ? 0.18 : 0.09, now);
+			noiseGain.gain.exponentialRampToValueAtTime(0.001, now + (isDown ? 0.028 : 0.018));
+
+			noise.connect(filter);
+			filter.connect(noiseGain);
+			noiseGain.connect(ctx.destination);
+			noise.start(now);
+
+			if (isDown) {
+				const osc = ctx.createOscillator();
+				const thockGain = ctx.createGain();
+				osc.type = 'triangle';
+				osc.frequency.setValueAtTime(175 * pitchFactor, now);
+				osc.frequency.exponentialRampToValueAtTime(68, now + 0.032);
+
+				thockGain.gain.setValueAtTime(0.14, now);
+				thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
+
+				osc.connect(thockGain);
+				thockGain.connect(ctx.destination);
+				osc.start(now);
+				osc.stop(now + 0.036);
+			}
+		};
+
+		// --- Cascading Full-Board Background-Only RGB Wave ---
+		const activePressed = new Set<string>();
+		const maxBoardDist = Math.hypot(totalKeysWidth, totalKeysDepth);
+
+		const triggerRgbWave = (origin: KeyInstance) => {
+			if (rgbBrightness <= 0) return;
+
+			keys.forEach((target) => {
+				const dist = Math.hypot(target.worldX - origin.worldX, target.worldZ - origin.worldZ);
+				const strength =
+					target === origin ? 1 : Math.max(0.35, 1 - (dist / maxBoardDist) * 0.68);
+				const delayMs = dist * 24;
+
+				window.setTimeout(() => {
+					target.glow = Math.max(target.glow, strength);
+				}, delayMs);
+			});
+		};
+
+		const pressKey = (code: string, fromPointer = false) => {
+			const k = keyByCode.get(code);
+			if (!k) return;
+
+			activePressed.add(code);
+			k.targetY = k.baseY - 0.16;
+			k.glow = 1;
+			triggerRgbWave(k);
+
+			const pitch = code === 'Space' ? 0.82 : fromPointer ? 1.02 : 0.96 + Math.random() * 0.08;
+			playSwitchSound(true, pitch);
+		};
+
+		const releaseKey = (code: string) => {
+			if (!activePressed.has(code)) return;
+			activePressed.delete(code);
+			const k = keyByCode.get(code);
+			if (!k) return;
+			k.targetY = k.baseY;
+			playSwitchSound(false, code === 'Space' ? 0.86 : 1);
+		};
+
+		const releaseAllKeys = () => {
+			Array.from(activePressed).forEach((code) => releaseKey(code));
+		};
+
+		const isKeyboardActive = () => {
+			const curtain = root.closest<HTMLElement>('[data-keyboard-curtain]');
+			if (curtain) {
+				return curtain.dataset.kbdActive === 'true';
+			}
+			const r = root.getBoundingClientRect();
+			return r.top < window.innerHeight * 0.55 && r.bottom > window.innerHeight * 0.45;
+		};
+
+		// --- Raycasting for Independent 3D Keycap Clicks ---
+		const raycaster = new THREE.Raycaster();
+		const pointer = new THREE.Vector2();
+		let pointerDownCode: string | null = null;
+
+		canvas.addEventListener('pointerdown', (e) => {
+			if (!isKeyboardActive()) return;
+			const rect = canvas.getBoundingClientRect();
+			pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+			pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+			raycaster.setFromCamera(pointer, camera);
+			const hits = raycaster.intersectObjects(keycapMeshes, false);
+			if (hits.length > 0) {
+				const code = hits[0].object.userData.keyCode as string | undefined;
+				if (code) {
+					pointerDownCode = code;
+					canvas.setPointerCapture?.(e.pointerId);
+					pressKey(code, true);
+				}
+			}
+		});
+
+		const releasePointerKey = () => {
+			if (pointerDownCode) {
+				releaseKey(pointerDownCode);
+				pointerDownCode = null;
+			}
+		};
+
+		canvas.addEventListener('pointerup', releasePointerKey);
+		canvas.addEventListener('pointercancel', releasePointerKey);
+		canvas.addEventListener('lostpointercapture', releasePointerKey);
+
+		window.addEventListener('keydown', (e) => {
+			if (e.repeat || !isKeyboardActive()) return;
+			if (keyByCode.has(e.code)) {
+				pressKey(e.code);
+			}
+		});
+
+		window.addEventListener('keyup', (e) => {
+			releaseKey(e.code);
+		});
+
+		window.addEventListener('scroll', () => {
+			if (!isKeyboardActive() && activePressed.size > 0) {
+				releaseAllKeys();
+			}
+		}, { passive: true });
+
+		window.addEventListener('blur', releaseAllKeys);
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) releaseAllKeys();
+		});
+
+		// --- Animation Loop (Spring Physics + Background-Only RGB Decay) ---
+		let lastTime = performance.now();
+		const animate = (now: number) => {
+			const dt = Math.min(0.05, (now - lastTime) / 1000);
+			lastTime = now;
+
+			for (let i = 0; i < keys.length; i++) {
+				const k = keys[i];
+
+				const stiffness = activePressed.has(k.code) ? 480 : 320;
+				const damping = activePressed.has(k.code) ? 28 : 16;
+				const force = (k.targetY - k.currentY) * stiffness - k.velocityY * damping;
+				k.velocityY += force * dt;
+				k.currentY += k.velocityY * dt;
+				k.capMesh.position.y = k.currentY;
+
+				if (!activePressed.has(k.code) && k.glow > 0.002) {
+					k.glow *= Math.pow(0.06, dt);
+				} else if (!activePressed.has(k.code)) {
+					k.glow = 0;
+				}
+
+				const reactive = k.glow * rgbBrightness;
+				const subtleAmbient = 0.16 * rgbBrightness;
+
+				// Only background plate LEDs light up — never above the keys
+				k.ledMat.color.copy(activeRgbColor);
+				k.ledMat.opacity = Math.min(0.98, subtleAmbient + reactive * 0.88);
+			}
+
+			renderer.render(scene, camera);
+			window.requestAnimationFrame(animate);
+		};
+
+		window.requestAnimationFrame(animate);
+	}
+</script>
+
+<style>
+	.kbd3d-root {
+		height: 100vh;
+		position: relative;
+		width: 100vw;
+	}
+
+	.kbd3d-hint {
+		color: var(--text);
+		font-family: var(--font-mono);
+		font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+		font-weight: 600;
+		left: 50%;
+		letter-spacing: 0.08em;
+		margin: 0;
+		opacity: 0;
+		pointer-events: none;
+		position: absolute;
+		text-align: center;
+		text-transform: uppercase;
+		top: clamp(5.25rem, 11vh, 6.75rem);
+		transform: translateX(-50%);
+		transition: opacity 220ms ease;
+		white-space: nowrap;
+		z-index: 5;
+	}
+
+	:global([data-keyboard-curtain][data-kbd-active='true']) .kbd3d-hint {
+		opacity: 1;
+	}
+
+	.kbd3d-stage {
+		height: 100%;
+		position: relative;
+		width: 100%;
+	}
+
+	.kbd3d-canvas {
+		cursor: pointer;
+		display: block;
+		height: 100%;
+		touch-action: pan-y;
+		width: 100%;
+	}
+
+	@media (max-width: 820px) {
+		.kbd3d-root {
+			height: clamp(320px, 56vh, 480px);
+		}
+	}
+</style>
