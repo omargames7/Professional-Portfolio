@@ -8,16 +8,28 @@ import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jp
 	title="How I developed this year"
 	description=""
 >
-	<h2 class="workshop-heading">Interview workshop</h2>
+	<h2 class="workshop-heading">Interview workshop ⋅ Sinead English</h2>
 	<section class="interview-workshop">
-		<div class="workshop-copy">
-			<p>[Add a paragraph about what you learned during the interview workshop.]</p>
-		</div>
 		<figure class="workshop-photo">
 			<div class="workshop-photo-frame">
 				<Image src={interviewWorkshopPhoto} alt="A speaker leading an interview skills workshop" loading="lazy" />
 			</div>
 		</figure>
+		<div class="workshop-copy">
+			<p></p>
+		</div>
+	</section>
+
+	<h2 class="workshop-heading">System Spec Analyser Project</h2>
+	<section class="interview-workshop">
+		<figure class="workshop-photo">
+			<div class="workshop-photo-frame">
+				<Image src={interviewWorkshopPhoto} alt="A speaker leading an interview skills workshop" loading="lazy" />
+			</div>
+		</figure>
+		<div class="workshop-copy">
+			<p></p>
+		</div>
 	</section>
 </PortfolioSection>
 
@@ -29,11 +41,14 @@ import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jp
 	}
 
 	:global(.section-content .interview-workshop) {
-		align-items: center;
-		display: grid;
-		gap: clamp(1.25rem, 3vw, 2.25rem);
+		display: flow-root;
 		grid-column: 1 / -1;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+	}
+
+	:global(.section-content .workshop-copy p),
+	:global(.section-content .workshop-copy li) {
+		max-width: none;
 	}
 
 	:global(.section-content .workshop-copy p) {
@@ -41,8 +56,10 @@ import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jp
 	}
 
 	:global(.section-content .workshop-photo) {
-		margin: 0;
+		float: right;
+		margin: 0 0 1rem clamp(1.5rem, 3.5vw, 2.5rem);
 		min-width: 0;
+		width: min(50%, 500px);
 	}
 
 	:global(.section-content .workshop-photo-frame) {
@@ -53,15 +70,26 @@ import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jp
 	}
 
 	:global(.section-content .workshop-photo-frame img) {
-		aspect-ratio: 4 / 3;
 		display: block;
-		object-fit: cover;
+		height: auto;
 		width: 100%;
 	}
 
 	@media (max-width: 700px) {
 		:global(.section-content .interview-workshop) {
+			display: grid;
+			gap: 1.5rem;
 			grid-template-columns: minmax(0, 1fr);
+		}
+
+		:global(.section-content .interview-workshop .workshop-copy) {
+			order: -1;
+		}
+
+		:global(.section-content .interview-workshop .workshop-photo) {
+			float: none;
+			margin: 0;
+			width: 100%;
 		}
 	}
 </style>

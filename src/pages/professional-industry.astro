@@ -12,19 +12,19 @@ import whopathonPhoto from '../assets/images/Whopathon.jpg';
 >
 	<h2 class="hackathon-heading">Tines × Immersive Software Engineering Hackathon</h2>
 
-	<section class="hackathon-row">
-		<div class="hackathon-copy">
-			<p>The day started with the presenters at Tines giving us a talk about their newest tool, Tines 3B. It is an environment that allows companies to build, deploy and manage Applications using AI agents and automated workflows. Then we were shown how to play around with it for a couple of minutes before we started the hackathon.</p>
-			<p>The hackathon consisted of teams of 4-5 people. Our team came up with VolunteerHub, is it a website where Organisaations can create charities and manage all the volunteers who sign up to it, and volunteers can easily join and contribute to the charities.</p>
-		</div>
+	<section class="hackathon-row hackathon-row--wrap">
 		<figure class="hackathon-photo">
 			<div class="photo-frame">
 				<Image src={hackathonTalkPhoto} alt="Tines speakers giving their talk." loading="lazy" />
 			</div>
 		</figure>
+		<div class="hackathon-copy">
+			<p>The day started with the presenters at Tines giving us a talk about their newest tool, Tines 3B. It is an environment that allows companies to build, deploy and manage Applications using AI agents and automated workflows. Then we were shown how to play around with it for a couple of minutes before we started the hackathon.</p>
+			<p>The hackathon consisted of teams of 4-5 people. Our team came up with VolunteerHub, is it a website where Organisaations can create charities and manage all the volunteers who sign up to it, and volunteers can easily join and contribute to the charities.</p>
+		</div>
 	</section>
 
-	<section class="hackathon-row hackathon-row--reverse">
+	<section class="hackathon-row hackathon-row--wrap hackathon-row--wrap-left">
 		<figure class="hackathon-photo">
 			<div class="photo-frame">
 				<Image src={hackathonTeamPhoto} alt="Presenting our website to the classroom." loading="lazy" />
@@ -56,13 +56,30 @@ import whopathonPhoto from '../assets/images/Whopathon.jpg';
 
 <style>
 	:global(.section-content .hackathon-row) {
-		align-items: center;
-		column-gap: clamp(1.5rem, 5vw, 4.5rem);
-		display: grid;
+		display: flow-root;
 		grid-column: 1 / -1;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		padding: clamp(1.25rem, 3vw, 2.25rem);
-		row-gap: 1.5rem;
+	}
+
+	:global(.section-content .hackathon-row--wrap .hackathon-photo) {
+		float: right;
+		margin: 0 0 1rem clamp(1.5rem, 3.5vw, 2.5rem);
+		width: min(50%, 500px);
+	}
+
+	:global(.section-content .hackathon-row--wrap-left .hackathon-photo) {
+		float: left;
+		margin: 0 clamp(1.5rem, 3.5vw, 2.5rem) 1rem 0;
+	}
+
+	:global(.section-content .hackathon-row--wrap-left ul) {
+		list-style-position: inside;
+		padding-left: 0;
+	}
+
+	:global(.section-content .hackathon-row--wrap .hackathon-copy p),
+	:global(.section-content .hackathon-row--wrap .hackathon-copy li) {
+		max-width: none;
 	}
 
 	:global(.section-content .whopathon-feature) {
@@ -113,31 +130,12 @@ import whopathonPhoto from '../assets/images/Whopathon.jpg';
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		overflow: hidden;
-		transition:
-			border-color 220ms ease,
-			box-shadow 260ms ease,
-			transform 260ms var(--ease-out);
 	}
 
 	:global(.section-content .photo-frame img) {
-		aspect-ratio: 4 / 3;
 		display: block;
-		object-fit: cover;
-		transition: transform 450ms var(--ease-out), filter 300ms ease;
+		height: auto;
 		width: 100%;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		:global(.section-content .hackathon-photo:hover .photo-frame) {
-			border-color: var(--accent);
-			box-shadow: var(--shadow-md);
-			transform: translateY(-4px);
-		}
-
-		:global(.section-content .hackathon-photo:hover img) {
-			filter: saturate(1.08);
-			transform: scale(1.045);
-		}
 	}
 
 	:global(.section-content .hackathon-photo figcaption) {
@@ -148,19 +146,20 @@ import whopathonPhoto from '../assets/images/Whopathon.jpg';
 	}
 
 	@media (max-width: 700px) {
-		:global(.section-content .hackathon-row) {
+		:global(.section-content .hackathon-row--wrap) {
+			display: grid;
+			gap: 1.5rem;
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		:global(.section-content .hackathon-row--reverse .hackathon-copy) {
+		:global(.section-content .hackathon-row--wrap .hackathon-copy) {
 			order: -1;
 		}
-	}
 
-	@media (prefers-reduced-motion: reduce) {
-		:global(.section-content .photo-frame),
-		:global(.section-content .photo-frame img) {
-			transition: none;
+		:global(.section-content .hackathon-row--wrap .hackathon-photo) {
+			float: none;
+			margin: 0;
+			width: 100%;
 		}
 	}
 </style>
