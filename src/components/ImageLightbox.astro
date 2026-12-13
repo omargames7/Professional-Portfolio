@@ -92,6 +92,7 @@
 			const alt = sourceImg.getAttribute('alt')?.trim() || '';
 			lightboxImg.src = src;
 			lightboxImg.alt = alt;
+			lightboxImg.style.width = sourceImg.naturalWidth <= 600 ? 'min(92vw, 900px)' : '';
 
 			if (alt) {
 				lightboxCaption.textContent = alt;
