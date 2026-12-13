@@ -79,7 +79,7 @@ const hobbies = [
 
 			<div class="mind-center-stage">
 				<figure class="aura-figure">
-					<img src={auraImage.src} alt="Portrait of Omar Bahnasi" loading="eager" />
+					<img src={auraImage.src} alt="Portrait of Omar Bahnasi" loading="eager" data-no-zoom />
 				</figure>
 
 				<div class="bubble-field" data-bubbles-strengths>
@@ -161,62 +161,69 @@ const hobbies = [
 </PortfolioSection>
 
 <script>
-	const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	let cleanupLearnMore: (() => void) | undefined;
 
-	// --- ACT 1: Centered Aura.png + Scroll-Driven Thought Bubbles ---
-	const mindTrack = document.querySelector<HTMLElement>('[data-mind-track]');
-	const titleStrengths = document.querySelector<HTMLElement>('[data-title-strengths]');
-	const strengthsHint = document.querySelector<HTMLElement>('[data-strengths-hint]');
-	const valuesHint = document.querySelector<HTMLElement>('[data-values-hint]');
-	const titleValues = document.querySelector<HTMLElement>('[data-title-values]');
-	const strengthBubbles = Array.from(document.querySelectorAll<HTMLElement>('[data-strength-bubble]'));
-	const valueBubbles = Array.from(document.querySelectorAll<HTMLElement>('[data-value-bubble]'));
+	const setupLearnMore = () => {
+		cleanupLearnMore?.();
+		cleanupLearnMore = undefined;
 
-	// --- ACT 2: Keyboard Slide-Down -> Large Title Shrink-Up ---
-	const curtainTrack = document.querySelector<HTMLElement>('[data-curtain-track]');
-	const keyboardCurtain = document.querySelector<HTMLElement>('[data-keyboard-curtain]');
-	const titleMover = document.querySelector<HTMLElement>('[data-title-mover]');
+		const mindTrack = document.querySelector<HTMLElement>('[data-mind-track]');
+		if (!mindTrack) return;
 
-	const setBubblePhase = (
-		bubbles: HTMLElement[],
-		inStart: number,
-		inSpan: number,
-		burstStart: number,
-		progress: number,
-	) => {
-		bubbles.forEach((b, idx) => {
-			const appearAt = inStart + idx * inSpan;
-			const isBurst = progress >= burstStart;
-			const isVisible = progress >= appearAt && !isBurst;
-			b.classList.toggle('is-visible', isVisible);
-			b.classList.toggle('is-burst', isBurst);
-		});
-	};
+		const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	const updateScrollStory = () => {
-		if (prefersReducedMotion || window.innerWidth <= 820) {
-			titleStrengths?.classList.add('is-active');
-			strengthsHint?.classList.add('is-active');
-			valuesHint?.classList.add('is-active');
-			titleValues?.classList.add('is-active');
-			strengthBubbles.forEach((b) => {
-				b.classList.add('is-visible');
-				b.classList.remove('is-burst');
+		// --- ACT 1: Centered Aura.png + Scroll-Driven Thought Bubbles ---
+		const titleStrengths = document.querySelector<HTMLElement>('[data-title-strengths]');
+		const strengthsHint = document.querySelector<HTMLElement>('[data-strengths-hint]');
+		const valuesHint = document.querySelector<HTMLElement>('[data-values-hint]');
+		const titleValues = document.querySelector<HTMLElement>('[data-title-values]');
+		const strengthBubbles = Array.from(document.querySelectorAll<HTMLElement>('[data-strength-bubble]'));
+		const valueBubbles = Array.from(document.querySelectorAll<HTMLElement>('[data-value-bubble]'));
+
+		// --- ACT 2: Keyboard Slide-Down -> Large Title Shrink-Up ---
+		const curtainTrack = document.querySelector<HTMLElement>('[data-curtain-track]');
+		const keyboardCurtain = document.querySelector<HTMLElement>('[data-keyboard-curtain]');
+		const titleMover = document.querySelector<HTMLElement>('[data-title-mover]');
+
+		const setBubblePhase = (
+			bubbles: HTMLElement[],
+			inStart: number,
+			inSpan: number,
+			burstStart: number,
+			progress: number,
+		) => {
+			bubbles.forEach((b, idx) => {
+				const appearAt = inStart + idx * inSpan;
+				const isBurst = progress >= burstStart;
+				const isVisible = progress >= appearAt && !isBurst;
+				b.classList.toggle('is-visible', isVisible);
+				b.classList.toggle('is-burst', isBurst);
 			});
-			valueBubbles.forEach((b) => {
-				b.classList.add('is-visible');
-				b.classList.remove('is-burst');
-			});
-			if (keyboardCurtain) {
-				keyboardCurtain.style.setProperty('--curtain-push', '0');
-				keyboardCurtain.classList.remove('is-cleared');
+		};
+
+		const updateScrollStory = () => {
+			if (prefersReducedMotion || window.innerWidth <= 820) {
+				titleStrengths?.classList.add('is-active');
+				strengthsHint?.classList.add('is-active');
+				valuesHint?.classList.add('is-active');
+				titleValues?.classList.add('is-active');
+				strengthBubbles.forEach((b) => {
+					b.classList.add('is-visible');
+					b.classList.remove('is-burst');
+				});
+				valueBubbles.forEach((b) => {
+					b.classList.add('is-visible');
+					b.classList.remove('is-burst');
+				});
+				if (keyboardCurtain) {
+					keyboardCurtain.style.setProperty('--curtain-push', '0');
+					keyboardCurtain.classList.remove('is-cleared');
+				}
+				if (titleMover) titleMover.style.setProperty('--title-dock', '1');
+				return;
 			}
-			if (titleMover) titleMover.style.setProperty('--title-dock', '1');
-			return;
-		}
 
-		if (mindTrack) {
 			const rect = mindTrack.getBoundingClientRect();
 			const scrollable = Math.max(1, mindTrack.offsetHeight - window.innerHeight);
 			const progress = clamp01(-rect.top / scrollable);
@@ -235,40 +242,56 @@ const hobbies = [
 			titleValues?.classList.toggle('is-active', showValuesTitle);
 			valuesHint?.classList.toggle('is-active', showValuesTitle);
 			setBubblePhase(valueBubbles, 0.55, 0.08, 0.88, progress);
-		}
 
-		if (curtainTrack && keyboardCurtain && titleMover) {
-			const rect = curtainTrack.getBoundingClientRect();
-			const scrollable = Math.max(1, curtainTrack.offsetHeight - window.innerHeight);
-			const progress = clamp01(-rect.top / scrollable);
+			if (curtainTrack && keyboardCurtain && titleMover) {
+				const curtainRect = curtainTrack.getBoundingClientRect();
+				const curtainScrollable = Math.max(1, curtainTrack.offsetHeight - window.innerHeight);
+				const curtainProgress = clamp01(-curtainRect.top / curtainScrollable);
 
-			// Keyboard is only active when curtainTrack has reached the viewport and keyboard is centered
-			const isCentered = rect.top <= window.innerHeight * 0.15 && progress < 0.25;
-			keyboardCurtain.dataset.kbdActive = isCentered ? 'true' : 'false';
+				// Keyboard is only active when curtainTrack has reached the viewport and keyboard is centered
+				const isCentered = curtainRect.top <= window.innerHeight * 0.15 && curtainProgress < 0.25;
+				keyboardCurtain.dataset.kbdActive = isCentered ? 'true' : 'false';
 
-			// 0.00 -> 0.22: keyboard holds; 0.22 -> 0.58: keyboard slides down offscreen
-			const pushProgress = clamp01((progress - 0.22) / 0.36);
-			keyboardCurtain.style.setProperty('--curtain-push', pushProgress.toFixed(4));
-			keyboardCurtain.classList.toggle('is-cleared', pushProgress >= 0.12);
+				// 0.00 -> 0.22: keyboard holds; 0.22 -> 0.58: keyboard slides down offscreen
+				const pushProgress = clamp01((curtainProgress - 0.22) / 0.36);
+				keyboardCurtain.style.setProperty('--curtain-push', pushProgress.toFixed(4));
+				keyboardCurtain.classList.toggle('is-cleared', pushProgress >= 0.12);
 
-			// 0.58 -> 0.92: large centered title moves up and shrinks to normal size
-			const dockProgress = clamp01((progress - 0.58) / 0.34);
-			titleMover.style.setProperty('--title-dock', dockProgress.toFixed(4));
-		}
+				// 0.58 -> 0.92: large centered title moves up and shrinks to normal size
+				const dockProgress = clamp01((curtainProgress - 0.58) / 0.34);
+				titleMover.style.setProperty('--title-dock', dockProgress.toFixed(4));
+			}
+		};
+
+		let rafId = 0;
+		const onScroll = () => {
+			if (rafId) return;
+			rafId = window.requestAnimationFrame(() => {
+				rafId = 0;
+				updateScrollStory();
+			});
+		};
+
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll, { passive: true });
+		updateScrollStory();
+
+		cleanupLearnMore = () => {
+			if (rafId) {
+				window.cancelAnimationFrame(rafId);
+				rafId = 0;
+			}
+			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('resize', onScroll);
+		};
 	};
 
-	let rafId = 0;
-	const onScroll = () => {
-		if (rafId) return;
-		rafId = window.requestAnimationFrame(() => {
-			rafId = 0;
-			updateScrollStory();
-		});
-	};
-
-	window.addEventListener('scroll', onScroll, { passive: true });
-	window.addEventListener('resize', onScroll, { passive: true });
-	updateScrollStory();
+	document.addEventListener('astro:page-load', setupLearnMore);
+	document.addEventListener('astro:before-swap', () => {
+		cleanupLearnMore?.();
+		cleanupLearnMore = undefined;
+	});
+	setupLearnMore();
 </script>
 
 <style>
