@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import MechanicalKeyboard3D from '../components/MechanicalKeyboard3D.astro';
 import auraImage from '../assets/images/Aura.png';
@@ -79,7 +80,7 @@ const hobbies = [
 
 			<div class="mind-center-stage">
 				<figure class="aura-figure">
-					<img src={auraImage.src} alt="Portrait of Omar Bahnasi" loading="eager" data-no-zoom />
+					<Image src={auraImage} alt="Portrait of Omar Bahnasi" loading="eager" data-no-zoom />
 				</figure>
 
 				<div class="bubble-field" data-bubbles-strengths>
@@ -148,7 +149,7 @@ const hobbies = [
 					<div class="hobby-copy">
 						<h3>{hobby.title}</h3>
 						<figure class="hobby-photo">
-							<img src={hobby.image.src} alt={hobby.title} loading="lazy" />
+							<Image src={hobby.image} alt={hobby.title} loading="lazy" />
 						</figure>
 						{hobby.paragraphs.map((text) => (
 							<p>{text}</p>

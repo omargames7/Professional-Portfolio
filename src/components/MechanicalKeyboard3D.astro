@@ -614,7 +614,7 @@
 			filter.Q.setValueAtTime(isDown ? 1.8 : 2.4, now);
 
 			const noiseGain = ctx.createGain();
-			noiseGain.gain.setValueAtTime(isDown ? 0.18 : 0.09, now);
+			noiseGain.gain.setValueAtTime(isDown ? 0.27 : 0.135, now);
 			noiseGain.gain.exponentialRampToValueAtTime(0.001, now + (isDown ? 0.028 : 0.018));
 
 			noise.connect(filter);
@@ -629,7 +629,7 @@
 				osc.frequency.setValueAtTime(175 * pitchFactor, now);
 				osc.frequency.exponentialRampToValueAtTime(68, now + 0.032);
 
-				thockGain.gain.setValueAtTime(0.14, now);
+				thockGain.gain.setValueAtTime(0.21, now);
 				thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
 
 				osc.connect(thockGain);

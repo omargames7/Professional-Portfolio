@@ -1,6 +1,7 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import ContextualCursor from '../components/ContextualCursor.astro';
+import CvLightbox from '../components/CvLightbox.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
@@ -47,6 +48,7 @@ const {
 		</div>
 		{showFooter && <Footer />}
 		<ImageLightbox />
+		<CvLightbox />
 		<ContextualCursor />
 
 		<script>
@@ -111,7 +113,7 @@ const {
 
 					const magneticTargets = Array.from(
 						document.querySelectorAll<HTMLElement>(
-							'button, [role="button"], .primary-link, .secondary-link, .download-cv',
+							'button, [role="button"], .primary-link, .secondary-link, .download-cv, .cv-lightbox-download',
 						),
 					).filter(
 						(target) =>
@@ -296,7 +298,7 @@ const {
 				if (canUseButtonEffects) {
 					const rippleTargets = Array.from(
 						document.querySelectorAll<HTMLElement>(
-							'button, [role="button"], .primary-link, .secondary-link',
+							'button, [role="button"], .primary-link, .secondary-link, .cv-lightbox-download',
 						),
 					).filter(
 						(target) =>

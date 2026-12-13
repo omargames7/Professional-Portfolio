@@ -1,0 +1,271 @@
+<div
+	class="cv-lightbox"
+	data-cv-lightbox
+	data-open="false"
+	transition:persist="cv-lightbox"
+	role="dialog"
+	aria-modal="true"
+	aria-hidden="true"
+	aria-label="Omar Bahnasi Curriculum Vitae"
+>
+	<div class="cv-lightbox-backdrop" data-cv-close></div>
+	<button
+		class="cv-lightbox-close"
+		type="button"
+		data-cv-close
+		aria-label="Close CV preview"
+	>
+		<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+			<path
+				d="M6 6l12 12M18 6 6 18"
+				stroke="currentColor"
+				stroke-width="2.2"
+				stroke-linecap="round"
+			/>
+		</svg>
+	</button>
+
+	<div class="cv-lightbox-stage">
+		<img
+			class="cv-lightbox-img"
+			src="/downloads/CV%20ss.png"
+			alt="Omar Bahnasi Curriculum Vitae"
+			loading="lazy"
+		/>
+		<a
+			class="cv-lightbox-download"
+			href="/downloads/OmarBahnasi_CV.pdf"
+			download="OmarBahnasi_CV.pdf"
+		>
+			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+				<path
+					d="M12 3v14m-6-6 6 6 6-6M5 21h14"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
+			Download CV
+		</a>
+	</div>
+</div>
+
+<script>
+	interface CvLightboxController {
+		open: () => void;
+		close: () => void;
+	}
+
+	const globalWindow = window as Window & {
+		__cvLightboxController?: CvLightboxController;
+		__contextualCursorController?: { refreshContext: () => void };
+	};
+
+	const initCvLightbox = () => {
+		if (globalWindow.__cvLightboxController) return;
+
+		const lightbox = document.querySelector<HTMLElement>('[data-cv-lightbox]');
+		const closeBtn = lightbox?.querySelector<HTMLButtonElement>('.cv-lightbox-close');
+		if (!lightbox || !closeBtn) return;
+
+		let isOpen = false;
+		let previouslyFocused: HTMLElement | null = null;
+
+		const open = () => {
+			if (isOpen) return;
+			previouslyFocused =
+				document.activeElement instanceof HTMLElement ? document.activeElement : null;
+			isOpen = true;
+			lightbox.dataset.open = 'true';
+			lightbox.setAttribute('aria-hidden', 'false');
+			document.documentElement.classList.add('has-lightbox-open');
+			closeBtn.focus({ preventScroll: true });
+			globalWindow.__contextualCursorController?.refreshContext();
+		};
+
+		const close = () => {
+			if (!isOpen) return;
+			isOpen = false;
+			lightbox.dataset.open = 'false';
+			lightbox.setAttribute('aria-hidden', 'true');
+			document.documentElement.classList.remove('has-lightbox-open');
+			if (previouslyFocused && previouslyFocused.isConnected) {
+				previouslyFocused.focus({ preventScroll: true });
+			}
+			previouslyFocused = null;
+			globalWindow.__contextualCursorController?.refreshContext();
+		};
+
+		document.addEventListener('click', (event) => {
+			const target = event.target instanceof Element ? event.target : null;
+			if (!target) return;
+
+			if (isOpen) {
+				if (target.closest('[data-cv-close]')) {
+					close();
+				}
+				return;
+			}
+
+			const trigger = target.closest('[data-open-cv]');
+			if (trigger) {
+				event.preventDefault();
+				open();
+			}
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (isOpen && event.key === 'Escape') {
+				event.preventDefault();
+				close();
+			}
+		});
+
+		window.addEventListener(
+			'wheel',
+			(event) => {
+				if (isOpen) {
+					event.preventDefault();
+				}
+			},
+			{ passive: false },
+		);
+
+		document.addEventListener('astro:before-swap', close);
+
+		globalWindow.__cvLightboxController = { open, close };
+	};
+
+	document.addEventListener('astro:page-load', initCvLightbox);
+	initCvLightbox();
+</script>
+
+<style is:global>
+	.cv-lightbox {
+		align-items: center;
+		display: flex;
+		inset: 0;
+		justify-content: center;
+		opacity: 0;
+		padding: clamp(1rem, 3vw, 2.25rem);
+		pointer-events: none;
+		position: fixed;
+		transition: opacity 220ms var(--ease-out);
+		z-index: 9500;
+	}
+
+	.cv-lightbox[data-open='true'] {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.cv-lightbox-backdrop {
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		background: color-mix(in srgb, #061411 82%, transparent);
+		inset: 0;
+		position: absolute;
+	}
+
+	.cv-lightbox-close {
+		align-items: center;
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		box-shadow: var(--shadow-md);
+		color: var(--text);
+		cursor: pointer;
+		display: inline-flex;
+		height: 2.75rem;
+		justify-content: center;
+		padding: 0;
+		position: fixed;
+		right: clamp(1rem, 3vw, 1.75rem);
+		top: clamp(1rem, 3vw, 1.75rem);
+		transition:
+			transform 180ms var(--ease-out),
+			background-color 180ms ease,
+			border-color 180ms ease;
+		width: 2.75rem;
+		z-index: 2;
+	}
+
+	.cv-lightbox-close:hover {
+		background: var(--surface);
+		border-color: var(--highlight);
+		transform: scale(1.06);
+	}
+
+	.cv-lightbox-close:focus-visible {
+		outline: 2px solid var(--highlight);
+		outline-offset: 3px;
+	}
+
+	.cv-lightbox-stage {
+		align-items: center;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		max-height: 92dvh;
+		max-width: min(94vw, 1440px);
+		position: relative;
+		transform: scale(0.94);
+		transition: transform 260ms var(--ease-out);
+		z-index: 1;
+	}
+
+	.cv-lightbox[data-open='true'] .cv-lightbox-stage {
+		transform: scale(1);
+	}
+
+	.cv-lightbox-img {
+		border-radius: var(--radius-md);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+		display: block;
+		max-height: 82dvh;
+		max-width: min(92vw, 1400px);
+		object-fit: contain;
+		user-select: none;
+		width: auto;
+	}
+
+	.cv-lightbox-download {
+		align-items: center;
+		background: var(--accent);
+		border: 1px solid var(--accent);
+		border-radius: 999px;
+		box-shadow: var(--shadow-md);
+		color: var(--on-accent);
+		display: inline-flex;
+		font-family: var(--font-body);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		gap: 0.45rem;
+		padding: 0.55rem 1.3rem;
+		text-decoration: none;
+		transition:
+			background-color 180ms ease,
+			box-shadow 180ms ease;
+	}
+
+	.cv-lightbox-download:hover,
+	.cv-lightbox-download:focus-visible {
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+
+	.cv-lightbox-download:focus-visible {
+		outline: 2px solid var(--highlight);
+		outline-offset: 3px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cv-lightbox,
+		.cv-lightbox-stage,
+		.cv-lightbox-close,
+		.cv-lightbox-download {
+			transition: none;
+		}
+	}
+</style>
