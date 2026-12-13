@@ -37,11 +37,19 @@
 		worldZ: number;
 	}
 
-	const root = document.querySelector<HTMLElement>('[data-kbd3d-root]');
-	const stage = document.querySelector<HTMLElement>('[data-kbd3d-stage]');
-	const canvas = document.querySelector<HTMLCanvasElement>('[data-kbd3d-canvas]');
+	let cleanupKeyboard3D: (() => void) | undefined;
 
-	if (root && stage && canvas) {
+	const setupKeyboard3D = () => {
+		cleanupKeyboard3D?.();
+		cleanupKeyboard3D = undefined;
+
+		const root = document.querySelector<HTMLElement>('[data-kbd3d-root]');
+		const stage = document.querySelector<HTMLElement>('[data-kbd3d-stage]');
+		const canvas = document.querySelector<HTMLCanvasElement>('[data-kbd3d-canvas]');
+
+		if (!root || !stage || !canvas) return;
+
+		{
 		const U = 1.0;
 		const GAP = 0.08;
 		const STEP = U + GAP;
@@ -606,7 +614,7 @@
 			filter.Q.setValueAtTime(isDown ? 1.8 : 2.4, now);
 
 			const noiseGain = ctx.createGain();
-			noiseGain.gain.setValueAtTime(isDown ? 0.18 : 0.09, now);
+			noiseGain.gain.setValueAtTime(isDown ? 0.27 : 0.135, now);
 			noiseGain.gain.exponentialRampToValueAtTime(0.001, now + (isDown ? 0.028 : 0.018));
 
 			noise.connect(filter);
@@ -621,7 +629,7 @@
 				osc.frequency.setValueAtTime(175 * pitchFactor, now);
 				osc.frequency.exponentialRampToValueAtTime(68, now + 0.032);
 
-				thockGain.gain.setValueAtTime(0.14, now);
+				thockGain.gain.setValueAtTime(0.21, now);
 				thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
 
 				osc.connect(thockGain);
@@ -635,6 +643,8 @@
 		const activePressed = new Set<string>();
 		const maxBoardDist = Math.hypot(totalKeysWidth, totalKeysDepth);
 
+		const waveTimeouts = new Set<number>();
+
 		const triggerRgbWave = (origin: KeyInstance) => {
 			if (rgbBrightness <= 0) return;
 
@@ -644,9 +654,11 @@
 					target === origin ? 1 : Math.max(0.35, 1 - (dist / maxBoardDist) * 0.68);
 				const delayMs = dist * 24;
 
-				window.setTimeout(() => {
+				const timerId = window.setTimeout(() => {
+					waveTimeouts.delete(timerId);
 					target.glow = Math.max(target.glow, strength);
 				}, delayMs);
+				waveTimeouts.add(timerId);
 			});
 		};
 
@@ -690,7 +702,7 @@
 		const pointer = new THREE.Vector2();
 		let pointerDownCode: string | null = null;
 
-		canvas.addEventListener('pointerdown', (e) => {
+		const onPointerDown = (e: PointerEvent) => {
 			if (!isKeyboardActive()) return;
 			const rect = canvas.getBoundingClientRect();
 			pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -706,7 +718,7 @@
 					pressKey(code, true);
 				}
 			}
-		});
+		};
 
 		const releasePointerKey = () => {
 			if (pointerDownCode) {
@@ -715,35 +727,44 @@
 			}
 		};
 
-		canvas.addEventListener('pointerup', releasePointerKey);
-		canvas.addEventListener('pointercancel', releasePointerKey);
-		canvas.addEventListener('lostpointercapture', releasePointerKey);
-
-		window.addEventListener('keydown', (e) => {
+		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.repeat || !isKeyboardActive()) return;
 			if (keyByCode.has(e.code)) {
 				pressKey(e.code);
 			}
-		});
+		};
 
-		window.addEventListener('keyup', (e) => {
+		const onKeyUp = (e: KeyboardEvent) => {
 			releaseKey(e.code);
-		});
+		};
 
-		window.addEventListener('scroll', () => {
+		const onScroll = () => {
 			if (!isKeyboardActive() && activePressed.size > 0) {
 				releaseAllKeys();
 			}
-		}, { passive: true });
+		};
 
-		window.addEventListener('blur', releaseAllKeys);
-		document.addEventListener('visibilitychange', () => {
+		const onVisibilityChange = () => {
 			if (document.hidden) releaseAllKeys();
-		});
+		};
+
+		canvas.addEventListener('pointerdown', onPointerDown);
+		canvas.addEventListener('pointerup', releasePointerKey);
+		canvas.addEventListener('pointercancel', releasePointerKey);
+		canvas.addEventListener('lostpointercapture', releasePointerKey);
+		window.addEventListener('keydown', onKeyDown);
+		window.addEventListener('keyup', onKeyUp);
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('blur', releaseAllKeys);
+		document.addEventListener('visibilitychange', onVisibilityChange);
 
 		// --- Animation Loop (Spring Physics + Background-Only RGB Decay) ---
 		let lastTime = performance.now();
+		let rafId = 0;
+		let disposed = false;
+
 		const animate = (now: number) => {
+			if (disposed) return;
 			const dt = Math.min(0.05, (now - lastTime) / 1000);
 			lastTime = now;
 
@@ -772,11 +793,56 @@
 			}
 
 			renderer.render(scene, camera);
-			window.requestAnimationFrame(animate);
+			rafId = window.requestAnimationFrame(animate);
 		};
 
-		window.requestAnimationFrame(animate);
-	}
+		rafId = window.requestAnimationFrame(animate);
+
+		cleanupKeyboard3D = () => {
+			disposed = true;
+			if (rafId) {
+				window.cancelAnimationFrame(rafId);
+				rafId = 0;
+			}
+			waveTimeouts.forEach((id) => window.clearTimeout(id));
+			waveTimeouts.clear();
+			window.removeEventListener('resize', updateCamera);
+			canvas.removeEventListener('pointerdown', onPointerDown);
+			canvas.removeEventListener('pointerup', releasePointerKey);
+			canvas.removeEventListener('pointercancel', releasePointerKey);
+			canvas.removeEventListener('lostpointercapture', releasePointerKey);
+			window.removeEventListener('keydown', onKeyDown);
+			window.removeEventListener('keyup', onKeyUp);
+			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('blur', releaseAllKeys);
+			document.removeEventListener('visibilitychange', onVisibilityChange);
+			if (audioCtx && audioCtx.state !== 'closed') {
+				audioCtx.close().catch(() => {});
+			}
+			audioCtx = null;
+			noiseBuffer = null;
+			geomCache.forEach((g) => g.dispose());
+			geomCache.clear();
+			chassisGeom.dispose();
+			chassisMat.dispose();
+			bezelGeom.dispose();
+			bezelMat.dispose();
+			plateGeom.dispose();
+			plateMat.dispose();
+			switchHousingMat.dispose();
+			envTex.dispose();
+			pmrem.dispose();
+			renderer.dispose();
+		};
+		}
+	};
+
+	document.addEventListener('astro:page-load', setupKeyboard3D);
+	document.addEventListener('astro:before-swap', () => {
+		cleanupKeyboard3D?.();
+		cleanupKeyboard3D = undefined;
+	});
+	setupKeyboard3D();
 </script>
 
 <style>

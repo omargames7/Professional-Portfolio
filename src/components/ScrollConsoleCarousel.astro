@@ -418,11 +418,14 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		nextHref?: string;
 	}
 
+	let initializedSection: HTMLElement | null = null;
+
 	const initializeCarousel = () => {
+		const section = document.querySelector<HTMLElement>('[data-scroll-carousel]');
+		if (section && section === initializedSection) return;
+
 		disposeCarousel?.();
 		disposeCarousel = undefined;
-
-		const section = document.querySelector<HTMLElement>('[data-scroll-carousel]');
 		const stage = section?.querySelector<HTMLElement>('[data-carousel-sticky]');
 		const nav = section?.querySelector<HTMLElement>('.cartridge-nav');
 		const orbit = section?.querySelector<HTMLElement>('[data-cartridge-orbit]');
@@ -452,9 +455,10 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		}
 
 		section.classList.add('is-enhanced');
-		section.classList.remove('is-inserting', 'is-cartridge-seated');
+		section.classList.remove('is-inserting', 'is-cartridge-seated', 'is-zooming');
 		consoleFrame.classList.remove('is-dock-active', 'is-cartridge-seated');
-		screen.classList.remove('is-booting');
+		screen.classList.remove('is-booting', 'is-previewing', 'is-preview-loaded');
+		initializedSection = section;
 
 		let stepSize = 0;
 		let scrollRange = 0;
@@ -640,6 +644,8 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 			links.forEach((link) => {
 				link.classList.remove('is-inserting-target');
 				link.style.removeProperty('clip-path');
+				link.style.removeProperty('pointer-events');
+				link.style.removeProperty('transform');
 			});
 			activeIndex = -1;
 			syncScreenToIndex(Math.round(currentProgress));
@@ -1248,7 +1254,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 				requestAnimationFrame(() => {
 					consoleFrame.style.removeProperty('transition');
 					section.classList.remove('is-zooming');
-					window.setTimeout(() => {
+					if (previewTimeoutId) window.clearTimeout(previewTimeoutId);
+					previewTimeoutId = window.setTimeout(() => {
+						previewTimeoutId = 0;
 						screen.classList.remove('is-previewing', 'is-preview-loaded');
 					}, swapDelay);
 				});
@@ -1258,9 +1266,12 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 		requestTick();
 
 		disposeCarousel = () => {
+			if (initializedSection === section) initializedSection = null;
 			if (rafId) window.cancelAnimationFrame(rafId);
 			if (resetTimeoutId) window.clearTimeout(resetTimeoutId);
 			if (previewTimeoutId) window.clearTimeout(previewTimeoutId);
+			clearZoomCartridge();
+			document.querySelector<HTMLElement>('[data-site-header]')?.classList.remove('is-console-zooming');
 			screenPreview.removeEventListener('load', onPreviewLoad);
 			screenPreview.src = 'about:blank';
 			links.forEach((link) => {

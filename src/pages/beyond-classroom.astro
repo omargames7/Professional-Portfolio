@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import gameJamFirstPhoto from '../assets/images/GameJam1.jpg';
 import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
+import robocodePhoto from '../assets/images/robocode.png';
 ---
 
 <PortfolioSection
@@ -24,7 +25,7 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 		</figure>
 		<div class="hackathon-copy">
 			<p>During the start of university, I joined the games development society. In their second week, they hosted a game jam with a total of 11 participants. The game jam was on the theme "Nature" and we had 2 weeks to develop a game. I formed a team with 2 other people, which I was the lead programmer.</p>
-			<p>The game we created was called <a href="https://omargames7.itch.io/petrichor">Petrichor</a>. In it you grow a garden and defend the plants from pests. We got a lot of user feedback and ended up winning first place in the game jam!</p>
+			<p>The game we created was called <a href="https://omargames7.itch.io/petrichor" target="_blank" rel="noreferrer">Petrichor</a>. In it you grow a garden and defend the plants from pests. We got a lot of user feedback and ended up winning first place in the game jam!</p>
 		</div>
 	</section>
 
@@ -44,6 +45,24 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 		</div>
 	</section>
 
+	<h2 class="hackathon-heading">Robocode Event</h2>
+	<section class="hackathon-row hackathon-row--wrap robocode-row">
+		<figure class="hackathon-photo">
+			<div class="photo-frame">
+				<Image
+					src={robocodePhoto}
+					alt="Photo from the Robocode event."
+					loading="lazy"
+				/>
+			</div>
+		</figure>
+		<div class="hackathon-copy">
+			<p>During our first semester, in our programming module we held a robocode event of which I was a part of the comittee for, in it my role was the submission process.</p>
+			<p>The contestants submitted their robots and I reviewed them to make sure they followed the guidelines. I also helped with organising the event and acting as the point of contact between the comittee and the contestants.</p>
+			<p>I gained a lot from this experience particularly in developing my communication skills through committee meetings and helping contestants. I also had the opportunity to contribute to the organisation of a big event. This gave me a better understanding of of what actually goes into running events behind the scenes and develop my organisational skills.</p>
+		</div>
+	</section>
+
 </PortfolioSection>
 
 <style>
@@ -56,7 +75,11 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 	:global(.section-content .hackathon-row--wrap .hackathon-photo) {
 		float: right;
 		margin: 0 0 0.75rem clamp(1.25rem, 3vw, 2rem);
-		width: min(50%, 500px);
+		width: min(46%, 460px);
+	}
+
+	:global(.section-content .robocode-row .hackathon-photo) {
+		width: min(55%, 550px);
 	}
 
 	:global(.section-content .hackathon-row--wrap-left .hackathon-photo) {

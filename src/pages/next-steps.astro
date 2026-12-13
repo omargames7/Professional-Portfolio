@@ -126,7 +126,7 @@ const books = [
 
 	<h2>Resources I find interesting</h2>
 	<section class="plan-section">
-		<h3 id="other-resources-heading">Books</h3>
+		<h3 id="books-resources-heading">Books</h3>
 		<div class="bookshelf" aria-label="Bookshelf of career development books">
 			<div class="bookshelf-books">
 				{books.map((book) => (
@@ -153,8 +153,8 @@ const books = [
 			</div>
 		</div>
 		<div class="other-resources-block">
-			<h3 id="other-resources-heading">Websites</h3>
-			<section class="other-resources" aria-labelledby="other-resources-heading">
+			<h3 id="websites-resources-heading">Websites</h3>
+			<div class="other-resources" role="region" aria-labelledby="websites-resources-heading">
 				<article class="website-resource">
 					<div class="website-resource-copy">
 						<p class="resource-type">Website by Jon Yablonski</p>
@@ -166,7 +166,7 @@ const books = [
 						<img class="resource-preview-img" src="https://lawsofux.com/home/social.en.png" alt="Laws of UX website preview" loading="lazy" />
 					</a>
 				</article>
-			</section>
+			</div>
 		</div>
 	</section>
 
@@ -489,7 +489,8 @@ const books = [
 		margin-top: clamp(2.75rem, 5vw, 4rem);
 	}
 
-	:global(.section-content #other-resources-heading) {
+	:global(.section-content #books-resources-heading),
+	:global(.section-content #websites-resources-heading) {
 		border-bottom: 1px solid var(--border);
 		color: var(--text);
 		font-size: var(--text-xl);
