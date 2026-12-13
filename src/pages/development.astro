@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jpeg';
+import systemSpecProjectImage from '../assets/images/System Spec Project.png';
+import librarySkillsImage from '../assets/images/Library skills.png';
 ---
 
 <PortfolioSection
@@ -16,21 +18,43 @@ import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jp
 			</div>
 		</figure>
 		<div class="workshop-copy">
-			<p></p>
+			<p>We had Sinead from Hilt give us a workshop on interviews. she shared valuable tips and advice to aid us including:</p>
+			<ul>
+				<li>Never try learning anything off by heart for an interview.</li>
+				<li>Practice outloud so you can get confident with saying it on the day.</li>
+				<li>using AI in online interviews will do more harm than good.</li>
+				<li>learn about the company before the interview.</li>
+			</ul>
+			<p>I found it really informative especially practicing outloud, I have used her advice for my mock interview and I found it a lot easier to say it on the day. She also told us about the STAR method for answering example based questions, which was the single most important thing I took away from the workshop.</p>
 		</div>
 	</section>
 
 	<h2 class="workshop-heading">System Spec Analyser Project</h2>
-	<section class="interview-workshop">
+	<section class="interview-workshop system-spec-project">
 		<figure class="workshop-photo">
 			<div class="workshop-photo-frame">
-				<Image src={interviewWorkshopPhoto} alt="A speaker leading an interview skills workshop" loading="lazy" />
+				<Image src={systemSpecProjectImage} alt="Graph showing memory access time across working set sizes for different memory strides" loading="lazy" />
 			</div>
 		</figure>
 		<div class="workshop-copy">
-			<p></p>
+			<p>One of the projects I had for my computer organisation module was building a system specification analyser for linux. It was in teams of four and my contributions to the project were displaying memory information like memory usage and investigating how a computers memory hierarchy and CPU cache affect performance. I analysed and graphed my results which gave me a deeper understanding on how computers work and also learned to collaborate with a team using github. This also helped me build up my communication skills through working with my teammates and presenting, 2 things I am  currently trying to improve</p>
 		</div>
 	</section>
+
+	<h2 class="workshop-heading">Other ways I’ve developed</h2>
+	<div class="library-toolkit">
+		<section class="toolkit-card">
+			<h3>Library assignment toolkit</h3>
+			<figure class="workshop-photo">
+				<div class="workshop-photo-frame">
+					<Image src={librarySkillsImage} alt="Completed Library Assignment Toolkit topics" loading="lazy" />
+				</div>
+			</figure>
+			<div class="workshop-copy">
+				<p>Completed a short course on learning how to research and write assignments from UL.</p>
+			</div>
+		</section>
+	</div>
 </PortfolioSection>
 
 <style>
@@ -44,6 +68,41 @@ import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jp
 		display: flow-root;
 		grid-column: 1 / -1;
 		padding: clamp(1.25rem, 3vw, 2.25rem);
+	}
+
+	:global(.section-content .system-spec-project .workshop-photo) {
+		float: left;
+		margin: 0 clamp(1.5rem, 3.5vw, 2.5rem) 1rem 0;
+		width: min(42%, 420px);
+	}
+
+	:global(.section-content .library-toolkit) {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-column: 1 / -1;
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+	}
+
+	:global(.section-content .toolkit-card) {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
+		min-width: 0;
+		padding: clamp(1rem, 2vw, 1.5rem);
+	}
+
+	:global(.section-content .toolkit-card h3) {
+		color: var(--text);
+		font-size: var(--text-xl);
+		margin: 0 0 1rem;
+	}
+
+	:global(.section-content .toolkit-card .workshop-photo) {
+		float: none;
+		margin: 0 0 1rem;
+		width: 100%;
 	}
 
 	:global(.section-content .workshop-copy p),
@@ -84,6 +143,10 @@ import interviewWorkshopPhoto from '../assets/images/Interview workshop image.jp
 
 		:global(.section-content .interview-workshop .workshop-copy) {
 			order: -1;
+		}
+
+		:global(.section-content .library-toolkit) {
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		:global(.section-content .interview-workshop .workshop-photo) {

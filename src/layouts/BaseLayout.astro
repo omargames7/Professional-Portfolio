@@ -3,6 +3,7 @@ import BaseHead from '../components/BaseHead.astro';
 import ContextualCursor from '../components/ContextualCursor.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
 import InteractiveParticles from '../components/InteractiveParticles.astro';
 import { ClientRouter } from 'astro:transitions';
 
@@ -45,6 +46,7 @@ const {
 			</div>
 		</div>
 		{showFooter && <Footer />}
+		<ImageLightbox />
 		<ContextualCursor />
 
 		<script>
@@ -113,6 +115,7 @@ const {
 						),
 					).filter(
 						(target) =>
+							!(target instanceof HTMLImageElement) &&
 							!target.closest('header, footer, [data-no-magnetic]') &&
 							!target.matches(':disabled, [aria-disabled="true"]') &&
 							!target.classList.contains('carousel-dot') &&
@@ -297,6 +300,7 @@ const {
 						),
 					).filter(
 						(target) =>
+							!(target instanceof HTMLImageElement) &&
 							!target.matches(':disabled, [aria-disabled="true"]') &&
 							!target.classList.contains('carousel-dot'),
 					);

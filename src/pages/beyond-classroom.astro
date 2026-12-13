@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import PortfolioSection from '../layouts/PortfolioSection.astro';
 import gameJamFirstPhoto from '../assets/images/GameJam1.jpg';
 import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
+import robocodePhoto from '../assets/images/robocode.jpg';
 ---
 
 <PortfolioSection
@@ -42,6 +43,19 @@ import gameJamSecondPhoto from '../assets/images/Game dev soc.webp';
 			<p>This was the first time I worked on a game in a team, so I learned the importance of teamwork and using GitHub for version control. Throughout the development process we encountered multiple issues; we started falling behind schedule and I had to take on most of the programming. It was difficult, but I adapted quickly and got it done a couple of hours before the deadline.</p>
 			<p>This event taught me the importance of communication and planning during the process of developing software in a team. I was able to adapt to the unexpected challenges introduced during development.</p>
 		</div>
+	</section>
+
+	<h2 class="hackathon-heading">Robocode Event</h2>
+	<section class="hackathon-row hackathon-row--wrap">
+		<figure class="hackathon-photo">
+			<div class="photo-frame">
+				<Image
+					src={robocodePhoto}
+					alt="Photo from the Robocode event."
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</section>
 
 </PortfolioSection>
