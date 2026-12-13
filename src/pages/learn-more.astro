@@ -40,6 +40,7 @@ const values = [
 const hobbies = [
 	{
 		title: 'Archery',
+		alt: 'Me playing archery',
 		image: archeryImage,
 		paragraphs: [
 			'I have been playing archery for more than a year now and I usually play during the summer since i bought my own recurve bow. I usually go shooting with my family.',
@@ -48,6 +49,7 @@ const hobbies = [
 	},
 	{
 		title: 'Developing games',
+		alt: 'A screenshot from the latest game I am working on',
 		image: developingGamesImage,
 		paragraphs: [
 			'For the past 4 years I have been using the unity game engine to develop videogames along with other tools for art, sound effects, etc. I learnt to use it from youtube tutorials and a lot of small unfinished projects',
@@ -56,6 +58,7 @@ const hobbies = [
 	},
 	{
 		title: 'Playing Tabletop games',
+		alt: 'A game of pokemon TCG',
 		image: cardGamesImage,
 		paragraphs: [
 			'I am a big fan of playing tabletop games, some of my favourites are Monopoly and Catan but my all time favourite is the pokemon trading card game, I would usually play it with my siblings every once in a while.',
@@ -149,7 +152,7 @@ const hobbies = [
 					<div class="hobby-copy">
 						<h3>{hobby.title}</h3>
 						<figure class="hobby-photo">
-							<Image src={hobby.image} alt={hobby.title} loading="lazy" />
+							<Image src={hobby.image} alt={hobby.alt} loading="lazy" />
 						</figure>
 						{hobby.paragraphs.map((text) => (
 							<p>{text}</p>
